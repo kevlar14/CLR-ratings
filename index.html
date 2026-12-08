@@ -383,7 +383,7 @@
         font-size: 1rem;
       }
       .sent-note.show { display: block; }
-      .player-card:disabled, .btn-tie:disabled, .btn-skip:disabled, .btn-dk:disabled { opacity: 0.55; cursor: default; }
+      .player-card:disabled, .btn-tie:disabled, .btn-hide:disabled, .btn-dk:disabled { opacity: 0.55; cursor: default; }
       .player-card:disabled:active { transform: none; background: var(--bg); }
       .fallback-note { margin: 10px 4px 0; text-align: center; font-size: 0.85rem; color: var(--ink-soft); }
       .fallback-note a { color: var(--accent); font-weight: 700; }
@@ -400,7 +400,7 @@
         gap: 12px;
         margin-top: 14px;
       }
-      .btn-tie, .btn-skip, .btn-dk {
+      .btn-tie, .btn-hide, .btn-dk {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -422,12 +422,12 @@
         border: 2px solid var(--navy);
       }
       .btn-tie:active { transform: scale(0.98); }
-      .btn-skip {
+      .btn-hide {
         background: var(--navy);
         color: var(--navy-ink);
         border: 2px solid var(--navy);
       }
-      .btn-skip:active { transform: scale(0.98); }
+      .btn-hide:active { transform: scale(0.98); }
       .btn-dk {
         background: var(--surface);
         color: var(--ink-soft);
@@ -529,7 +529,7 @@
       @media (max-width: 380px) {
         .pool-group { grid-template-columns: repeat(2, 1fr); }
         .match-actions { gap: 8px; }
-        .btn-tie, .btn-skip, .btn-dk { font-size: 1.02rem; gap: 5px; }
+        .btn-tie, .btn-hide, .btn-dk { font-size: 1.02rem; gap: 5px; }
         .player-card { min-height: 150px; }
         .swipe-hint .hint-mid { display: none; }
       }
@@ -578,7 +578,7 @@
 
         <!-- Before first deal -->
         <div class="deal-card" id="dealCard">
-          <p>One skill, two players. Swipe left or right to pick a player, down for a tie, up to skip — or tap the better player — and it's recorded right here, no form to fill out.</p>
+          <p>One skill, two players. Swipe left or right to pick a player, down for a tie, up to hide — or tap the better player — and it's recorded right here, no form to fill out.</p>
           <button type="button" class="btn-deal" id="dealBtn">Deal a matchup</button>
         </div>
 
@@ -594,7 +594,7 @@
             <span class="drag-tag tag-left" id="dragTagA" aria-hidden="true"></span>
             <span class="drag-tag tag-right" id="dragTagB" aria-hidden="true"></span>
             <span class="drag-tag tag-down" id="dragTagTie" aria-hidden="true">Tie ▼</span>
-            <span class="drag-tag tag-up" id="dragTagSkip" aria-hidden="true">Skip ▲</span>
+            <span class="drag-tag tag-up" id="dragTagHide" aria-hidden="true">Hide ▲</span>
             <div style="text-align:center;"><span class="pool-tag" id="poolTag"></span></div>
             <div class="skill-block">
               <p class="skill-q">Who's better at</p>
@@ -626,7 +626,7 @@
           <div class="match-actions">
             <button type="button" class="btn-tie" id="tieBtn"><kbd class="key-cap" aria-hidden="true">↓</kbd>Tie</button>
             <button type="button" class="btn-dk" id="dkBtn" aria-label="Don't know these players"><kbd class="key-cap" aria-hidden="true">D</kbd>Don't know</button>
-            <button type="button" class="btn-skip" id="skipBtn"><kbd class="key-cap" aria-hidden="true">↑</kbd>Skip →</button>
+            <button type="button" class="btn-hide" id="hideBtn"><kbd class="key-cap" aria-hidden="true">↑</kbd>Hide</button>
           </div>
           <div class="undo-bar" id="undoBar" hidden>
             <span class="undo-text" id="undoText"></span>
@@ -639,7 +639,7 @@
 
       <p class="foot">Raiders Season 7 · Head-to-head ratings · 41 players · 8 skills<br />Ratings land in the rankings at the morning sync.</p>
 
-      <p class="how-note">Swipe left for the player on the left, right for the player on the right, down for a tie, up to skip — or just tap your pick. On a keyboard: ← left player, → right player, ↓ tie, ↑ skip, D when you don't know a pair (it isn't marked, so it can come back later). Each pick waits a few seconds before it's sent, and the Undo button can retract it during that window. Matchups land in the rankings at the morning sync.</p>
+      <p class="how-note">Swipe left for the player on the left, right for the player on the right, down for a tie, up to hide — or just tap your pick. On a keyboard: ← left player, → right player, ↓ tie, ↑ hide (the pair is marked as seen, so it won’t come back on this device), D for Don’t know (the pair isn’t marked, so it can come back later). Each pick waits a few seconds before it's sent, and the Undo button can retract it during that window. Matchups land in the rankings at the morning sync.</p>
     </div>
 
     <!-- Background submit: posts the pick to the form's response endpoint into a hidden iframe, so the rater never leaves this page -->
@@ -715,7 +715,7 @@
         return skill + "|" + (a < b ? a + "|" + b : b + "|" + a);
       }
 
-      // Pairs this device has already judged (rated or skipped), so the
+      // Pairs this device has already judged (rated or hidden), so the
       // same rater never sees the same pair twice.
       function loadSeen() {
         try {
@@ -857,7 +857,7 @@
         nameA: document.getElementById("nameA"),
         nameB: document.getElementById("nameB"),
         tieBtn: document.getElementById("tieBtn"),
-        skipBtn: document.getElementById("skipBtn"),
+        hideBtn: document.getElementById("hideBtn"),
         dkBtn: document.getElementById("dkBtn"),
         undoBar: document.getElementById("undoBar"),
         undoText: document.getElementById("undoText"),
@@ -873,7 +873,7 @@
         tagA: document.getElementById("dragTagA"),
         tagB: document.getElementById("dragTagB"),
         tagTie: document.getElementById("dragTagTie"),
-        tagSkip: document.getElementById("dragTagSkip"),
+        tagHide: document.getElementById("dragTagHide"),
         submitForm: document.getElementById("submitForm"),
         submitFrame: document.getElementById("submitFrame"),
         fRater: document.getElementById("fRater"),
@@ -1074,8 +1074,8 @@
         });
       });
 
-      // Skipping also counts as having seen the pair — don't deal it again.
-      function skipCurrent() {
+      // Hiding also counts as having seen the pair — don't deal it again on this device.
+      function hideCurrent() {
         if (current) markSeen(current.skill, current.a, current.b);
         deal();
       }
@@ -1138,7 +1138,7 @@
 
       els.raterName.addEventListener("input", function () { saveName(); refreshLinks(); });
       els.dealBtn.addEventListener("click", deal);
-      els.skipBtn.addEventListener("click", skipCurrent);
+      els.hideBtn.addEventListener("click", hideCurrent);
       els.dkBtn.addEventListener("click", dontKnowCurrent);
       els.undoBtn.addEventListener("click", undoLastPick);
 
@@ -1146,7 +1146,7 @@
       els.cardB.addEventListener("click", function () { if (!suppressClick) submitMatchup("Player B"); });
       els.tieBtn.addEventListener("click", function () { submitMatchup("About equal"); });
 
-      // ---- Hotkeys: ← Player A, → Player B, ↓ Tie, ↑ Skip, D Don't know ----
+      // ---- Hotkeys: ← Player A, → Player B, ↓ Tie, ↑ Hide, D Don't know ----
       document.addEventListener("keydown", function (e) {
         var key = e.key;
         if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "ArrowDown" && key !== "ArrowUp" && key !== "d" && key !== "D") return;
@@ -1159,12 +1159,12 @@
         if (key === "ArrowLeft") submitMatchup("Player A");
         else if (key === "ArrowRight") submitMatchup("Player B");
         else if (key === "ArrowDown") submitMatchup("About equal");
-        else if (key === "ArrowUp") skipCurrent();
+        else if (key === "ArrowUp") hideCurrent();
         else dontKnowCurrent();
       });
 
       // ---- Swipe to pick: left = Player A, right = Player B,
-      // ---- down = tie, up = skip (same mapping as the arrow keys) ----
+      // ---- down = tie, up = hide (same mapping as the arrow keys) ----
       var dragState = null;   // {id, x, y, dx, dy, axis, decided}
       var suppressClick = false;
       var SWIPE_COMMIT = 72;  // px of travel along the swipe axis that commits it
@@ -1175,14 +1175,14 @@
         els.tagA.style.opacity = dx < 0 ? Math.min(1, -dx / 90) : 0;
         els.tagB.style.opacity = dx > 0 ? Math.min(1, dx / 90) : 0;
         els.tagTie.style.opacity = dy > 0 ? Math.min(1, dy / 90) : 0;
-        els.tagSkip.style.opacity = dy < 0 ? Math.min(1, -dy / 90) : 0;
+        els.tagHide.style.opacity = dy < 0 ? Math.min(1, -dy / 90) : 0;
       }
 
       function clearTags() {
         els.tagA.style.opacity = 0;
         els.tagB.style.opacity = 0;
         els.tagTie.style.opacity = 0;
-        els.tagSkip.style.opacity = 0;
+        els.tagHide.style.opacity = 0;
       }
 
       function resetCardPosition() {
@@ -1244,7 +1244,7 @@
           var vfly = vdir * (els.matchCard.offsetHeight + 90);
           els.matchCard.style.transform = "translateY(" + vfly + "px)";
           if (vdir > 0) submitMatchup("About equal"); // swipe down = tie
-          else skipCurrent();                           // swipe up = skip
+          else hideCurrent();                           // swipe up = hide
         } else {
           els.matchCard.style.transform = ""; // snap back
         }
