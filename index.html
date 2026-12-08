@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Raider Head-to-Head</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #eef0f3;
+        --surface: #ffffff;
+        --surface-2: #e3e7ec;
+        --ink: #101828;
+        --ink-soft: #475467;
+        --line: #d0d5dd;
+        --navy: #12294d;
+        --navy-ink: #ffffff;
+        --accent: #e4572e;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdeee8;
+        --gold: #f2b01e;
+        --good: #067647;
+        --shadow: 0 10px 30px rgba(16, 24, 40, 0.12);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1220;
+          --surface: #16223a;
+          --surface-2: #1e2d4a;
+          --ink: #f2f4f7;
+          --ink-soft: #b6c0d1;
+          --line: #2c3d5e;
+          --navy: #f2b01e;
+          --navy-ink: #101828;
+          --accent: #ff6b3d;
+          --accent-ink: #ffffff;
+          --accent-soft: #3a241c;
+          --gold: #f2b01e;
+          --good: #32d583;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.45;
+      }
+      .wrap {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 16px 16px 40px;
+      }
+
+      /* ---------- Scoreboard strip ---------- */
+      .scorebar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--navy);
+        color: var(--navy-ink);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        box-shadow: var(--shadow);
+      }
+      .scorebar .count-block { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+      .scorebar .count-num {
+        font-family: "Barlow Condensed", "Barlow", sans-serif;
+        font-size: 2.4rem;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .scorebar .count-label { font-size: 0.95rem; font-weight: 600; opacity: 0.92; }
+      .scorebar .count-sub { display: block; font-size: 0.8rem; font-weight: 500; opacity: 0.7; }
+      .btn-reset {
+        flex: none;
+        min-height: 44px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        border: 2px solid currentColor;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .btn-reset:active { transform: scale(0.97); }
+
+      /* ---------- Controls ---------- */
+      .controls {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-top: 14px;
+      }
+      .field-label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        margin-bottom: 8px;
+      }
+      .name-input {
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 14px;
+        font: inherit;
+        font-size: 1.05rem;
+        color: var(--ink);
+        background: var(--bg);
+        border: 2px solid var(--line);
+        border-radius: 12px;
+      }
+      .name-input:focus { outline: none; border-color: var(--accent); }
+      .pool-row { margin-top: 16px; }
+      .pool-group {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .pool-btn {
+        min-height: 48px;
+        padding: 10px 4px;
+        border-radius: 12px;
+        border: 2px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        font: inherit;
+        font-weight: 700;
+        font-size: 0.98rem;
+        cursor: pointer;
+      }
+      .pool-btn[aria-pressed="true"] {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: var(--navy-ink);
+      }
+      .pool-btn:active { transform: scale(0.97); }
+      .pool-note { margin: 8px 2px 0; font-size: 0.85rem; color: var(--ink-soft); }
+
+      /* ---------- Matchup ---------- */
+      .stage { margin-top: 14px; }
+      .deal-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 28px 20px;
+        text-align: center;
+        box-shadow: var(--shadow);
+      }
+      .deal-card p { margin: 0 0 18px; color: var(--ink-soft); font-size: 1.05rem; }
+      .btn-deal {
+        width: 100%;
+        min-height: 60px;
+        border: none;
+        border-radius: 14px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-family: "Barlow Condensed", "Barlow", sans-serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+      }
+      .btn-deal:active { transform: scale(0.98); }
+
+      .match-card {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px 16px 18px;
+        box-shadow: var(--shadow);
+        touch-action: pan-y;
+        transition: transform 0.25s ease;
+        will-change: transform;
+        cursor: grab;
+      }
+      .match-card.dragging { transition: none; cursor: grabbing; }
+      .drag-tag {
+        position: absolute;
+        top: 14px;
+        z-index: 3;
+        max-width: 46%;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-family: "Barlow Condensed", "Barlow", sans-serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .drag-tag.tag-left { left: 12px; }
+      .drag-tag.tag-right { right: 12px; }
+      .swipe-hint {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 16px;
+        padding: 10px 12px;
+        background: var(--surface-2);
+        border-radius: 12px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+      .swipe-hint .hint-side { min-width: 0; }
+      .swipe-hint .hint-r { text-align: right; }
+      .swipe-hint .hint-name { color: var(--ink); font-weight: 700; }
+      .swipe-hint .hint-arrow { color: var(--accent); font-weight: 700; }
+      .swipe-hint .hint-mid { flex: none; }
+      .pool-tag {
+        display: inline-block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        background: var(--surface-2);
+        border-radius: 999px;
+        padding: 4px 12px;
+      }
+      .skill-block { text-align: center; margin-top: 6px; }
+      .skill-q {
+        margin: 10px 0 0;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+      .skill-name {
+        margin: 0;
+        font-family: "Barlow Condensed", "Barlow", sans-serif;
+        font-size: clamp(2.6rem, 11vw, 4rem);
+        font-weight: 700;
+        line-height: 1.05;
+        text-transform: uppercase;
+        letter-spacing: 0.01em;
+        color: var(--ink);
+      }
+      .skill-name .qmark { color: var(--accent); }
+
+      .versus {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .vs-badge {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 2;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: var(--gold);
+        color: #101828;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Barlow Condensed", "Barlow", sans-serif;
+        font-weight: 700;
+        font-size: 1.15rem;
+        border: 3px solid var(--surface);
+        pointer-events: none;
+      }
+      .player-card {
+        font: inherit;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 168px;
+        padding: 22px 10px 16px;
+        border-radius: 14px;
+        border: 2px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        text-decoration: none;
+        text-align: center;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* Hover highlight only on devices with a real hover pointer — on touch
+         screens a tapped card would otherwise keep the orange border stuck
+         on into the next matchup until the rater taps somewhere else. */
+      @media (hover: hover) and (pointer: fine) {
+        .player-card:hover { border-color: var(--accent); }
+      }
+      .player-card:focus { outline: none; }
+      .player-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .player-card:active { transform: scale(0.98); background: var(--accent-soft); }
+      .player-initial {
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background: var(--navy);
+        color: var(--navy-ink);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Barlow Condensed", "Barlow", sans-serif;
+        font-size: 1.7rem;
+        font-weight: 700;
+      }
+      .player-name {
+        font-family: "Barlow Condensed", "Barlow", sans-serif;
+        font-size: clamp(1.5rem, 6.5vw, 2rem);
+        font-weight: 700;
+        line-height: 1.1;
+        overflow-wrap: anywhere;
+      }
+      .player-cta { font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+      .sent-note {
+        display: none;
+        margin: 14px 0 0;
+        text-align: center;
+        font-weight: 700;
+        color: var(--good);
+        font-size: 1rem;
+      }
+      .sent-note.show { display: block; }
+      .player-card:disabled, .btn-tie:disabled, .btn-skip:disabled { opacity: 0.55; cursor: default; }
+      .player-card:disabled:active { transform: none; background: var(--bg); }
+      .fallback-note { margin: 10px 4px 0; text-align: center; font-size: 0.85rem; color: var(--ink-soft); }
+      .fallback-note a { color: var(--accent); font-weight: 700; }
+      .how-note {
+        margin: 14px 4px 0;
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 0.92rem;
+      }
+
+      .match-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 14px;
+      }
+      .btn-tie, .btn-skip {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 58px;
+        border-radius: 14px;
+        font: inherit;
+        font-family: "Barlow Condensed", "Barlow", sans-serif;
+        font-size: 1.3rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .btn-tie {
+        background: var(--surface);
+        color: var(--ink);
+        border: 2px solid var(--navy);
+      }
+      .btn-tie:active { transform: scale(0.98); }
+      .btn-skip {
+        background: var(--navy);
+        color: var(--navy-ink);
+        border: 2px solid var(--navy);
+      }
+      .btn-skip:active { transform: scale(0.98); }
+
+      .notice-card {
+        background: var(--accent-soft);
+        border: 2px solid var(--accent);
+        border-radius: var(--radius);
+        padding: 22px 18px;
+        text-align: center;
+      }
+      .notice-card h2 {
+        margin: 0 0 8px;
+        font-family: "Barlow Condensed", "Barlow", sans-serif;
+        font-size: 1.6rem;
+        text-transform: uppercase;
+      }
+      .notice-card p { margin: 0; color: var(--ink); }
+
+      .status-line {
+        min-height: 1.5em;
+        margin: 14px 4px 0;
+        text-align: center;
+        font-weight: 600;
+        color: var(--ink-soft);
+        font-size: 0.95rem;
+      }
+      .foot {
+        margin-top: 22px;
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 0.85rem;
+      }
+      [hidden] { display: none !important; }
+
+      @media (max-width: 380px) {
+        .pool-group { grid-template-columns: repeat(2, 1fr); }
+        .player-card { min-height: 150px; }
+        .swipe-hint .hint-mid { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- Scoreboard -->
+      <div class="scorebar" aria-live="polite">
+        <div class="count-block">
+          <span class="count-num" id="countNum">0</span>
+          <span class="count-label">matchups rated<span class="count-sub">counted on this device</span></span>
+        </div>
+        <button type="button" class="btn-reset" id="resetBtn">Start over</button>
+      </div>
+
+      <!-- Controls -->
+      <section class="controls" aria-label="Rating setup">
+        <label class="field-label" for="raterName">Your name (optional)</label>
+        <input class="name-input" id="raterName" type="text" autocomplete="name" placeholder="e.g. Jeremy" />
+        <div class="pool-row">
+          <span class="field-label" id="poolLabel">Pool</span>
+          <div class="pool-group" role="group" aria-labelledby="poolLabel">
+            <button type="button" class="pool-btn" data-pool="All" aria-pressed="true">All</button>
+            <button type="button" class="pool-btn" data-pool="Men" aria-pressed="false">Men</button>
+            <button type="button" class="pool-btn" data-pool="Women" aria-pressed="false">Women</button>
+            <button type="button" class="pool-btn" data-pool="Nonbinary" aria-pressed="false">Nonbinary</button>
+          </div>
+          <p class="pool-note">Matchups are always between two players from the same pool.</p>
+        </div>
+      </section>
+
+      <!-- Stage -->
+      <div class="stage">
+
+        <!-- Before first deal -->
+        <div class="deal-card" id="dealCard">
+          <p>One skill, two players. Swipe the card left or right — or tap the better player — and it's recorded right here, no form to fill out. Use Tie if they're about equal.</p>
+          <button type="button" class="btn-deal" id="dealBtn">Deal a matchup</button>
+        </div>
+
+        <!-- Too-small pool notice -->
+        <div class="notice-card" id="noticeCard" hidden>
+          <h2>No pair to deal</h2>
+          <p id="noticeText"></p>
+        </div>
+
+        <!-- Live matchup -->
+        <div id="matchWrap" hidden>
+          <div class="match-card" id="matchCard">
+            <span class="drag-tag tag-left" id="dragTagA" aria-hidden="true"></span>
+            <span class="drag-tag tag-right" id="dragTagB" aria-hidden="true"></span>
+            <div style="text-align:center;"><span class="pool-tag" id="poolTag"></span></div>
+            <div class="skill-block">
+              <p class="skill-q">Who's better at</p>
+              <p class="skill-name"><span id="skillName"></span><span class="qmark">?</span></p>
+            </div>
+            <div class="versus">
+              <span class="vs-badge" aria-hidden="true">VS</span>
+              <button type="button" class="player-card" id="cardA">
+                <span class="player-initial" id="initialA"></span>
+                <span class="player-name" id="nameA"></span>
+                <span class="player-cta">Tap to pick</span>
+              </button>
+              <button type="button" class="player-card" id="cardB">
+                <span class="player-initial" id="initialB"></span>
+                <span class="player-name" id="nameB"></span>
+                <span class="player-cta">Tap to pick</span>
+              </button>
+            </div>
+            <div class="swipe-hint">
+              <span class="hint-side"><span class="hint-arrow" aria-hidden="true">◀</span> Swipe for <span class="hint-name" id="hintA"></span></span>
+              <span class="hint-mid">or tap a player</span>
+              <span class="hint-side hint-r"><span class="hint-name" id="hintB"></span> · swipe <span class="hint-arrow" aria-hidden="true">▶</span></span>
+            </div>
+            <p class="sent-note" id="sentNote">✓ Recorded</p>
+            <p class="how-note">Swipe left for the player on the left, right for the player on the right — or just tap your pick. Tie if they're about equal. Matchups land in the rankings at the morning sync.</p>
+            <p class="fallback-note">Pick not recording? <a id="fallbackLink" href="#" target="_blank" rel="noopener">Open the form for this matchup instead</a></p>
+          </div>
+          <div class="match-actions">
+            <button type="button" class="btn-tie" id="tieBtn">Tie</button>
+            <button type="button" class="btn-skip" id="skipBtn">Skip →</button>
+          </div>
+        </div>
+
+        <p class="status-line" id="statusLine" aria-live="polite"></p>
+      </div>
+
+      <p class="foot">Raiders Season 7 · Head-to-head ratings · 41 players · 12 skills<br />Ratings land in the rankings at the morning sync.</p>
+    </div>
+
+    <!-- Background submit: posts the pick to the form's response endpoint into a hidden iframe, so the rater never leaves this page -->
+    <form id="submitForm" method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSc_FKIIYuoL5WbLpCRDAz8SbyjjCIf2jTdRvhXraSYYKxwswA/formResponse" target="submitFrame" hidden>
+      <input type="hidden" name="entry.263472055" id="fRater" />
+      <input type="hidden" name="entry.1890750189" id="fSkill" />
+      <input type="hidden" name="entry.1724832219" id="fPlayerA" />
+      <input type="hidden" name="entry.1781990257" id="fPlayerB" />
+      <input type="hidden" name="entry.2030346607" id="fWinner" />
+    </form>
+    <iframe name="submitFrame" id="submitFrame" title="" hidden></iframe>
+
+    <script>
+      var FORM_BASE = "https://docs.google.com/forms/d/e/1FAIpQLSc_FKIIYuoL5WbLpCRDAz8SbyjjCIf2jTdRvhXraSYYKxwswA/viewform";
+      var FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSc_FKIIYuoL5WbLpCRDAz8SbyjjCIf2jTdRvhXraSYYKxwswA/formResponse";
+
+      var POOLS = {
+        "Men": ["George","Jameson","Ryan","Ayo","Travis","Christian","Isaac","John","Charley","Feibien","Eric","Michael W","Dylan","Jeremy","Andy","Sid","Andrii","James L","Tung","Michael S","Neil","Jared","luis g","Harrison","Oliver","Anu"],
+        "Women": ["Tori","Dana","Cassey","YB","Amanda","Qian","Frankie","Leah","Katrina","Monique","Eileen","Connie","Scarlett","Tyler"],
+        "Nonbinary": ["Laura"]
+      };
+      var SKILLS = ["Serving","Passing","Setting","Hitting","Blocking","Digging","Court Awareness","Communication","Speed","Consistency","Vibes","Vertical"];
+
+      var poolFilter = "All";
+      var current = null;      // {pool, skill, a, b, counted}
+      var ratedCount = 0;      // kept in memory on this device for this visit
+      var submitting = false;  // a background submit is in flight
+      var submitArmed = false; // the hidden iframe's next load is a real submission response
+      var submitTimer = null;  // fallback timer in case the response never arrives
+      var lastWinner = null;   // winner label of the matchup most recently picked
+
+      var els = {
+        countNum: document.getElementById("countNum"),
+        resetBtn: document.getElementById("resetBtn"),
+        raterName: document.getElementById("raterName"),
+        dealCard: document.getElementById("dealCard"),
+        dealBtn: document.getElementById("dealBtn"),
+        noticeCard: document.getElementById("noticeCard"),
+        noticeText: document.getElementById("noticeText"),
+        matchWrap: document.getElementById("matchWrap"),
+        poolTag: document.getElementById("poolTag"),
+        skillName: document.getElementById("skillName"),
+        cardA: document.getElementById("cardA"),
+        cardB: document.getElementById("cardB"),
+        initialA: document.getElementById("initialA"),
+        initialB: document.getElementById("initialB"),
+        nameA: document.getElementById("nameA"),
+        nameB: document.getElementById("nameB"),
+        tieBtn: document.getElementById("tieBtn"),
+        skipBtn: document.getElementById("skipBtn"),
+        sentNote: document.getElementById("sentNote"),
+        statusLine: document.getElementById("statusLine"),
+        fallbackLink: document.getElementById("fallbackLink"),
+        matchCard: document.getElementById("matchCard"),
+        hintA: document.getElementById("hintA"),
+        hintB: document.getElementById("hintB"),
+        tagA: document.getElementById("dragTagA"),
+        tagB: document.getElementById("dragTagB"),
+        submitForm: document.getElementById("submitForm"),
+        submitFrame: document.getElementById("submitFrame"),
+        fRater: document.getElementById("fRater"),
+        fSkill: document.getElementById("fSkill"),
+        fPlayerA: document.getElementById("fPlayerA"),
+        fPlayerB: document.getElementById("fPlayerB"),
+        fWinner: document.getElementById("fWinner")
+      };
+
+      function randInt(n) { return Math.floor(Math.random() * n); }
+      function pick(arr) { return arr[randInt(arr.length)]; }
+
+      function eligiblePools() {
+        if (poolFilter !== "All") return [poolFilter];
+        // "All": choose among pools that can actually produce a pair.
+        return Object.keys(POOLS).filter(function (p) { return POOLS[p].length >= 2; });
+      }
+
+      function buildFormURL(winner) {
+        if (!current) return FORM_BASE;
+        var params = new URLSearchParams();
+        params.set("usp", "pp_url");
+        var rater = els.raterName.value.trim();
+        if (rater) params.set("entry.263472055", rater);
+        params.set("entry.1890750189", current.skill);
+        params.set("entry.1724832219", current.a);
+        params.set("entry.1781990257", current.b);
+        if (winner) params.set("entry.2030346607", winner);
+        return FORM_BASE + "?" + params.toString();
+      }
+
+      function refreshLinks() {
+        // Picks submit in-page now; only the fallback link points at the form.
+        els.fallbackLink.href = buildFormURL(lastWinner);
+      }
+
+      function initials(name) {
+        var parts = name.replace(/\s+/g, " ").split(" ");
+        if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+        return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+      }
+
+      function sameMatchup(x, y) {
+        return x && y && x.pool === y.pool && x.skill === y.skill &&
+          ((x.a === y.a && x.b === y.b) || (x.a === y.b && x.b === y.a));
+      }
+
+      // The player buttons are reused from matchup to matchup, so a pick can
+      // leave focus (and its highlight) sitting on a card. Drop it so every
+      // new matchup starts with nothing highlighted.
+      function clearStaleSelection() {
+        var active = document.activeElement;
+        if (active && active !== document.body && active.blur) active.blur();
+      }
+
+      function deal() {
+        clearStaleSelection();
+        var pools = eligiblePools();
+        if (poolFilter !== "All" && POOLS[poolFilter].length < 2) {
+          current = null;
+          els.dealCard.hidden = true;
+          els.matchWrap.hidden = true;
+          els.noticeCard.hidden = false;
+          els.noticeText.textContent = "The " + poolFilter + " pool has only one player (" + POOLS[poolFilter].join(", ") + "), so there's nobody to pair them with yet. Switch to Men, Women, or All to keep dealing.";
+          els.statusLine.textContent = "";
+          return;
+        }
+        var next = null;
+        for (var attempt = 0; attempt < 12; attempt++) {
+          var pool = pick(pools);
+          var roster = POOLS[pool].slice();
+          var i = randInt(roster.length);
+          var a = roster.splice(i, 1)[0];
+          var b = pick(roster);
+          next = { pool: pool, skill: pick(SKILLS), a: a, b: b, counted: false };
+          if (!sameMatchup(next, current)) break;
+        }
+        current = next;
+        els.dealCard.hidden = true;
+        els.noticeCard.hidden = true;
+        els.matchWrap.hidden = false;
+        els.poolTag.textContent = pool === "Men" ? "Men's pool" : pool === "Women" ? "Women's pool" : pool + " pool";
+        els.skillName.textContent = current.skill;
+        els.nameA.textContent = current.a;
+        els.nameB.textContent = current.b;
+        els.initialA.textContent = initials(current.a);
+        els.initialB.textContent = initials(current.b);
+        els.hintA.textContent = current.a;
+        els.hintB.textContent = current.b;
+        els.tagA.textContent = "◀ " + current.a;
+        els.tagB.textContent = current.b + " ▶";
+        resetCardPosition();
+        els.sentNote.classList.remove("show");
+        els.statusLine.textContent = "";
+        lastWinner = null;
+        refreshLinks();
+      }
+
+      function setBusy(busy) {
+        submitting = busy;
+        els.cardA.disabled = busy;
+        els.cardB.disabled = busy;
+        els.tieBtn.disabled = busy;
+        els.skipBtn.disabled = busy;
+      }
+
+      function submitMatchup(winner) {
+        if (!current || current.counted || submitting) return;
+        current.counted = true;
+        lastWinner = winner;
+        els.fRater.value = els.raterName.value.trim();
+        els.fSkill.value = current.skill;
+        els.fPlayerA.value = current.a;
+        els.fPlayerB.value = current.b;
+        els.fWinner.value = winner;
+        refreshLinks();
+        setBusy(true);
+        els.statusLine.textContent = "Recording…";
+        submitArmed = true;
+        submitTimer = setTimeout(onSubmitTimeout, 10000);
+        els.submitForm.submit();
+      }
+
+      function finishSubmit() {
+        if (!submitting) return;
+        if (submitTimer) { clearTimeout(submitTimer); submitTimer = null; }
+        submitArmed = false;
+        ratedCount += 1;
+        els.countNum.textContent = ratedCount;
+        els.sentNote.textContent = "✓ Recorded — " + (lastWinner === "About equal"
+          ? "about equal at " + current.skill
+          : (lastWinner === "Player A" ? current.a : current.b) + " takes " + current.skill);
+        els.sentNote.classList.add("show");
+        els.statusLine.textContent = "Recorded. Dealing the next matchup…";
+        setBusy(false);
+        setTimeout(deal, 1200);
+      }
+
+      function onSubmitTimeout() {
+        // No response came back — don't count it. The rater can tap the pick
+        // again, or use the fallback form link for this matchup.
+        submitTimer = null;
+        submitArmed = false;
+        if (current) current.counted = false;
+        resetCardPosition();
+        setBusy(false);
+        els.statusLine.textContent = "That didn't go through. Tap your pick again, or use the form link below.";
+      }
+
+      // Pool filter
+      var poolBtns = document.querySelectorAll(".pool-btn");
+      poolBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (submitting) return;
+          poolFilter = btn.getAttribute("data-pool");
+          poolBtns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+          if (current || !els.matchWrap.hidden || !els.noticeCard.hidden) {
+            deal();
+          } else if (poolFilter !== "All" && POOLS[poolFilter].length < 2) {
+            deal();
+          }
+        });
+      });
+
+      els.raterName.addEventListener("input", refreshLinks);
+      els.dealBtn.addEventListener("click", deal);
+      els.skipBtn.addEventListener("click", function () { if (!submitting) deal(); });
+
+      els.cardA.addEventListener("click", function () { if (!suppressClick) submitMatchup("Player A"); });
+      els.cardB.addEventListener("click", function () { if (!suppressClick) submitMatchup("Player B"); });
+      els.tieBtn.addEventListener("click", function () { submitMatchup("About equal"); });
+
+      // ---- Swipe to pick: left = Player A (left card), right = Player B ----
+      var dragState = null;   // {id, x, y, dx, decided}
+      var suppressClick = false;
+      var SWIPE_COMMIT = 72;  // px of horizontal travel that commits a swipe
+
+      function setTagOpacity() {
+        var dx = dragState ? dragState.dx : 0;
+        els.tagA.style.opacity = dx < 0 ? Math.min(1, -dx / 90) : 0;
+        els.tagB.style.opacity = dx > 0 ? Math.min(1, dx / 90) : 0;
+      }
+
+      function resetCardPosition() {
+        els.matchCard.classList.add("dragging"); // kill the transition so the reset is instant
+        els.matchCard.style.transform = "";
+        void els.matchCard.offsetWidth;
+        els.matchCard.classList.remove("dragging");
+        els.tagA.style.opacity = 0;
+        els.tagB.style.opacity = 0;
+      }
+
+      els.matchCard.addEventListener("pointerdown", function (e) {
+        if (submitting || !current) return;
+        dragState = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, decided: false };
+      });
+
+      els.matchCard.addEventListener("pointermove", function (e) {
+        if (!dragState || e.pointerId !== dragState.id) return;
+        var dx = e.clientX - dragState.x;
+        var dy = e.clientY - dragState.y;
+        if (!dragState.decided) {
+          // Wait for a clearly horizontal gesture so taps and vertical
+          // scrolls are untouched. Only then take pointer capture, so a
+          // plain tap still clicks the player button underneath.
+          if (Math.abs(dx) < 10 || Math.abs(dx) <= Math.abs(dy)) return;
+          dragState.decided = true;
+          suppressClick = true;
+          els.matchCard.classList.add("dragging");
+          try { els.matchCard.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        dragState.dx = dx;
+        var rot = Math.max(-10, Math.min(10, dx / 24));
+        els.matchCard.style.transform = "translateX(" + dx + "px) rotate(" + rot + "deg)";
+        setTagOpacity();
+      });
+
+      function endDrag(commit) {
+        if (!dragState) return;
+        var dx = dragState.dx;
+        var decided = dragState.decided;
+        dragState = null;
+        els.matchCard.classList.remove("dragging");
+        els.tagA.style.opacity = 0;
+        els.tagB.style.opacity = 0;
+        if (commit && decided && Math.abs(dx) >= SWIPE_COMMIT) {
+          var dir = dx < 0 ? -1 : 1;
+          var fly = dir * (els.matchCard.offsetWidth + 90);
+          els.matchCard.style.transform = "translateX(" + fly + "px) rotate(" + (dir * 8) + "deg)";
+          submitMatchup(dir < 0 ? "Player A" : "Player B");
+        } else {
+          els.matchCard.style.transform = ""; // snap back
+        }
+        if (decided) setTimeout(function () { suppressClick = false; }, 50);
+      }
+
+      els.matchCard.addEventListener("pointerup", function () { endDrag(true); });
+      els.matchCard.addEventListener("pointercancel", function () { endDrag(false); });
+
+      // The form's response page loading in the hidden iframe = submit landed.
+      els.submitFrame.addEventListener("load", function () {
+        if (submitArmed) finishSubmit();
+      });
+
+      els.resetBtn.addEventListener("click", function () {
+        if (submitting) return;
+        ratedCount = 0;
+        lastWinner = null;
+        els.countNum.textContent = "0";
+        current = null;
+        els.matchWrap.hidden = true;
+        els.noticeCard.hidden = true;
+        els.dealCard.hidden = false;
+        els.statusLine.textContent = "Counter cleared. Deal a fresh matchup whenever you're ready.";
+      });
+    </script>
+  </body>
+</html>
