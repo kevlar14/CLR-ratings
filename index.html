@@ -486,6 +486,7 @@
       <section class="controls" aria-label="Rating setup">
         <label class="field-label" for="raterName">Your name (optional)</label>
         <input class="name-input" id="raterName" type="text" autocomplete="name" placeholder="e.g. Jeremy" />
+        <p class="pool-note">Entering your own name also keeps you out of your own matchups — you'll never be dealt a pair that includes you.</p>
         <div class="pool-row">
           <span class="field-label" id="poolLabel">Pool</span>
           <div class="pool-group" role="group" aria-labelledby="poolLabel">
@@ -675,10 +676,33 @@
         return (uncertaintyOf(p.a, p.skillIdx) + uncertaintyOf(p.b, p.skillIdx)) * closeness;
       }
 
+      // Self-recusal: if the rater's name matches a roster player
+      // (case-insensitive, ignoring extra whitespace), that player is
+      // never dealt to them. Blank or unmatched names recuse nobody.
+      // Read fresh on every deal, so editing the name mid-session takes
+      // effect from the next deal onward.
+      function recusedPlayer() {
+        var raw = (els.raterName.value || "").replace(/\s+/g, " ").trim().toLowerCase();
+        if (!raw) return null;
+        var names = [];
+        Object.keys(POOLS).forEach(function (p) { names = names.concat(POOLS[p]); });
+        for (var i = 0; i < names.length; i++) {
+          if (names[i].replace(/\s+/g, " ").trim().toLowerCase() === raw) return names[i];
+        }
+        return null;
+      }
+
       // Weighted draw over unseen pairs (falling back to all pairs when
       // everything has been seen), with a purely random share mixed in.
+      // Pairs containing the recused player are excluded up front, so
+      // the recusal holds in every skill and under every pool filter.
       function choosePair(pools, avoid) {
         var pairs = allPairs(pools);
+        var recused = recusedPlayer();
+        if (recused) {
+          pairs = pairs.filter(function (p) { return p.a !== recused && p.b !== recused; });
+        }
+        if (!pairs.length) return null;
         var unseen = pairs.filter(function (p) { return !seenPairs[pairKey(p.skill, p.a, p.b)]; });
         var candidates = unseen.length ? unseen : pairs;
         var fresh = candidates.filter(function (p) { return !sameMatchup(p, avoid); });
@@ -805,6 +829,20 @@
           return;
         }
         var chosen = choosePair(pools, current);
+        if (!chosen) {
+          // Recusal left nothing to deal (e.g. a two-player pool where
+          // one player is the rater). Show the notice instead of a pair.
+          current = null;
+          els.dealCard.hidden = true;
+          els.matchWrap.hidden = true;
+          els.noticeCard.hidden = false;
+          var recusedNow = recusedPlayer();
+          els.noticeText.textContent = recusedNow
+            ? "Every pair here includes " + recusedNow + ", and you're recused from your own matchups. Clear your name or switch pools to keep dealing."
+            : "There's no pair to deal in this pool right now. Switch pools to keep dealing.";
+          els.statusLine.textContent = "";
+          return;
+        }
         // Randomly flip which side each player appears on.
         var flip = Math.random() < 0.5;
         current = {
