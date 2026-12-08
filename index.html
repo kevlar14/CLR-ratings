@@ -304,6 +304,7 @@
         pointer-events: none;
       }
       .player-card {
+        position: relative;
         font: inherit;
         display: flex;
         flex-direction: column;
@@ -351,6 +352,28 @@
         overflow-wrap: anywhere;
       }
       .player-cta { font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+      /* Little keyboard key caps showing which arrow key picks this side */
+      .key-cap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        height: 30px;
+        padding: 0 6px;
+        font-family: "Barlow", system-ui, sans-serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--ink);
+        background: linear-gradient(180deg, var(--surface), var(--surface-2));
+        border: 1px solid var(--line);
+        border-bottom: 3px solid var(--line);
+        border-radius: 7px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.25);
+      }
+      .player-card .key-cap { position: absolute; top: 10px; }
+      #cardA .key-cap { left: 10px; }
+      #cardB .key-cap { right: 10px; }
       .sent-note {
         display: none;
         margin: 14px 0 0;
@@ -381,6 +404,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        gap: 10px;
         min-height: 58px;
         border-radius: 14px;
         font: inherit;
@@ -504,11 +528,13 @@
             <div class="versus">
               <span class="vs-badge" aria-hidden="true">VS</span>
               <button type="button" class="player-card" id="cardA">
+                <kbd class="key-cap" aria-hidden="true">←</kbd>
                 <span class="player-initial" id="initialA"></span>
                 <span class="player-name" id="nameA"></span>
                 <span class="player-cta">Tap to pick</span>
               </button>
               <button type="button" class="player-card" id="cardB">
+                <kbd class="key-cap" aria-hidden="true">→</kbd>
                 <span class="player-initial" id="initialB"></span>
                 <span class="player-name" id="nameB"></span>
                 <span class="player-cta">Tap to pick</span>
@@ -520,12 +546,11 @@
               <span class="hint-side hint-r"><span class="hint-name" id="hintB"></span> · swipe <span class="hint-arrow" aria-hidden="true">▶</span></span>
             </div>
             <p class="sent-note" id="sentNote">✓ Recorded</p>
-            <p class="how-note">Swipe left for the player on the left, right for the player on the right, down for a tie, up to skip — or just tap your pick. On a keyboard: ← left player, → right player, ↓ tie, ↑ skip. Matchups land in the rankings at the morning sync.</p>
             <p class="fallback-note">Pick not recording? <a id="fallbackLink" href="#" target="_blank" rel="noopener">Open the form for this matchup instead</a></p>
           </div>
           <div class="match-actions">
-            <button type="button" class="btn-tie" id="tieBtn">Tie</button>
-            <button type="button" class="btn-skip" id="skipBtn">Skip →</button>
+            <button type="button" class="btn-tie" id="tieBtn"><kbd class="key-cap" aria-hidden="true">↓</kbd>Tie</button>
+            <button type="button" class="btn-skip" id="skipBtn"><kbd class="key-cap" aria-hidden="true">↑</kbd>Skip →</button>
           </div>
         </div>
 
@@ -533,6 +558,8 @@
       </div>
 
       <p class="foot">Raiders Season 7 · Head-to-head ratings · 41 players · 8 skills<br />Ratings land in the rankings at the morning sync.</p>
+
+      <p class="how-note">Swipe left for the player on the left, right for the player on the right, down for a tie, up to skip — or just tap your pick. On a keyboard: ← left player, → right player, ↓ tie, ↑ skip. Matchups land in the rankings at the morning sync.</p>
     </div>
 
     <!-- Background submit: posts the pick to the form's response endpoint into a hidden iframe, so the rater never leaves this page -->
