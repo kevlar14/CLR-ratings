@@ -583,6 +583,124 @@
       };
       var SKILLS = ["Serving","Passing","Setting","Hitting","Blocking","Digging","Communication","Vibes"];
 
+      // Ratings snapshot read from the rankings sheet on 2026-12-08.
+      // RATINGS[player][skillIndex] = [elo, matchupCount, lastMatchupDate].
+      // A player/skill with no entry has never been compared in that skill:
+      // Elo 1000 (roster average), count 0.
+      var RATINGS = {"Amanda":{"0":[985,1,"2026-12-08"],"1":[998,2,"2026-12-08"],"2":[943,4,"2026-12-08"],"3":[984,1,"2026-12-08"],"5":[1010,3,"2026-12-08"]},"Andrii":{"0":[985,1,"2026-12-08"],"1":[985,1,"2026-12-08"],"2":[985,3,"2026-12-08"],"6":[968,2,"2026-12-08"],"7":[1000,1,"2026-12-08"]},"Andy":{"2":[942,4,"2026-12-08"],"3":[984,1,"2026-12-08"],"4":[984,1,"2026-12-08"],"6":[999,2,"2026-12-08"],"7":[998,2,"2026-12-08"]},"Anu":{"0":[1016,1,"2026-12-08"],"1":[969,2,"2026-12-08"],"2":[953,3,"2026-12-08"],"3":[984,1,"2026-12-08"],"5":[983,1,"2026-12-08"],"6":[1000,1,"2026-12-08"],"7":[971,4,"2026-12-08"]},"Ayo":{"0":[1031,2,"2026-12-08"],"1":[1046,3,"2026-12-08"],"3":[986,3,"2026-12-08"],"4":[1016,1,"2026-12-08"],"6":[984,2,"2026-12-08"],"7":[984,1,"2026-12-08"]},"Cassey":{"0":[972,4,"2026-12-08"],"2":[983,3,"2026-12-08"],"7":[1032,2,"2026-12-08"]},"Charley":{"0":[1014,2,"2026-12-08"],"2":[1045,3,"2026-12-08"],"3":[1016,1,"2026-12-08"],"5":[971,2,"2026-12-08"],"7":[985,2,"2026-12-08"]},"Christian":{"2":[990,3,"2026-12-08"],"3":[1030,2,"2026-12-08"],"4":[968,2,"2026-12-08"],"5":[1015,2,"2026-12-08"],"6":[1031,3,"2026-12-08"],"7":[1000,2,"2026-12-08"]},"Connie":{"0":[953,3,"2026-12-08"],"1":[999,2,"2026-12-08"],"2":[983,1,"2026-12-08"],"3":[968,2,"2026-12-08"],"4":[984,1,"2026-12-08"],"5":[969,2,"2026-12-08"],"6":[984,1,"2026-12-08"],"7":[981,4,"2026-12-08"]},"Dana":{"0":[1031,2,"2026-12-08"],"1":[1030,2,"2026-12-08"],"2":[1029,2,"2026-12-08"],"3":[1032,2,"2026-12-08"],"5":[1032,2,"2026-12-08"],"6":[1016,1,"2026-12-08"],"7":[972,4,"2026-12-08"]},"Dylan":{"0":[969,2,"2026-12-08"],"1":[1031,2,"2026-12-08"],"2":[984,1,"2026-12-08"],"3":[1015,1,"2026-12-08"],"4":[1015,1,"2026-12-08"],"5":[1029,2,"2026-12-08"],"7":[1046,3,"2026-12-08"]},"Eileen":{"0":[1015,3,"2026-12-08"],"1":[961,5,"2026-12-08"],"2":[984,1,"2026-12-08"],"3":[999,2,"2026-12-08"],"4":[1003,2,"2026-12-08"],"5":[1017,1,"2026-12-08"],"6":[1030,4,"2026-12-08"],"7":[983,1,"2026-12-08"]},"Eric":{"0":[990,5,"2026-12-08"],"2":[1015,2,"2026-12-08"],"3":[1001,2,"2026-12-08"],"4":[1000,2,"2026-12-08"],"5":[1016,1,"2026-12-08"],"6":[1016,1,"2026-12-08"],"7":[1001,2,"2026-12-08"]},"Feibien":{"1":[1000,2,"2026-12-08"],"2":[1017,1,"2026-12-08"],"4":[1016,1,"2026-12-08"],"5":[1015,2,"2026-12-08"],"6":[1015,1,"2026-12-08"],"7":[999,2,"2026-12-08"]},"Frankie":{"0":[1047,3,"2026-12-08"],"1":[1029,2,"2026-12-08"],"2":[1001,2,"2026-12-08"],"3":[1003,2,"2026-12-08"],"4":[1012,3,"2026-12-08"],"6":[1017,1,"2026-12-08"],"7":[1001,2,"2026-12-08"]},"George":{"0":[967,2,"2026-12-08"],"1":[969,2,"2026-12-08"],"4":[1001,2,"2026-12-08"]},"Harrison":{"0":[1015,1,"2026-12-08"],"1":[1031,2,"2026-12-08"],"2":[984,1,"2026-12-08"],"3":[1016,1,"2026-12-08"],"4":[1030,2,"2026-12-08"],"5":[1045,3,"2026-12-08"],"6":[1045,3,"2026-12-08"],"7":[1031,2,"2026-12-08"]},"Isaac":{"0":[1029,3,"2026-12-08"],"1":[1015,1,"2026-12-08"],"2":[1029,2,"2026-12-08"],"3":[1032,3,"2026-12-08"],"4":[1001,2,"2026-12-08"],"5":[1031,2,"2026-12-08"],"6":[985,2,"2026-12-08"],"7":[986,3,"2026-12-08"]},"James L":{"0":[984,1,"2026-12-08"],"1":[1016,1,"2026-12-08"],"2":[1060,4,"2026-12-08"],"3":[983,3,"2026-12-08"],"6":[1017,1,"2026-12-08"],"7":[1017,5,"2026-12-08"]},"Jameson":{"1":[985,1,"2026-12-08"],"2":[983,1,"2026-12-08"],"3":[968,2,"2026-12-08"],"4":[969,2,"2026-12-08"],"5":[985,1,"2026-12-08"],"6":[984,1,"2026-12-08"],"7":[981,5,"2026-12-08"]},"Jared":{"0":[984,1,"2026-12-08"],"1":[1031,2,"2026-12-08"],"2":[1016,1,"2026-12-08"],"3":[985,1,"2026-12-08"],"4":[983,1,"2026-12-08"],"5":[1031,2,"2026-12-08"],"6":[985,4,"2026-12-08"],"7":[983,1,"2026-12-08"]},"Jeremy":{"0":[1001,1,"2026-12-08"],"1":[1015,1,"2026-12-08"],"2":[1013,3,"2026-12-08"],"3":[1000,4,"2026-12-08"],"4":[984,1,"2026-12-08"],"5":[1001,2,"2026-12-08"],"6":[983,3,"2026-12-08"],"7":[1016,1,"2026-12-08"]},"John":{"2":[1031,2,"2026-12-08"],"3":[1017,1,"2026-12-08"],"4":[1031,2,"2026-12-08"],"6":[984,1,"2026-12-08"],"7":[985,2,"2026-12-08"]},"Katrina":{"0":[985,1,"2026-12-08"],"1":[981,1,"2026-12-08"],"2":[1031,2,"2026-12-08"],"3":[983,3,"2026-12-08"],"5":[999,4,"2026-12-08"],"6":[999,2,"2026-12-08"],"7":[1015,1,"2026-12-08"]},"Laura":{},"Leah":{"0":[984,2,"2026-12-08"],"1":[929,5,"2026-12-08"],"3":[954,3,"2026-12-08"],"5":[913,6,"2026-12-08"],"6":[968,3,"2026-12-08"],"7":[957,4,"2026-12-08"]},"Michael S":{"0":[1016,1,"2026-12-08"],"1":[999,2,"2026-12-08"],"2":[997,3,"2026-12-08"],"3":[1016,1,"2026-12-08"],"5":[1014,1,"2026-12-08"],"7":[999,1,"2026-12-08"]},"Michael W":{"1":[984,1,"2026-12-08"],"2":[968,2,"2026-12-08"],"3":[1031,3,"2026-12-08"],"4":[1016,1,"2026-12-08"],"5":[984,1,"2026-12-08"],"6":[985,1,"2026-12-08"],"7":[1014,3,"2026-12-08"]},"Monique":{"1":[985,1,"2026-12-08"],"2":[1017,1,"2026-12-08"],"3":[1017,3,"2026-12-08"],"4":[1016,1,"2026-12-08"],"5":[984,3,"2026-12-08"],"6":[942,5,"2026-12-08"]},"Neil":{"0":[1016,1,"2026-12-08"],"3":[969,4,"2026-12-08"],"6":[1016,1,"2026-12-08"],"7":[1017,1,"2026-12-08"]},"Oliver":{"1":[985,1,"2026-12-08"],"2":[1001,2,"2026-12-08"],"3":[1046,3,"2026-12-08"],"4":[1001,2,"2026-12-08"],"5":[985,1,"2026-12-08"],"6":[986,4,"2026-12-08"],"7":[969,2,"2026-12-08"]},"Qian":{"0":[1045,3,"2026-12-08"],"1":[1056,4,"2026-12-08"],"2":[1044,3,"2026-12-08"],"3":[1031,2,"2026-12-08"],"5":[1029,2,"2026-12-08"],"6":[1029,2,"2026-12-08"],"7":[1045,3,"2026-12-08"]},"Ryan":{"0":[1031,2,"2026-12-08"],"1":[1017,3,"2026-12-08"],"2":[1045,3,"2026-12-08"],"3":[984,1,"2026-12-08"],"5":[1030,2,"2026-12-08"],"7":[1017,1,"2026-12-08"]},"Scarlett":{"0":[1057,4,"2026-12-08"],"1":[1015,1,"2026-12-08"],"2":[1016,1,"2026-12-08"],"3":[1084,6,"2026-12-08"],"4":[1031,2,"2026-12-08"],"5":[1015,1,"2026-12-08"],"6":[1030,4,"2026-12-08"]},"Sid":{"0":[985,1,"2026-12-08"],"1":[983,1,"2026-12-08"],"2":[986,1,"2026-12-08"],"4":[1016,1,"2026-12-08"],"5":[984,1,"2026-12-08"],"7":[969,2,"2026-12-08"]},"Tori":{"0":[984,1,"2026-12-08"],"1":[1016,1,"2026-12-08"],"2":[969,2,"2026-12-08"],"3":[974,4,"2026-12-08"],"4":[984,1,"2026-12-08"],"5":[1016,1,"2026-12-08"],"6":[1015,1,"2026-12-08"],"7":[999,2,"2026-12-08"]},"Travis":{"0":[969,2,"2026-12-08"],"1":[969,2,"2026-12-08"],"2":[1001,2,"2026-12-08"],"5":[941,4,"2026-12-08"],"6":[1016,1,"2026-12-08"],"7":[1031,2,"2026-12-08"]},"Tung":{"0":[969,2,"2026-12-08"],"1":[984,1,"2026-12-08"],"2":[985,1,"2026-12-08"],"3":[969,2,"2026-12-08"],"4":[968,2,"2026-12-08"]},"Tyler":{"0":[985,1,"2026-12-08"],"1":[1017,1,"2026-12-08"],"3":[971,2,"2026-12-08"],"5":[1030,2,"2026-12-08"],"7":[1031,2,"2026-12-08"]},"YB":{"0":[957,4,"2026-12-08"],"1":[984,1,"2026-12-08"],"4":[969,2,"2026-12-08"],"5":[985,1,"2026-12-08"],"6":[969,2,"2026-12-08"],"7":[985,1,"2026-12-08"]},"luis g":{"0":[1029,3,"2026-12-08"],"1":[984,1,"2026-12-08"],"2":[969,2,"2026-12-08"],"3":[968,2,"2026-12-08"],"5":[941,4,"2026-12-08"]}};
+
+      // ---- Adaptive dealing ----
+      // A pair is worth asking about when we're unsure about at least one
+      // player AND the outcome is hard to call:
+      //   uncertainty u = 1/sqrt(n+1), plus 0.02 per day since the player's
+      //     last matchup in that skill (capped at +0.30) so stale players
+      //     get revisited. n=0 (never compared) gives u = 1.
+      //   closeness = 4*p*(1-p), p = 1/(1+10^(-(Ea-Eb)/400)) — 1 when the
+      //     Elos are equal, near 0 for a clear mismatch.
+      //   pair score = (u_a + u_b) * closeness.
+      // Pairs are drawn with probability proportional to score; ~10% of
+      // deals are purely random to catch cases where the model is wrong.
+      var RANDOM_SHARE = 0.10;
+      var SEEN_KEY = "raiderH2HSeenPairs";
+
+      function eloOf(player, skillIdx) {
+        var r = RATINGS[player] && RATINGS[player][skillIdx];
+        return r ? r[0] : 1000;
+      }
+
+      // Last-matchup dates parsed once, so scoring thousands of pairs
+      // per deal stays fast.
+      var LAST_MS = {};
+      Object.keys(RATINGS).forEach(function (name) {
+        LAST_MS[name] = {};
+        Object.keys(RATINGS[name]).forEach(function (si) {
+          LAST_MS[name][si] = Date.parse(RATINGS[name][si][2] + "T00:00:00Z");
+        });
+      });
+
+      function uncertaintyOf(player, skillIdx) {
+        var r = RATINGS[player] && RATINGS[player][skillIdx];
+        var n = r ? r[1] : 0;
+        var u = 1 / Math.sqrt(n + 1);
+        var last = LAST_MS[player] && LAST_MS[player][skillIdx];
+        if (last) {
+          var days = Math.floor((Date.now() - last) / 86400000);
+          if (days > 0) u += Math.min(0.30, 0.02 * days);
+        }
+        return u;
+      }
+
+      function pairKey(skill, a, b) {
+        return skill + "|" + (a < b ? a + "|" + b : b + "|" + a);
+      }
+
+      // Pairs this device has already judged (rated or skipped), so the
+      // same rater never sees the same pair twice.
+      function loadSeen() {
+        try {
+          var raw = localStorage.getItem(SEEN_KEY);
+          var arr = raw ? JSON.parse(raw) : [];
+          var set = {};
+          for (var i = 0; i < arr.length; i++) set[arr[i]] = true;
+          return set;
+        } catch (err) { return {}; }
+      }
+      var seenPairs = loadSeen();
+
+      function markSeen(skill, a, b) {
+        var k = pairKey(skill, a, b);
+        if (seenPairs[k]) return;
+        seenPairs[k] = true;
+        try { localStorage.setItem(SEEN_KEY, JSON.stringify(Object.keys(seenPairs))); } catch (err) {}
+      }
+
+      // All valid (skill, a, b) pairs within the eligible pools.
+      function allPairs(pools) {
+        var out = [];
+        for (var pi = 0; pi < pools.length; pi++) {
+          var roster = POOLS[pools[pi]];
+          for (var si = 0; si < SKILLS.length; si++) {
+            for (var i = 0; i < roster.length; i++) {
+              for (var j = i + 1; j < roster.length; j++) {
+                out.push({ pool: pools[pi], skill: SKILLS[si], skillIdx: si, a: roster[i], b: roster[j] });
+              }
+            }
+          }
+        }
+        return out;
+      }
+
+      function pairScore(p) {
+        var ea = eloOf(p.a, p.skillIdx), eb = eloOf(p.b, p.skillIdx);
+        var win = 1 / (1 + Math.pow(10, -(ea - eb) / 400));
+        var closeness = 4 * win * (1 - win);
+        return (uncertaintyOf(p.a, p.skillIdx) + uncertaintyOf(p.b, p.skillIdx)) * closeness;
+      }
+
+      // Weighted draw over unseen pairs (falling back to all pairs when
+      // everything has been seen), with a purely random share mixed in.
+      function choosePair(pools, avoid) {
+        var pairs = allPairs(pools);
+        var unseen = pairs.filter(function (p) { return !seenPairs[pairKey(p.skill, p.a, p.b)]; });
+        var candidates = unseen.length ? unseen : pairs;
+        var fresh = candidates.filter(function (p) { return !sameMatchup(p, avoid); });
+        if (fresh.length) candidates = fresh;
+        if (Math.random() < RANDOM_SHARE) return pick(candidates);
+        var total = 0, weights = [];
+        for (var i = 0; i < candidates.length; i++) {
+          var w = pairScore(candidates[i]);
+          weights.push(w);
+          total += w;
+        }
+        if (!(total > 0)) return pick(candidates);
+        var r = Math.random() * total;
+        for (var k = 0; k < candidates.length; k++) {
+          r -= weights[k];
+          if (r <= 0) return candidates[k];
+        }
+        return candidates[candidates.length - 1];
+      }
+
       var poolFilter = "All";
       var current = null;      // {pool, skill, a, b, counted}
       var ratedCount = 0;      // kept in memory on this device for this visit
@@ -688,17 +806,17 @@
           els.statusLine.textContent = "";
           return;
         }
-        var next = null;
-        for (var attempt = 0; attempt < 12; attempt++) {
-          var pool = pick(pools);
-          var roster = POOLS[pool].slice();
-          var i = randInt(roster.length);
-          var a = roster.splice(i, 1)[0];
-          var b = pick(roster);
-          next = { pool: pool, skill: pick(SKILLS), a: a, b: b, counted: false };
-          if (!sameMatchup(next, current)) break;
-        }
-        current = next;
+        var chosen = choosePair(pools, current);
+        // Randomly flip which side each player appears on.
+        var flip = Math.random() < 0.5;
+        current = {
+          pool: chosen.pool,
+          skill: chosen.skill,
+          a: flip ? chosen.b : chosen.a,
+          b: flip ? chosen.a : chosen.b,
+          counted: false
+        };
+        var pool = chosen.pool;
         els.dealCard.hidden = true;
         els.noticeCard.hidden = true;
         els.matchWrap.hidden = false;
@@ -739,6 +857,7 @@
       function submitMatchup(winner) {
         if (!current || current.counted) return;
         current.counted = true;
+        markSeen(current.skill, current.a, current.b);
         lastWinner = winner;
         var job = {
           rater: els.raterName.value.trim(),
@@ -791,9 +910,15 @@
         });
       });
 
+      // Skipping also counts as having seen the pair — don't deal it again.
+      function skipCurrent() {
+        if (current) markSeen(current.skill, current.a, current.b);
+        deal();
+      }
+
       els.raterName.addEventListener("input", refreshLinks);
       els.dealBtn.addEventListener("click", deal);
-      els.skipBtn.addEventListener("click", function () { deal(); });
+      els.skipBtn.addEventListener("click", skipCurrent);
 
       els.cardA.addEventListener("click", function () { if (!suppressClick) submitMatchup("Player A"); });
       els.cardB.addEventListener("click", function () { if (!suppressClick) submitMatchup("Player B"); });
@@ -812,7 +937,7 @@
         if (key === "ArrowLeft") submitMatchup("Player A");
         else if (key === "ArrowRight") submitMatchup("Player B");
         else if (key === "ArrowDown") submitMatchup("About equal");
-        else if (key === "ArrowUp") deal();
+        else if (key === "ArrowUp") skipCurrent();
       });
 
       // ---- Swipe to pick: left = Player A, right = Player B,
@@ -896,7 +1021,7 @@
           var vfly = vdir * (els.matchCard.offsetHeight + 90);
           els.matchCard.style.transform = "translateY(" + vfly + "px)";
           if (vdir > 0) submitMatchup("About equal"); // swipe down = tie
-          else deal();                                  // swipe up = skip
+          else skipCurrent();                           // swipe up = skip
         } else {
           els.matchCard.style.transform = ""; // snap back
         }
