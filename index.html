@@ -383,7 +383,7 @@
         font-size: 1rem;
       }
       .sent-note.show { display: block; }
-      .player-card:disabled, .btn-tie:disabled, .btn-skip:disabled { opacity: 0.55; cursor: default; }
+      .player-card:disabled, .btn-tie:disabled, .btn-skip:disabled, .btn-dk:disabled { opacity: 0.55; cursor: default; }
       .player-card:disabled:active { transform: none; background: var(--bg); }
       .fallback-note { margin: 10px 4px 0; text-align: center; font-size: 0.85rem; color: var(--ink-soft); }
       .fallback-note a { color: var(--accent); font-weight: 700; }
@@ -396,20 +396,20 @@
 
       .match-actions {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr 1.3fr 1fr;
         gap: 12px;
         margin-top: 14px;
       }
-      .btn-tie, .btn-skip {
+      .btn-tie, .btn-skip, .btn-dk {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 10px;
+        gap: 8px;
         min-height: 58px;
         border-radius: 14px;
         font: inherit;
         font-family: "Barlow Condensed", "Barlow", sans-serif;
-        font-size: 1.3rem;
+        font-size: 1.22rem;
         font-weight: 700;
         letter-spacing: 0.03em;
         text-transform: uppercase;
@@ -428,6 +428,72 @@
         border: 2px solid var(--navy);
       }
       .btn-skip:active { transform: scale(0.98); }
+      .btn-dk {
+        background: var(--surface);
+        color: var(--ink-soft);
+        border: 2px solid var(--line);
+      }
+      .btn-dk:active { transform: scale(0.98); }
+
+      /* ---------- Undo bar (visible only while a pick is in its hold window) ---------- */
+      .undo-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 12px;
+        padding: 10px 12px 10px 16px;
+        background: var(--accent-soft);
+        border: 1px solid var(--accent);
+        border-radius: 14px;
+      }
+      .undo-text { font-weight: 600; font-size: 0.95rem; color: var(--ink); }
+      .btn-undo {
+        flex: none;
+        min-height: 44px;
+        padding: 8px 18px;
+        border: none;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font: inherit;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .btn-undo:active { transform: scale(0.97); }
+
+      /* ---------- Coverage strip ---------- */
+      .coverage {
+        margin-top: 12px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 10px 14px 12px;
+      }
+      .cov-title {
+        margin: 0 0 8px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+      .cov-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+      .cov-chip {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--ink-soft);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 3px 10px;
+      }
+      .cov-chip b { color: var(--ink); font-weight: 700; }
+      .cov-chip.thin { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+      .cov-chip.thin b { color: var(--accent); }
+      .cov-note { margin: 8px 2px 0; font-size: 0.82rem; color: var(--ink-soft); }
+      .cov-note b { color: var(--ink); }
 
       .notice-card {
         background: var(--accent-soft);
@@ -462,6 +528,8 @@
 
       @media (max-width: 380px) {
         .pool-group { grid-template-columns: repeat(2, 1fr); }
+        .match-actions { gap: 8px; }
+        .btn-tie, .btn-skip, .btn-dk { font-size: 1.02rem; gap: 5px; }
         .player-card { min-height: 150px; }
         .swipe-hint .hint-mid { display: none; }
       }
@@ -477,9 +545,16 @@
       <div class="scorebar" aria-live="polite">
         <div class="count-block">
           <span class="count-num" id="countNum">0</span>
-          <span class="count-label">matchups rated<span class="count-sub">counted on this device</span></span>
+          <span class="count-label">matchups rated<span class="count-sub">your total on this device</span></span>
         </div>
         <button type="button" class="btn-reset" id="resetBtn">Start over</button>
+      </div>
+
+      <!-- Coverage -->
+      <div class="coverage" aria-label="Ratings coverage">
+        <p class="cov-title">Coverage — matchups per skill</p>
+        <div class="cov-skills" id="covSkills"></div>
+        <p class="cov-note" id="covNote"></p>
       </div>
 
       <!-- Controls -->
@@ -550,7 +625,12 @@
           </div>
           <div class="match-actions">
             <button type="button" class="btn-tie" id="tieBtn"><kbd class="key-cap" aria-hidden="true">↓</kbd>Tie</button>
+            <button type="button" class="btn-dk" id="dkBtn" aria-label="Don't know these players"><kbd class="key-cap" aria-hidden="true">D</kbd>Don't know</button>
             <button type="button" class="btn-skip" id="skipBtn"><kbd class="key-cap" aria-hidden="true">↑</kbd>Skip →</button>
+          </div>
+          <div class="undo-bar" id="undoBar" hidden>
+            <span class="undo-text" id="undoText"></span>
+            <button type="button" class="btn-undo" id="undoBtn">↩ Undo last pick</button>
           </div>
         </div>
 
@@ -559,7 +639,7 @@
 
       <p class="foot">Raiders Season 7 · Head-to-head ratings · 41 players · 8 skills<br />Ratings land in the rankings at the morning sync.</p>
 
-      <p class="how-note">Swipe left for the player on the left, right for the player on the right, down for a tie, up to skip — or just tap your pick. On a keyboard: ← left player, → right player, ↓ tie, ↑ skip. Matchups land in the rankings at the morning sync.</p>
+      <p class="how-note">Swipe left for the player on the left, right for the player on the right, down for a tie, up to skip — or just tap your pick. On a keyboard: ← left player, → right player, ↓ tie, ↑ skip, D when you don't know a pair (it isn't marked, so it can come back later). Each pick waits a few seconds before it's sent, and the Undo button can retract it during that window. Matchups land in the rankings at the morning sync.</p>
     </div>
 
     <!-- Background submit: posts the pick to the form's response endpoint into a hidden iframe, so the rater never leaves this page -->
@@ -601,6 +681,8 @@
       // deals are purely random to catch cases where the model is wrong.
       var RANDOM_SHARE = 0.10;
       var SEEN_KEY = "raiderH2HSeenPairs";
+      var NAME_KEY = "raiderH2HRaterName";
+      var COUNT_KEY = "raiderH2HRaterCount";
 
       function eloOf(player, skillIdx) {
         var r = RATINGS[player] && RATINGS[player][skillIdx];
@@ -651,6 +733,26 @@
         if (seenPairs[k]) return;
         seenPairs[k] = true;
         try { localStorage.setItem(SEEN_KEY, JSON.stringify(Object.keys(seenPairs))); } catch (err) {}
+      }
+
+      // Inverse of markSeen, used when a pick is undone before it sends:
+      // the pair becomes eligible to be dealt again.
+      function unmarkSeen(skill, a, b) {
+        var k = pairKey(skill, a, b);
+        if (!seenPairs[k]) return;
+        delete seenPairs[k];
+        try { localStorage.setItem(SEEN_KEY, JSON.stringify(Object.keys(seenPairs))); } catch (err) {}
+      }
+
+      // The rater's name and lifetime matchup count live in the browser,
+      // so returning raters keep their total and self-recusal keeps
+      // working without retyping.
+      function saveName() {
+        try { localStorage.setItem(NAME_KEY, els.raterName.value); } catch (err) {}
+      }
+
+      function saveCount() {
+        try { localStorage.setItem(COUNT_KEY, String(ratedCount)); } catch (err) {}
       }
 
       // All valid (skill, a, b) pairs within the eligible pools.
@@ -731,6 +833,11 @@
       var submitArmed = false; // the hidden iframe's next load is a real submission response
       var submitTimer = null;  // fallback timer in case the response never arrives
       var lastWinner = null;   // winner label of the matchup most recently picked
+      var HOLD_MS = 4000;      // each pick waits this long before sending, so Undo can catch a mis-tap; dealing never waits
+      var holdTimer = null;    // timer for the head-of-queue pick still inside its hold window
+      var lastJob = null;      // the most recent pick's job, while it can still be undone
+      var undoTick = null;     // countdown refresher for the undo bar
+      var statusFlashTimer = null; // auto-clear timer for brief status messages
 
       var els = {
         countNum: document.getElementById("countNum"),
@@ -751,6 +858,12 @@
         nameB: document.getElementById("nameB"),
         tieBtn: document.getElementById("tieBtn"),
         skipBtn: document.getElementById("skipBtn"),
+        dkBtn: document.getElementById("dkBtn"),
+        undoBar: document.getElementById("undoBar"),
+        undoText: document.getElementById("undoText"),
+        undoBtn: document.getElementById("undoBtn"),
+        covSkills: document.getElementById("covSkills"),
+        covNote: document.getElementById("covNote"),
         sentNote: document.getElementById("sentNote"),
         statusLine: document.getElementById("statusLine"),
         fallbackLink: document.getElementById("fallbackLink"),
@@ -873,12 +986,23 @@
         refreshLinks();
       }
 
-      // Picks are sent to the form one at a time in the background. The UI
-      // never waits on a send: the next matchup deals immediately and the
-      // confirmation shows right away, while queued picks drain in order.
+      // Picks are sent to the form one at a time in the background. Each
+      // pick first sits in the queue for HOLD_MS — that's the Undo window.
+      // The UI never waits on any of this: the next matchup deals
+      // immediately and the confirmation shows right away, while queued
+      // picks drain in order once their hold expires.
       function pumpSubmitQueue() {
-        if (submitInFlight || submitQueue.length === 0) return;
-        var job = submitQueue.shift();
+        if (submitInFlight || holdTimer) { updateUndoBar(); return; }
+        var job = submitQueue[0];
+        if (!job) { updateUndoBar(); return; }
+        var wait = job.readyAt - Date.now();
+        if (wait > 0) {
+          // Still in its hold window — send it the moment the window ends.
+          holdTimer = setTimeout(function () { holdTimer = null; pumpSubmitQueue(); }, wait);
+          updateUndoBar();
+          return;
+        }
+        submitQueue.shift();
         submitInFlight = job;
         els.fRater.value = job.rater;
         els.fSkill.value = job.skill;
@@ -888,6 +1012,7 @@
         submitArmed = true;
         submitTimer = setTimeout(onSubmitTimeout, 10000);
         els.submitForm.submit();
+        updateUndoBar();
       }
 
       function submitMatchup(winner) {
@@ -900,12 +1025,15 @@
           skill: current.skill,
           a: current.a,
           b: current.b,
-          winner: winner
+          winner: winner,
+          readyAt: Date.now() + HOLD_MS
         };
+        lastJob = job;
         var label = winner === "About equal"
           ? "about equal at " + job.skill
           : (winner === "Player A" ? job.a : job.b) + " takes " + job.skill;
         ratedCount += 1;
+        saveCount();
         els.countNum.textContent = ratedCount;
         refreshLinks();
         deal();
@@ -952,18 +1080,76 @@
         deal();
       }
 
-      els.raterName.addEventListener("input", refreshLinks);
+      // "Don't know these players" moves on WITHOUT marking the pair
+      // seen, so it stays eligible and can be dealt again later, once
+      // the rater has had a chance to watch those players.
+      function dontKnowCurrent() {
+        deal();
+        els.statusLine.textContent = "No mark made — that pair can come back later.";
+      }
+
+      // The undo bar is visible only while the most recent pick is still
+      // sitting in the outgoing queue (in its hold window, or behind an
+      // earlier pick). Once it's sent, there's nothing left to retract.
+      function updateUndoBar() {
+        var active = !!(lastJob && submitQueue.indexOf(lastJob) !== -1);
+        els.undoBar.hidden = !active;
+        if (active) {
+          var secs = Math.max(0, Math.ceil((lastJob.readyAt - Date.now()) / 1000));
+          els.undoText.textContent = "Last pick sends in " + secs + "s — mis-tap?";
+          if (!undoTick) undoTick = setInterval(updateUndoBar, 250);
+        } else if (undoTick) {
+          clearInterval(undoTick);
+          undoTick = null;
+        }
+      }
+
+      // Show a status message briefly, then clear it (unless something
+      // newer has replaced it in the meantime).
+      function flashStatus(msg) {
+        els.statusLine.textContent = msg;
+        if (statusFlashTimer) clearTimeout(statusFlashTimer);
+        statusFlashTimer = setTimeout(function () {
+          if (els.statusLine.textContent === msg) els.statusLine.textContent = "";
+        }, 2600);
+      }
+
+      function undoLastPick() {
+        if (lastJob && submitQueue.indexOf(lastJob) !== -1) {
+          var idx = submitQueue.indexOf(lastJob);
+          submitQueue.splice(idx, 1);
+          if (idx === 0 && holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+          unmarkSeen(lastJob.skill, lastJob.a, lastJob.b);
+          ratedCount = Math.max(0, ratedCount - 1);
+          saveCount();
+          els.countNum.textContent = ratedCount;
+          lastJob = null;
+          lastWinner = null;
+          refreshLinks();
+          els.statusLine.textContent = "↩ Pick undone — it never went out.";
+          updateUndoBar();
+          pumpSubmitQueue();
+        } else if (lastJob) {
+          flashStatus("That pick already went out — too late to undo.");
+        } else {
+          flashStatus("Nothing to undo yet.");
+        }
+      }
+
+      els.raterName.addEventListener("input", function () { saveName(); refreshLinks(); });
       els.dealBtn.addEventListener("click", deal);
       els.skipBtn.addEventListener("click", skipCurrent);
+      els.dkBtn.addEventListener("click", dontKnowCurrent);
+      els.undoBtn.addEventListener("click", undoLastPick);
 
       els.cardA.addEventListener("click", function () { if (!suppressClick) submitMatchup("Player A"); });
       els.cardB.addEventListener("click", function () { if (!suppressClick) submitMatchup("Player B"); });
       els.tieBtn.addEventListener("click", function () { submitMatchup("About equal"); });
 
-      // ---- Hotkeys: ← Player A, → Player B, ↓ Tie, ↑ Skip ----
+      // ---- Hotkeys: ← Player A, → Player B, ↓ Tie, ↑ Skip, D Don't know ----
       document.addEventListener("keydown", function (e) {
         var key = e.key;
-        if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "ArrowDown" && key !== "ArrowUp") return;
+        if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "ArrowDown" && key !== "ArrowUp" && key !== "d" && key !== "D") return;
         // Leave arrow keys alone while typing in the name field.
         var target = e.target;
         if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) return;
@@ -974,6 +1160,7 @@
         else if (key === "ArrowRight") submitMatchup("Player B");
         else if (key === "ArrowDown") submitMatchup("About equal");
         else if (key === "ArrowUp") skipCurrent();
+        else dontKnowCurrent();
       });
 
       // ---- Swipe to pick: left = Player A, right = Player B,
@@ -1072,8 +1259,55 @@
         if (submitArmed) finishSubmit();
       });
 
+      // Restore the rater's name and lifetime count from this browser, so
+      // self-recusal works without retyping and the counter picks up
+      // where the last visit left off instead of resetting to 0.
+      (function restoreRater() {
+        try {
+          var savedName = localStorage.getItem(NAME_KEY);
+          if (savedName) els.raterName.value = savedName;
+          var savedCount = parseInt(localStorage.getItem(COUNT_KEY), 10);
+          if (!isNaN(savedCount) && savedCount > 0) ratedCount = savedCount;
+        } catch (err) {}
+        els.countNum.textContent = ratedCount;
+      })();
+
+      // Coverage strip: per-skill matchup totals from the embedded
+      // snapshot, with the two thinnest skills highlighted, plus the
+      // least-compared players. Counts only — no Elo or ranking is
+      // shown here or anywhere else on the page.
+      (function buildCoverage() {
+        var skillTotals = [];
+        for (var s = 0; s < SKILLS.length; s++) skillTotals.push(0);
+        var playerTotals = {};
+        Object.keys(POOLS).forEach(function (pool) {
+          POOLS[pool].forEach(function (name) { playerTotals[name] = 0; });
+        });
+        Object.keys(RATINGS).forEach(function (name) {
+          Object.keys(RATINGS[name]).forEach(function (si) {
+            var c = RATINGS[name][si][1];
+            skillTotals[si] += c;
+            playerTotals[name] = (playerTotals[name] || 0) + c;
+          });
+        });
+        // Each matchup counts once for each of its two players.
+        var perSkill = skillTotals.map(function (t) { return Math.round(t / 2); });
+        var order = perSkill.map(function (t, i) { return i; }).sort(function (x, y) { return perSkill[x] - perSkill[y]; });
+        var thin = {};
+        thin[order[0]] = true;
+        thin[order[1]] = true;
+        els.covSkills.innerHTML = SKILLS.map(function (name, i) {
+          return '<span class="cov-chip' + (thin[i] ? " thin" : "") + '">' + name + " <b>" + perSkill[i] + "</b></span>";
+        }).join("");
+        var players = Object.keys(playerTotals).map(function (name) { return { name: name, total: playerTotals[name] }; });
+        players.sort(function (x, y) { return (x.total - y.total) || (x.name < y.name ? -1 : 1); });
+        var least = players.slice(0, 3).map(function (p) { return "<b>" + p.name + "</b> (" + p.total + ")"; }).join(", ");
+        els.covNote.innerHTML = "Thinnest skills are highlighted. Least compared: " + least + " — the dealer already favors their pairs.";
+      })();
+
       els.resetBtn.addEventListener("click", function () {
         ratedCount = 0;
+        saveCount();
         lastWinner = null;
         els.countNum.textContent = "0";
         current = null;
