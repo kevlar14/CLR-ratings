@@ -519,7 +519,7 @@
         <p class="status-line" id="statusLine" aria-live="polite"></p>
       </div>
 
-      <p class="foot">Raiders Season 7 · Head-to-head ratings · 41 players · 12 skills<br />Ratings land in the rankings at the morning sync.</p>
+      <p class="foot">Raiders Season 7 · Head-to-head ratings · 41 players · 9 skills<br />Ratings land in the rankings at the morning sync.</p>
     </div>
 
     <!-- Background submit: posts the pick to the form's response endpoint into a hidden iframe, so the rater never leaves this page -->
@@ -541,12 +541,13 @@
         "Women": ["Tori","Dana","Cassey","YB","Amanda","Qian","Frankie","Leah","Katrina","Monique","Eileen","Connie","Scarlett","Tyler"],
         "Nonbinary": ["Laura"]
       };
-      var SKILLS = ["Serving","Passing","Setting","Hitting","Blocking","Digging","Court Awareness","Communication","Speed","Consistency","Vibes","Vertical"];
+      var SKILLS = ["Serving","Passing","Setting","Hitting","Blocking","Digging","Court Awareness","Communication","Vibes"];
 
       var poolFilter = "All";
       var current = null;      // {pool, skill, a, b, counted}
       var ratedCount = 0;      // kept in memory on this device for this visit
-      var submitting = false;  // a background submit is in flight
+      var submitQueue = [];    // picks waiting to be sent to the form
+      var submitInFlight = null; // pick currently being sent (one at a time)
       var submitArmed = false; // the hidden iframe's next load is a real submission response
       var submitTimer = null;  // fallback timer in case the response never arrives
       var lastWinner = null;   // winner label of the matchup most recently picked
@@ -676,62 +677,68 @@
         refreshLinks();
       }
 
-      function setBusy(busy) {
-        submitting = busy;
-        els.cardA.disabled = busy;
-        els.cardB.disabled = busy;
-        els.tieBtn.disabled = busy;
-        els.skipBtn.disabled = busy;
-      }
-
-      function submitMatchup(winner) {
-        if (!current || current.counted || submitting) return;
-        current.counted = true;
-        lastWinner = winner;
-        els.fRater.value = els.raterName.value.trim();
-        els.fSkill.value = current.skill;
-        els.fPlayerA.value = current.a;
-        els.fPlayerB.value = current.b;
-        els.fWinner.value = winner;
-        refreshLinks();
-        setBusy(true);
-        els.statusLine.textContent = "Recording…";
+      // Picks are sent to the form one at a time in the background. The UI
+      // never waits on a send: the next matchup deals immediately and the
+      // confirmation shows right away, while queued picks drain in order.
+      function pumpSubmitQueue() {
+        if (submitInFlight || submitQueue.length === 0) return;
+        var job = submitQueue.shift();
+        submitInFlight = job;
+        els.fRater.value = job.rater;
+        els.fSkill.value = job.skill;
+        els.fPlayerA.value = job.a;
+        els.fPlayerB.value = job.b;
+        els.fWinner.value = job.winner;
         submitArmed = true;
         submitTimer = setTimeout(onSubmitTimeout, 10000);
         els.submitForm.submit();
       }
 
-      function finishSubmit() {
-        if (!submitting) return;
-        if (submitTimer) { clearTimeout(submitTimer); submitTimer = null; }
-        submitArmed = false;
+      function submitMatchup(winner) {
+        if (!current || current.counted) return;
+        current.counted = true;
+        lastWinner = winner;
+        var job = {
+          rater: els.raterName.value.trim(),
+          skill: current.skill,
+          a: current.a,
+          b: current.b,
+          winner: winner
+        };
+        var label = winner === "About equal"
+          ? "about equal at " + job.skill
+          : (winner === "Player A" ? job.a : job.b) + " takes " + job.skill;
         ratedCount += 1;
         els.countNum.textContent = ratedCount;
-        els.sentNote.textContent = "✓ Recorded — " + (lastWinner === "About equal"
-          ? "about equal at " + current.skill
-          : (lastWinner === "Player A" ? current.a : current.b) + " takes " + current.skill);
-        els.sentNote.classList.add("show");
-        els.statusLine.textContent = "Recorded. Dealing the next matchup…";
-        setBusy(false);
-        setTimeout(deal, 1200);
+        refreshLinks();
+        deal();
+        els.statusLine.textContent = "✓ Recorded — " + label + ". Keep going!";
+        submitQueue.push(job);
+        pumpSubmitQueue();
+      }
+
+      function finishSubmit() {
+        if (!submitInFlight) return;
+        if (submitTimer) { clearTimeout(submitTimer); submitTimer = null; }
+        submitArmed = false;
+        submitInFlight = null;
+        pumpSubmitQueue();
       }
 
       function onSubmitTimeout() {
-        // No response came back — don't count it. The rater can tap the pick
-        // again, or use the fallback form link for this matchup.
+        // A send never confirmed. Don't block the rater — just flag it in
+        // the status line; queued picks keep draining.
         submitTimer = null;
         submitArmed = false;
-        if (current) current.counted = false;
-        resetCardPosition();
-        setBusy(false);
-        els.statusLine.textContent = "That didn't go through. Tap your pick again, or use the form link below.";
+        submitInFlight = null;
+        els.statusLine.textContent = "Heads up: a pick may not have reached the form. If it matters, the form link on the card covers the latest matchup.";
+        pumpSubmitQueue();
       }
 
       // Pool filter
       var poolBtns = document.querySelectorAll(".pool-btn");
       poolBtns.forEach(function (btn) {
         btn.addEventListener("click", function () {
-          if (submitting) return;
           poolFilter = btn.getAttribute("data-pool");
           poolBtns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
           if (current || !els.matchWrap.hidden || !els.noticeCard.hidden) {
@@ -744,7 +751,7 @@
 
       els.raterName.addEventListener("input", refreshLinks);
       els.dealBtn.addEventListener("click", deal);
-      els.skipBtn.addEventListener("click", function () { if (!submitting) deal(); });
+      els.skipBtn.addEventListener("click", function () { deal(); });
 
       els.cardA.addEventListener("click", function () { if (!suppressClick) submitMatchup("Player A"); });
       els.cardB.addEventListener("click", function () { if (!suppressClick) submitMatchup("Player B"); });
@@ -771,7 +778,7 @@
       }
 
       els.matchCard.addEventListener("pointerdown", function (e) {
-        if (submitting || !current) return;
+        if (!current) return;
         dragState = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, decided: false };
       });
 
@@ -823,7 +830,6 @@
       });
 
       els.resetBtn.addEventListener("click", function () {
-        if (submitting) return;
         ratedCount = 0;
         lastWinner = null;
         els.countNum.textContent = "0";
