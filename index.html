@@ -578,7 +578,7 @@
 
         <!-- Before first deal -->
         <div class="deal-card" id="dealCard">
-          <p>One skill, two players. Swipe left or right to pick a player, down for a tie, up to hide — or tap the better player — and it's recorded right here, no form to fill out.</p>
+          <p>One skill, two players. Swipe left or right to pick a player, down for a tie, up for don’t know — or tap the better player — and it's recorded right here, no form to fill out.</p>
           <button type="button" class="btn-deal" id="dealBtn">Deal a matchup</button>
         </div>
 
@@ -594,7 +594,7 @@
             <span class="drag-tag tag-left" id="dragTagA" aria-hidden="true"></span>
             <span class="drag-tag tag-right" id="dragTagB" aria-hidden="true"></span>
             <span class="drag-tag tag-down" id="dragTagTie" aria-hidden="true">Tie ▼</span>
-            <span class="drag-tag tag-up" id="dragTagHide" aria-hidden="true">Hide ▲</span>
+            <span class="drag-tag tag-up" id="dragTagHide" aria-hidden="true">Don’t know ▲</span>
             <div style="text-align:center;"><span class="pool-tag" id="poolTag"></span></div>
             <div class="skill-block">
               <p class="skill-q">Who's better at</p>
@@ -625,8 +625,8 @@
           </div>
           <div class="match-actions">
             <button type="button" class="btn-tie" id="tieBtn"><kbd class="key-cap" aria-hidden="true">↓</kbd>Tie</button>
-            <button type="button" class="btn-dk" id="dkBtn" aria-label="Don't know these players"><kbd class="key-cap" aria-hidden="true">D</kbd>Don't know</button>
-            <button type="button" class="btn-hide" id="hideBtn"><kbd class="key-cap" aria-hidden="true">↑</kbd>Hide</button>
+            <button type="button" class="btn-dk" id="dkBtn" aria-label="Don't know these players"><kbd class="key-cap" aria-hidden="true">↑</kbd>Don't know</button>
+            <button type="button" class="btn-hide" id="hideBtn"><kbd class="key-cap" aria-hidden="true">D</kbd>Hide</button>
           </div>
           <div class="undo-bar" id="undoBar" hidden>
             <span class="undo-text" id="undoText"></span>
@@ -639,7 +639,7 @@
 
       <p class="foot">Raiders Season 7 · Head-to-head ratings · 41 players · 8 skills<br />Ratings land in the rankings at the morning sync.</p>
 
-      <p class="how-note">Swipe left for the player on the left, right for the player on the right, down for a tie, up to hide — or just tap your pick. On a keyboard: ← left player, → right player, ↓ tie, ↑ hide (the pair is marked as seen, so it won’t come back on this device), D for Don’t know (the pair isn’t marked, so it can come back later). Each pick waits a few seconds before it's sent, and the Undo button can retract it during that window. Matchups land in the rankings at the morning sync.</p>
+      <p class="how-note">Swipe left for the player on the left, right for the player on the right, down for a tie, up for don’t know — or just tap your pick. On a keyboard: ← left player, → right player, ↓ tie, ↑ Don’t know (the pair isn’t marked, so it can come back later), D for Hide (the pair is marked as seen, so it won’t come back on this device). Each pick waits a few seconds before it's sent, and the Undo button can retract it during that window. Matchups land in the rankings at the morning sync.</p>
     </div>
 
     <!-- Background submit: posts the pick to the form's response endpoint into a hidden iframe, so the rater never leaves this page -->
@@ -1146,7 +1146,7 @@
       els.cardB.addEventListener("click", function () { if (!suppressClick) submitMatchup("Player B"); });
       els.tieBtn.addEventListener("click", function () { submitMatchup("About equal"); });
 
-      // ---- Hotkeys: ← Player A, → Player B, ↓ Tie, ↑ Hide, D Don't know ----
+      // ---- Hotkeys: ← Player A, → Player B, ↓ Tie, ↑ Don't know, D Hide ----
       document.addEventListener("keydown", function (e) {
         var key = e.key;
         if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "ArrowDown" && key !== "ArrowUp" && key !== "d" && key !== "D") return;
@@ -1159,12 +1159,12 @@
         if (key === "ArrowLeft") submitMatchup("Player A");
         else if (key === "ArrowRight") submitMatchup("Player B");
         else if (key === "ArrowDown") submitMatchup("About equal");
-        else if (key === "ArrowUp") hideCurrent();
-        else dontKnowCurrent();
+        else if (key === "ArrowUp") dontKnowCurrent();
+        else hideCurrent();
       });
 
       // ---- Swipe to pick: left = Player A, right = Player B,
-      // ---- down = tie, up = hide (same mapping as the arrow keys) ----
+      // ---- down = tie, up = don't know (same mapping as the arrow keys) ----
       var dragState = null;   // {id, x, y, dx, dy, axis, decided}
       var suppressClick = false;
       var SWIPE_COMMIT = 72;  // px of travel along the swipe axis that commits it
@@ -1244,7 +1244,7 @@
           var vfly = vdir * (els.matchCard.offsetHeight + 90);
           els.matchCard.style.transform = "translateY(" + vfly + "px)";
           if (vdir > 0) submitMatchup("About equal"); // swipe down = tie
-          else hideCurrent();                           // swipe up = hide
+          else dontKnowCurrent();                       // swipe up = don't know
         } else {
           els.matchCard.style.transform = ""; // snap back
         }
