@@ -997,7 +997,7 @@
         "Men": ["George","Jameson","Ryan","Ayo","Travis","Christian","Isaac","John","Charley","Feibien","Eric","Michael W","Dylan","Jeremy","Andy","Sid","Andrii","James L","Tung","Michael S","Neil","Jared","luis g","Harrison","Oliver","Anu"],
         "Women": ["Tori","Dana","Cassey","YB","Amanda","Qian","Frankie","Leah","Katrina","Monique","Eileen","Connie","Scarlett","Tyler","Laura"]
       };
-      var SKILLS = ["Serving","Passing","Setting","Hitting","Blocking","Digging","Communication","Chemistry"];
+      var SKILLS = ["Serving","Passing","Setting","Hitting","Blocking","Digging","Communication","Energy"];
       // ---- CLR Superlatives ----
       // Fun categories dealt mixed into the main flow (~1 in 4 deals).
       // Their ratings are completely separate from the 8 skills and
@@ -1123,11 +1123,13 @@
           var arr = raw ? JSON.parse(raw) : [];
           var set = {};
           for (var i = 0; i < arr.length; i++) {
-            // The skill formerly called "Vibes" is now "Chemistry" —
-            // carry pairs already judged under the old name over, so
-            // they aren't dealt again under the new one.
+            // The skill formerly called "Vibes", then "Chemistry", is
+            // now "Energy" — carry pairs already judged under either
+            // old name over, so they aren't dealt again under the new
+            // one.
             var k = arr[i];
-            if (k.indexOf("Vibes|") === 0) k = "Chemistry|" + k.slice(6);
+            if (k.indexOf("Vibes|") === 0) k = "Energy|" + k.slice(6);
+            else if (k.indexOf("Chemistry|") === 0) k = "Energy|" + k.slice(10);
             set[k] = true;
           }
           return set;
@@ -2244,6 +2246,9 @@
       try {
         var savedReveal = localStorage.getItem(INFO_REVEAL_KEY);
         if (savedReveal) {
+          // A reveal saved before the rename still names the old skill.
+          savedReveal = savedReveal.replace(" in Chemistry.", " in Energy.")
+                                   .replace(" in Vibes.", " in Energy.");
           els.infoRevealText.textContent = savedReveal;
           els.infoReveal.hidden = false;
         }
