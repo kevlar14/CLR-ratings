@@ -438,7 +438,7 @@
         margin-right: 6px;
       }
 
-      /* ---------- Information requests ---------- */
+      /* ---------- Rating Reveals ---------- */
       .info-card {
         margin-top: 12px;
         background: var(--surface);
@@ -818,14 +818,14 @@
         <button type="button" class="btn-reset" id="resetBtn">Start over</button>
       </div>
 
-      <!-- Information requests: 1 earned per 200 lifetime ratings -->
-      <div class="info-card" aria-label="Information requests">
+      <!-- Rating Reveals: 1 earned per 200 lifetime ratings -->
+      <div class="info-card" aria-label="Rating Reveals">
         <div class="info-row">
           <div class="info-main">
-            <p class="info-title">Information requests: <span class="info-count" id="infoCount">0 available</span></p>
+            <p class="info-title">Rating Reveals: <span class="info-count" id="infoCount">0 available</span></p>
             <p class="info-sub" id="infoSub"></p>
           </div>
-          <button type="button" class="btn-info" id="infoBtn" hidden>Use a request</button>
+          <button type="button" class="btn-info" id="infoBtn" hidden>Use a Rating Reveal</button>
         </div>
         <div class="info-panel" id="infoPanel" hidden>
           <div class="info-selects">
@@ -840,8 +840,8 @@
           </div>
           <p class="info-confirm-text" id="infoConfirmText" hidden></p>
           <div class="info-actions">
-            <button type="button" class="btn-info-confirm" id="infoReviewBtn">Review request</button>
-            <button type="button" class="btn-info-confirm" id="infoConfirmBtn" hidden>Spend request</button>
+            <button type="button" class="btn-info-confirm" id="infoReviewBtn">Review Rating Reveal</button>
+            <button type="button" class="btn-info-confirm" id="infoConfirmBtn" hidden>Spend Rating Reveal</button>
             <button type="button" class="btn-info-cancel" id="infoCancelBtn">Cancel</button>
           </div>
         </div>
@@ -963,7 +963,7 @@
         <p class="status-line" id="statusLine" aria-live="polite"></p>
       </div>
 
-      <p class="foot">Raider Rater · Raiders Season 7 · 41 players · 8 skills · 33 superlatives<br />Ratings land in the rankings at the morning sync. Every 200 ratings earns an information request.</p>
+      <p class="foot">Raider Rater · Raiders Season 7 · 41 players · 8 skills · 33 superlatives<br />Ratings land in the rankings at the morning sync. Every 200 ratings earns a Rating Reveal.</p>
 
       <p class="how-note">Swipe left for the player on the left, right for the player on the right, down for a tie, up for don’t know — or just tap your pick. On a keyboard: ← left player, → right player, ↓ tie, ↑ Don’t know (the pair isn’t marked, so it can come back later), D for Hide (the pair is marked as seen, so it won’t come back on this device). Each pick waits a few seconds before it's sent, and the Undo button can retract it during that window. Vote anonymously or with your name, and use “Players to leave out” to keep anyone — including yourself — out of your matchups either way. Matchups land in the rankings at the morning sync.</p>
     </div>
@@ -978,7 +978,7 @@
     </form>
     <iframe name="submitFrame" id="submitFrame" title="" hidden></iframe>
 
-    <!-- Background log for spent information requests, same fire-and-forget
+    <!-- Background log for spent Rating Reveals, same fire-and-forget
          style as picks but on its own form/iframe so it never interferes
          with the pick queue. -->
     <form id="infoLogForm" method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSckhR8YtZgj4wKnleQRQTmTeZvQ9tHDxAIUyCmopIC42UQRsQ/formResponse" target="infoLogFrame" hidden>
@@ -1080,9 +1080,9 @@
       var OMIT_KEY = "raiderH2HOmittedPlayers";
       var OMIT_FLOOR = 8; // minimum players left dealable in each pool
       var ANON_KEY = "raiderH2HAnonymous";
-      var INFO_SPENT_KEY = "raiderH2HInfoSpent";   // information requests spent on this device
+      var INFO_SPENT_KEY = "raiderH2HInfoSpent";   // Rating Reveals spent on this device
       var INFO_REVEAL_KEY = "raiderH2HInfoReveal"; // last reveal, kept until dismissed
-      var INFO_EVERY = 200; // lifetime ratings per information request
+      var INFO_EVERY = 200; // lifetime ratings per Rating Reveal
 
       function eloOf(player, skillIdx) {
         var r = RATINGS[player] && RATINGS[player][skillIdx];
@@ -1724,7 +1724,7 @@
         deal();
         els.statusLine.textContent = "✓ Recorded — " + label + ". Keep going!" +
           (Math.floor(ratedCount / INFO_EVERY) > earnedBefore
-            ? " You earned an information request — use it up top whenever you're ready."
+            ? " You earned a Rating Reveal — use it up top whenever you're ready."
             : "");
         submitQueue.push(job);
         pumpSubmitQueue();
@@ -1991,7 +1991,7 @@
         var target = e.target;
         if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) return;
         // Only act while a matchup is on screen, and not while the
-        // information-request panel is open.
+        // Rating Reveal panel is open.
         if (!current || els.matchWrap.hidden || !els.infoPanel.hidden) return;
         e.preventDefault(); // keep the arrow keys from scrolling the page
         if (key === "ArrowLeft") submitMatchup("Player A");
@@ -2098,14 +2098,14 @@
       });
 
 
-      // ---- Information requests ----
-      // One request earned per INFO_EVERY lifetime ratings on this
+      // ---- Rating Reveals ----
+      // One Rating Reveal earned per INFO_EVERY lifetime ratings on this
       // device (earned = floor(count / 200), so heavy voters may
-      // already have some banked), minus requests already spent,
+      // already have some banked), minus Rating Reveals already spent,
       // persisted per device. Spending reveals which quartile a
       // player sits in for one of the 8 skills within their own pool,
       // from the embedded snapshot Elo. Overall and superlatives are
-      // not requestable.
+      // not revealable.
       var infoSpent = 0;
       try {
         var savedSpent = parseInt(localStorage.getItem(INFO_SPENT_KEY), 10);
@@ -2121,10 +2121,10 @@
         els.infoCount.textContent = available + " available";
         var toNext = INFO_EVERY - (ratedCount % INFO_EVERY);
         els.infoSub.textContent = available > 0
-          ? "Spend one to learn a player's quartile in a skill. Next request in " + toNext + " ratings."
-          : "Earn one every " + INFO_EVERY + " ratings — " + toNext + " to go. Spend it to learn a player's quartile in a skill.";
+          ? "Spend a Rating Reveal to learn a player's quartile in a skill. Next Rating Reveal in " + toNext + " ratings."
+          : "Earn a Rating Reveal every " + INFO_EVERY + " ratings — " + toNext + " to go. Spend it to learn a player's quartile in a skill.";
         els.infoBtn.hidden = available < 1;
-        els.infoBtn.textContent = els.infoPanel.hidden ? "Use a request" : "Close";
+        els.infoBtn.textContent = els.infoPanel.hidden ? "Use a Rating Reveal" : "Close";
         if (available < 1 && !els.infoPanel.hidden) closeInfoPanel();
       }
 
@@ -2133,7 +2133,7 @@
         els.infoConfirmText.hidden = true;
         els.infoConfirmBtn.hidden = true;
         els.infoReviewBtn.hidden = false;
-        els.infoBtn.textContent = "Use a request";
+        els.infoBtn.textContent = "Use a Rating Reveal";
       }
 
       function buildInfoOptions() {
@@ -2172,7 +2172,7 @@
           poolOfPlayer(player) + " in " + SKILLS[skillIdx] + ".";
       }
 
-      // Log a spent request in the background. Fire-and-forget like a
+      // Log a spent Rating Reveal in the background. Fire-and-forget like a
       // pick, and wrapped so a failure here can never block or undo
       // the reveal. Anonymous raters log with a blank name, same as
       // their picks.
@@ -2204,7 +2204,7 @@
           return;
         }
         // Confirm step: spending is permanent on this device.
-        els.infoConfirmText.textContent = "Spend 1 information request to learn " + player +
+        els.infoConfirmText.textContent = "Spend 1 Rating Reveal to learn " + player +
           "'s quartile in " + SKILLS[Number(skillIdx)] + "? This can't be undone.";
         els.infoConfirmText.hidden = false;
         els.infoReviewBtn.hidden = true;
