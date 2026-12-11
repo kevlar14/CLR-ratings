@@ -268,6 +268,19 @@
         text-decoration: line-through;
       }
       .omit-chip[aria-pressed="true"]::before { content: "✕ "; text-decoration: none; }
+      .omit-chip-blocked { opacity: 0.45; cursor: not-allowed; }
+      .omit-floor-note {
+        position: sticky;
+        top: 12px;
+        z-index: 2;
+        margin: 12px 0 0;
+        padding: 10px 12px;
+        border: 2px solid var(--accent);
+        border-radius: 12px;
+        background: var(--accent-soft);
+        color: var(--ink);
+        font-weight: 700;
+      }
       .omit-status-row {
         display: flex;
         align-items: center;
@@ -727,7 +740,8 @@
               <span class="omit-summary-main">Choose players to omit <span class="omit-count" id="omitCount" hidden></span></span>
             </summary>
             <div class="omit-panel">
-              <p class="pool-note">Tap anyone you don't want dealt to you — yourself, or players you don't know well enough to judge. They'll never appear in your matchups. Your list stays on this device and isn't sent with your picks.</p>
+              <p class="pool-note">Tap anyone you don't want dealt to you — yourself, or players you don't know well enough to judge. They'll never appear in your matchups. Your list stays on this device and isn't sent with your picks. Keep at least 8 players available in each pool.</p>
+              <p class="omit-floor-note" id="omitFloorNote" role="status" aria-live="polite" hidden></p>
               <div id="omitGroups"></div>
               <div class="omit-status-row">
                 <span class="omit-status" id="omitStatus">No one left out — everyone can be dealt.</span>
@@ -849,6 +863,7 @@
       var NAME_KEY = "raiderH2HRaterName";
       var COUNT_KEY = "raiderH2HRaterCount";
       var OMIT_KEY = "raiderH2HOmittedPlayers";
+      var OMIT_FLOOR = 8; // minimum players left dealable in each pool
       var ANON_KEY = "raiderH2HAnonymous";
 
       function eloOf(player, skillIdx) {
@@ -928,6 +943,77 @@
       }
 
       function omittedCount() { return Object.keys(omittedPlayers).length; }
+
+      // Omit-list floor: each pool always keeps at least OMIT_FLOOR
+      // players available to be dealt, counting both the leave-out
+      // list and self-recusal by name. Without it, a rater could omit
+      // everyone except themselves and one other player and force-deal
+      // that single pairing. Omitting the recused player themselves
+      // doesn't reduce the available count, so it's always allowed.
+      function poolOfPlayer(name) {
+        var pools = Object.keys(POOLS);
+        for (var i = 0; i < pools.length; i++) {
+          if (POOLS[pools[i]].indexOf(name) !== -1) return pools[i];
+        }
+        return null;
+      }
+
+      function omitFloorFor(pool) {
+        return Math.min(OMIT_FLOOR, POOLS[pool].length);
+      }
+
+      function availableInPool(pool) {
+        var recused = recusedPlayer();
+        return POOLS[pool].filter(function (name) {
+          return !omittedPlayers[name] && name !== recused;
+        }).length;
+      }
+
+      function wouldBreachOmitFloor(name) {
+        if (omittedPlayers[name]) return false;
+        var pool = poolOfPlayer(name);
+        if (!pool) return false;
+        var available = availableInPool(pool) - (name === recusedPlayer() ? 0 : 1);
+        return available < omitFloorFor(pool);
+      }
+
+      function showOmitFloorNote(msg) {
+        els.omitFloorNote.textContent = msg;
+        els.omitFloorNote.hidden = false;
+      }
+
+      function hideOmitFloorNote() {
+        els.omitFloorNote.hidden = true;
+        els.omitFloorNote.textContent = "";
+      }
+
+      // Bring a leave-out list that already breaches the floor (saved
+      // before the floor existed, or made too long by self-recusal
+      // kicking in) back to the floor, dropping the most recently
+      // added omissions in each pool first.
+      function trimOmittedToFloor() {
+        var changed = false;
+        var recused = recusedPlayer();
+        Object.keys(POOLS).forEach(function (pool) {
+          while (availableInPool(pool) < omitFloorFor(pool)) {
+            var omittedHere = Object.keys(omittedPlayers).filter(function (name) {
+              return poolOfPlayer(name) === pool && name !== recused;
+            });
+            if (!omittedHere.length) break;
+            delete omittedPlayers[omittedHere[omittedHere.length - 1]];
+            changed = true;
+          }
+        });
+        if (changed) saveOmitted();
+        return changed;
+      }
+
+      function enforceOmitFloor() {
+        if (!trimOmittedToFloor()) return false;
+        updateOmitUI();
+        showOmitFloorNote("Your leave-out list was trimmed to keep at least " + OMIT_FLOOR + " players in each pool.");
+        return true;
+      }
 
       function markSeen(skill, a, b) {
         var k = pairKey(skill, a, b);
@@ -1055,6 +1141,7 @@
         omitCount: document.getElementById("omitCount"),
         omitGroups: document.getElementById("omitGroups"),
         omitStatus: document.getElementById("omitStatus"),
+        omitFloorNote: document.getElementById("omitFloorNote"),
         clearOmitBtn: document.getElementById("clearOmitBtn"),
         dealCard: document.getElementById("dealCard"),
         dealBtn: document.getElementById("dealBtn"),
@@ -1150,6 +1237,7 @@
 
       function deal() {
         clearStaleSelection();
+        enforceOmitFloor(); // final guard: never deal from a pool below the floor
         var pools = eligiblePools();
         if (poolFilter !== "All" && POOLS[poolFilter].length < 2) {
           current = null;
@@ -1317,6 +1405,10 @@
         els.modeNote.textContent = anonymous
           ? "Your picks are sent with no name attached. To keep yourself (or anyone else) out of your matchups, leave them out below — no name needed."
           : "Your name goes out with each pick. If it's your roster name, you're also kept out of your own matchups — and the leave-out list below still applies.";
+        // Self-recusal kicking in can push a pool below the omit
+        // floor; trim the list back and refresh which chips are blocked.
+        enforceOmitFloor();
+        updateOmitUI();
         if (persist) {
           try { localStorage.setItem(ANON_KEY, anonymous ? "1" : "0"); } catch (err) {}
         }
@@ -1389,15 +1481,30 @@
           els.omitStatus.textContent = "Leaving out " + n + " players.";
         }
         els.omitGroups.querySelectorAll(".omit-chip").forEach(function (chip) {
-          chip.setAttribute("aria-pressed", omittedPlayers[chip.getAttribute("data-player")] ? "true" : "false");
+          var name = chip.getAttribute("data-player");
+          chip.setAttribute("aria-pressed", omittedPlayers[name] ? "true" : "false");
+          // Players who can't be omitted without breaching their
+          // pool's floor look blocked; tapping one explains why via
+          // the floor note, so the chip stays a real, clickable button.
+          chip.classList.toggle("omit-chip-blocked", wouldBreachOmitFloor(name));
         });
       }
 
       function toggleOmitted(name) {
         var wasInMatchup = !!(current && !els.matchWrap.hidden &&
           (current.a === name || current.b === name));
-        if (omittedPlayers[name]) delete omittedPlayers[name];
-        else omittedPlayers[name] = true;
+        if (omittedPlayers[name]) {
+          delete omittedPlayers[name];
+          hideOmitFloorNote();
+        } else if (wouldBreachOmitFloor(name)) {
+          // Don't apply the omission — the pool is at its floor.
+          showOmitFloorNote("Keep at least " + OMIT_FLOOR + " players in each pool.");
+          updateOmitUI();
+          return;
+        } else {
+          omittedPlayers[name] = true;
+          hideOmitFloorNote();
+        }
         saveOmitted();
         updateOmitUI();
         if (wasInMatchup && omittedPlayers[name]) {
@@ -1414,6 +1521,7 @@
 
       els.clearOmitBtn.addEventListener("click", function () {
         omittedPlayers = {};
+        hideOmitFloorNote();
         saveOmitted();
         updateOmitUI();
         if (!els.noticeCard.hidden) deal();
@@ -1481,7 +1589,14 @@
         }
       }
 
-      els.raterName.addEventListener("input", function () { saveName(); refreshLinks(); });
+      els.raterName.addEventListener("input", function () {
+        saveName();
+        refreshLinks();
+        // Typing a roster name turns self-recusal on, which can push
+        // a pool below the omit floor.
+        enforceOmitFloor();
+        updateOmitUI();
+      });
       els.dealBtn.addEventListener("click", deal);
       els.hideBtn.addEventListener("click", hideCurrent);
       els.dkBtn.addEventListener("click", dontKnowCurrent);
@@ -1620,9 +1735,12 @@
           if (!isNaN(savedCount) && savedCount > 0) ratedCount = savedCount;
         } catch (err) {}
         els.countNum.textContent = ratedCount;
+        // Restore the mode first so self-recusal is known, then build
+        // the chips: setAnonymous enforces the omit floor, trimming a
+        // saved leave-out list that already breaches it.
+        setAnonymous(savedAnon === null ? !els.raterName.value.trim() : savedAnon === "1", false);
         buildOmitChips();
         updateOmitUI();
-        setAnonymous(savedAnon === null ? !els.raterName.value.trim() : savedAnon === "1", false);
       })();
 
       // Coverage strip: per-skill matchup totals from the embedded
