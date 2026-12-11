@@ -406,7 +406,108 @@
         border-radius: 999px;
         padding: 4px 12px;
       }
-      .skill-block { text-align: center; margin-top: 6px; }
+      .skill-block { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 6px; }
+      .skill-block.superlative .skill-q { order: 2; margin-top: 8px; font-size: 1.15rem; color: var(--ink); }
+      .skill-block.superlative .skill-name { order: 1; }
+      .skill-name.long { font-size: clamp(2rem, 8.5vw, 3.1rem); }
+      .skill-name.xlong { font-size: clamp(1.65rem, 7vw, 2.5rem); }
+      .match-card.superlative { border: 2px solid var(--gold); }
+      .super-tag {
+        display: inline-block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #101828;
+        background: var(--gold);
+        border-radius: 999px;
+        padding: 4px 12px;
+        margin-right: 6px;
+      }
+
+      /* ---------- Information requests ---------- */
+      .info-card {
+        margin-top: 12px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+      }
+      .info-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .info-main { min-width: 0; }
+      .info-title { margin: 0; font-weight: 700; font-size: 1rem; }
+      .info-title .info-count { color: var(--accent); }
+      .info-sub { margin: 2px 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+      .btn-info {
+        flex: none;
+        min-height: 44px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        border: none;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font: inherit;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .btn-info:active { transform: scale(0.97); }
+      .info-panel { margin-top: 14px; }
+      .info-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .info-select {
+        width: 100%;
+        min-height: 52px;
+        padding: 10px 12px;
+        font: inherit;
+        font-size: 1rem;
+        color: var(--ink);
+        background: var(--bg);
+        border: 2px solid var(--line);
+        border-radius: 12px;
+      }
+      .info-select:focus { outline: none; border-color: var(--accent); }
+      .info-actions { display: flex; gap: 10px; margin-top: 12px; }
+      .btn-info-confirm, .btn-info-cancel {
+        flex: 1;
+        min-height: 50px;
+        border-radius: 12px;
+        font: inherit;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+      .btn-info-confirm { border: none; background: var(--accent); color: var(--accent-ink); }
+      .btn-info-cancel { border: 2px solid var(--line); background: var(--bg); color: var(--ink); }
+      .btn-info-confirm:active, .btn-info-cancel:active { transform: scale(0.98); }
+      .info-confirm-text { margin: 12px 0 0; font-weight: 600; }
+      .info-reveal {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 12px;
+        padding: 12px 14px;
+        background: var(--accent-soft);
+        border: 2px solid var(--gold);
+        border-radius: 12px;
+      }
+      .info-reveal-text { margin: 0; font-weight: 700; font-size: 1.05rem; }
+      .btn-info-dismiss {
+        flex: none;
+        min-height: 44px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 2px solid var(--accent);
+        background: transparent;
+        color: var(--accent);
+        font: inherit;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+      @media (max-width: 480px) {
+        .info-selects { grid-template-columns: 1fr; }
+      }
       .skill-q {
         margin: 10px 0 0;
         font-size: 1.05rem;
@@ -704,6 +805,39 @@
         <button type="button" class="btn-reset" id="resetBtn">Start over</button>
       </div>
 
+      <!-- Information requests: 1 earned per 400 lifetime ratings -->
+      <div class="info-card" aria-label="Information requests">
+        <div class="info-row">
+          <div class="info-main">
+            <p class="info-title">Information requests: <span class="info-count" id="infoCount">0 available</span></p>
+            <p class="info-sub" id="infoSub"></p>
+          </div>
+          <button type="button" class="btn-info" id="infoBtn" hidden>Use a request</button>
+        </div>
+        <div class="info-panel" id="infoPanel" hidden>
+          <div class="info-selects">
+            <div>
+              <label class="field-label" for="infoPlayer">Player</label>
+              <select class="info-select" id="infoPlayer"></select>
+            </div>
+            <div>
+              <label class="field-label" for="infoSkill">Skill</label>
+              <select class="info-select" id="infoSkill"></select>
+            </div>
+          </div>
+          <p class="info-confirm-text" id="infoConfirmText" hidden></p>
+          <div class="info-actions">
+            <button type="button" class="btn-info-confirm" id="infoReviewBtn">Review request</button>
+            <button type="button" class="btn-info-confirm" id="infoConfirmBtn" hidden>Spend request</button>
+            <button type="button" class="btn-info-cancel" id="infoCancelBtn">Cancel</button>
+          </div>
+        </div>
+        <div class="info-reveal" id="infoReveal" hidden>
+          <p class="info-reveal-text" id="infoRevealText" aria-live="polite"></p>
+          <button type="button" class="btn-info-dismiss" id="infoDismissBtn">Dismiss</button>
+        </div>
+      </div>
+
       <!-- Coverage -->
       <div class="coverage" aria-label="Ratings coverage">
         <p class="cov-title">Coverage — matchups per skill</p>
@@ -731,7 +865,7 @@
             <button type="button" class="pool-btn" data-pool="Men" aria-pressed="false">Men</button>
             <button type="button" class="pool-btn" data-pool="Women" aria-pressed="false">Women</button>
           </div>
-          <p class="pool-note">Matchups are always between two players from the same pool.</p>
+          <p class="pool-note">Skill matchups are always between two players from the same pool. About 1 in 4 deals is a fun superlative instead — under All, those can pair anyone with anyone.</p>
         </div>
         <div class="omit-row">
           <span class="field-label" id="omitLabel">Players to leave out (optional)</span>
@@ -757,7 +891,7 @@
 
         <!-- Before first deal -->
         <div class="deal-card" id="dealCard">
-          <p>One skill, two players. Swipe left or right to pick a player, down for a tie, up for don’t know — or tap the better player — and it's recorded right here, no form to fill out.</p>
+          <p>One skill — or, about 1 deal in 4, a fun superlative — and two players. Swipe left or right to pick a player, down for a tie, up for don’t know — or tap your pick — and it's recorded right here, no form to fill out.</p>
           <button type="button" class="btn-deal" id="dealBtn">Deal a matchup</button>
         </div>
 
@@ -774,10 +908,10 @@
             <span class="drag-tag tag-right" id="dragTagB" aria-hidden="true"></span>
             <span class="drag-tag tag-down" id="dragTagTie" aria-hidden="true">Tie ▼</span>
             <span class="drag-tag tag-up" id="dragTagHide" aria-hidden="true">Don’t know ▲</span>
-            <div style="text-align:center;"><span class="pool-tag" id="poolTag"></span></div>
-            <div class="skill-block">
-              <p class="skill-q">Who's better at</p>
-              <p class="skill-name"><span id="skillName"></span><span class="qmark">?</span></p>
+            <div style="text-align:center;"><span class="super-tag" id="superTag" hidden>★ Superlative</span><span class="pool-tag" id="poolTag"></span></div>
+            <div class="skill-block" id="skillBlock">
+              <p class="skill-q" id="skillQ">Who's better at</p>
+              <p class="skill-name" id="skillNameWrap"><span id="skillName"></span><span class="qmark" id="skillQmark">?</span></p>
             </div>
             <div class="versus">
               <span class="vs-badge" aria-hidden="true">VS</span>
@@ -816,7 +950,7 @@
         <p class="status-line" id="statusLine" aria-live="polite"></p>
       </div>
 
-      <p class="foot">Raider Rater · Raiders Season 7 · 41 players · 8 skills<br />Ratings land in the rankings at the morning sync.</p>
+      <p class="foot">Raider Rater · Raiders Season 7 · 41 players · 8 skills · 33 superlatives<br />Ratings land in the rankings at the morning sync. Every 400 ratings earns an information request.</p>
 
       <p class="how-note">Swipe left for the player on the left, right for the player on the right, down for a tie, up for don’t know — or just tap your pick. On a keyboard: ← left player, → right player, ↓ tie, ↑ Don’t know (the pair isn’t marked, so it can come back later), D for Hide (the pair is marked as seen, so it won’t come back on this device). Each pick waits a few seconds before it's sent, and the Undo button can retract it during that window. Vote anonymously or with your name, and use “Players to leave out” to keep anyone — including yourself — out of your matchups either way. Matchups land in the rankings at the morning sync.</p>
     </div>
@@ -840,6 +974,63 @@
         "Women": ["Tori","Dana","Cassey","YB","Amanda","Qian","Frankie","Leah","Katrina","Monique","Eileen","Connie","Scarlett","Tyler","Laura"]
       };
       var SKILLS = ["Serving","Passing","Setting","Hitting","Blocking","Digging","Communication","Chemistry"];
+      // ---- CLR Superlatives ----
+      // Fun categories dealt mixed into the main flow (~1 in 4 deals).
+      // Their ratings are completely separate from the 8 skills and
+      // Overall: picks submit with the Skill field set to the exact
+      // category name below, and the sync keeps a separate Elo per
+      // category over the combined pool. "name" is the form value;
+      // "title" (when present) is display-only; "q" is the question
+      // shown on the card.
+      var SUPERLATIVES = [
+        { name: "Best Scorekeeper", q: "Who is the best scorekeeper?" },
+        { name: "Best Commentator", q: "Who gives the best sideline commentary?" },
+        { name: "Best on-court fits", q: "Who has the best on-court fits?" },
+        { name: "Best off-court fits", q: "Who has the best off-court fits?" },
+        { name: "Most Polite", q: "Who is more likely to apologize for something that's not their fault?" },
+        { name: "HIT ME!", q: "Who is most likely to ask to be served again after being aced?" },
+        { name: "Rookie of the Year", q: "Who is the rookie of the year?" },
+        { name: "Most Improved", q: "Who is the most improved?" },
+        { name: "Kit-man/woman/person", q: "Who helps set up / take down the nets more?" },
+        { name: "Hype Man/Woman/Person", q: "Who gets more hyped for their teammates?" },
+        { name: "Most likely to eat the most pizza", q: "Who is most likely to eat the most pizza?" },
+        { name: "Floppiest Fish", q: "Who hits the ground the most unnecessarily?" },
+        { name: "Goes for every ball", q: "Who goes for every ball?" },
+        { name: "Deepdish", q: "Who has the more beach-like / deep dish set?" },
+        { name: "Flapjack Finesse", q: "Who hits the sickest pancakes?" },
+        { name: "Chose the Wrong Sport", q: "Who would win in a fist fight?" },
+        { name: "I GO I GO", q: "Who calls for the seam more?" },
+        { name: "Pick-me hitter", title: "Pick-me hitter \ud83d\udc49\ud83d\udc48", q: "Who calls for their hits the least?" },
+        { name: "Notice me Senpai", q: "Who do you want to compliment your form the most?" },
+        { name: "Best Smile", q: "Who has the best smile?" },
+        { name: "Best Hair", q: "Who has the best hair?" },
+        { name: "Im going to rat", q: "Who is more likely to tear a hole into a box of Waterloos?" },
+        { name: "Into the Bleachers", q: "Who is more likely to send it into the bleachers?" },
+        { name: "They Look Like Fun (drugs)", q: "Who would you do drugs with?" },
+        { name: "They Look Like Fun (crime)", q: "Who would you do crime with?" },
+        { name: "Shake my hand", q: "Who always goes in for the post-rally huddle?" },
+        { name: "Im the captain now", q: "Who's more likely to hog the AUX?" },
+        { name: "Love Language: Physical Touch", q: "Who gives more high-fives?" },
+        { name: "CEO Material", q: "Who would leak state secrets to a Chinese seductress spy?" },
+        { name: "Town drunk", q: "Who can drink more?" },
+        { name: "Dairy King/Queen", q: "Who can finish a gallon of milk the fastest?" },
+        { name: "Blademaster", q: "Who would win in a knife fight?" },
+        { name: "Best Man/Woman", q: "Who would you entrust to write a speech at your wedding?" },
+      ];
+      // Rookie of the Year only ever deals these four, whatever the
+      // pool filter says.
+      var ROOKIES = ["Jared", "Tung", "Monique", "Andy"];
+      var SUPERLATIVE_SHARE = 0.25; // about 1 in 4 deals is a superlative
+
+      // Superlative ratings snapshot, refreshed daily from the sheet's
+      // Superlatives tab alongside RATINGS above.
+      // SUPERLATIVE_RATINGS[categoryName][player] = [elo, matchupCount]
+      // (an optional third element, lastMatchupDate "YYYY-MM-DD", is
+      // honored for staleness if the refresh includes it).
+      // A category/player with no entry has no votes yet: Elo 1000,
+      // count 0. Empty at launch — no superlative votes exist yet.
+      var SUPERLATIVE_RATINGS = {};
+
 
       // Ratings snapshot read from the rankings sheet on 2026-12-10.
       // RATINGS[player][skillIndex] = [elo, matchupCount, lastMatchupDate].
@@ -865,6 +1056,9 @@
       var OMIT_KEY = "raiderH2HOmittedPlayers";
       var OMIT_FLOOR = 8; // minimum players left dealable in each pool
       var ANON_KEY = "raiderH2HAnonymous";
+      var INFO_SPENT_KEY = "raiderH2HInfoSpent";   // information requests spent on this device
+      var INFO_REVEAL_KEY = "raiderH2HInfoReveal"; // last reveal, kept until dismissed
+      var INFO_EVERY = 400; // lifetime ratings per information request
 
       function eloOf(player, skillIdx) {
         var r = RATINGS[player] && RATINGS[player][skillIdx];
@@ -1084,6 +1278,111 @@
         return null;
       }
 
+
+      // ---- Superlative dealing ----
+      // Same adaptive idea as skills (uncertainty x closeness, ~10%
+      // purely random), scored from the superlative snapshot, over the
+      // combined pool — narrowed by the voter's pool filter (Men =
+      // Men only, Women = Women only, All = anyone vs anyone), except
+      // Rookie of the Year, which ignores the filter and only deals
+      // the four rookies. Recusal, the leave-out list, and seen-pairs
+      // (keyed by category) apply exactly as for skills.
+      function superEntry(category, player) {
+        var byPlayer = SUPERLATIVE_RATINGS[category];
+        return byPlayer ? byPlayer[player] : null;
+      }
+      function superEloOf(category, player) {
+        var r = superEntry(category, player);
+        return r ? r[0] : 1000;
+      }
+      function superUncertaintyOf(category, player) {
+        var r = superEntry(category, player);
+        var n = r ? r[1] : 0;
+        var u = 1 / Math.sqrt(n + 1);
+        if (r && r[2]) {
+          var days = Math.floor((Date.now() - Date.parse(r[2] + "T00:00:00Z")) / 86400000);
+          if (days > 0) u += Math.min(0.30, 0.02 * days);
+        }
+        return u;
+      }
+      // Superlative picks made this session, so category balancing
+      // accounts for votes the static snapshot doesn't know about yet.
+      var sessionSuperCounts = {};
+      function superCategoryTotal(category) {
+        var byPlayer = SUPERLATIVE_RATINGS[category] || {};
+        var sum = 0;
+        Object.keys(byPlayer).forEach(function (name) { sum += byPlayer[name][1] || 0; });
+        // Each matchup counts once for each of its two players.
+        return Math.round(sum / 2) + (sessionSuperCounts[category] || 0);
+      }
+      function superRosterFor(category) {
+        if (category === "Rookie of the Year") return ROOKIES.slice();
+        if (poolFilter === "Men" || poolFilter === "Women") return POOLS[poolFilter].slice();
+        var all = [];
+        Object.keys(POOLS).forEach(function (p) { all = all.concat(POOLS[p]); });
+        return all;
+      }
+      function chooseSuperlativePair(avoid) {
+        var recused = recusedPlayer();
+        // Categories that can actually produce a pair for this voter.
+        var options = [];
+        SUPERLATIVES.forEach(function (cat) {
+          var roster = superRosterFor(cat.name).filter(function (name) {
+            return name !== recused && !omittedPlayers[name];
+          });
+          if (roster.length >= 2) options.push({ cat: cat, roster: roster });
+        });
+        if (!options.length) return null;
+        // Favor the categories with the least data so all 33 fill in
+        // evenly: weight falls off with the category's vote total.
+        var totalW = 0, weights = [];
+        options.forEach(function (o) {
+          var w = 1 / (1 + superCategoryTotal(o.cat.name));
+          weights.push(w);
+          totalW += w;
+        });
+        var r = Math.random() * totalW, chosen = options[options.length - 1];
+        for (var i = 0; i < options.length; i++) {
+          r -= weights[i];
+          if (r <= 0) { chosen = options[i]; break; }
+        }
+        var category = chosen.cat.name;
+        var pairs = [];
+        for (var a = 0; a < chosen.roster.length; a++) {
+          for (var b = a + 1; b < chosen.roster.length; b++) {
+            pairs.push({
+              pool: category === "Rookie of the Year" ? "Rookies" : poolFilter,
+              skill: category,
+              superlative: true,
+              title: chosen.cat.title || category,
+              question: chosen.cat.q,
+              a: chosen.roster[a],
+              b: chosen.roster[b]
+            });
+          }
+        }
+        var unseen = pairs.filter(function (p) { return !seenPairs[pairKey(p.skill, p.a, p.b)]; });
+        var candidates = unseen.length ? unseen : pairs;
+        var fresh = candidates.filter(function (p) { return !sameMatchup(p, avoid); });
+        if (fresh.length) candidates = fresh;
+        if (Math.random() < RANDOM_SHARE) return pick(candidates);
+        var total = 0, pairWeights = [];
+        candidates.forEach(function (p) {
+          var ea = superEloOf(category, p.a), eb = superEloOf(category, p.b);
+          var win = 1 / (1 + Math.pow(10, -(ea - eb) / 400));
+          var w = (superUncertaintyOf(category, p.a) + superUncertaintyOf(category, p.b)) * 4 * win * (1 - win);
+          pairWeights.push(w);
+          total += w;
+        });
+        if (!(total > 0)) return pick(candidates);
+        var draw = Math.random() * total;
+        for (var k = 0; k < candidates.length; k++) {
+          draw -= pairWeights[k];
+          if (draw <= 0) return candidates[k];
+        }
+        return candidates[candidates.length - 1];
+      }
+
       // Weighted draw over unseen pairs (falling back to all pairs when
       // everything has been seen), with a purely random share mixed in.
       // Pairs containing the recused player or anyone on the rater's
@@ -1162,6 +1461,24 @@
         undoBar: document.getElementById("undoBar"),
         undoText: document.getElementById("undoText"),
         undoBtn: document.getElementById("undoBtn"),
+        superTag: document.getElementById("superTag"),
+        skillBlock: document.getElementById("skillBlock"),
+        skillQ: document.getElementById("skillQ"),
+        skillNameWrap: document.getElementById("skillNameWrap"),
+        skillQmark: document.getElementById("skillQmark"),
+        infoCount: document.getElementById("infoCount"),
+        infoSub: document.getElementById("infoSub"),
+        infoBtn: document.getElementById("infoBtn"),
+        infoPanel: document.getElementById("infoPanel"),
+        infoPlayer: document.getElementById("infoPlayer"),
+        infoSkill: document.getElementById("infoSkill"),
+        infoConfirmText: document.getElementById("infoConfirmText"),
+        infoReviewBtn: document.getElementById("infoReviewBtn"),
+        infoConfirmBtn: document.getElementById("infoConfirmBtn"),
+        infoCancelBtn: document.getElementById("infoCancelBtn"),
+        infoReveal: document.getElementById("infoReveal"),
+        infoRevealText: document.getElementById("infoRevealText"),
+        infoDismissBtn: document.getElementById("infoDismissBtn"),
         covSkills: document.getElementById("covSkills"),
         covNote: document.getElementById("covNote"),
         sentNote: document.getElementById("sentNote"),
@@ -1248,7 +1565,12 @@
           els.statusLine.textContent = "";
           return;
         }
-        var chosen = choosePair(pools, current);
+        // About 1 in 4 deals is a superlative; if none can be dealt
+        // (e.g. the leave-out list gutted every category), fall back
+        // to a skill deal so the rater is never stuck.
+        var chosen = null;
+        if (Math.random() < SUPERLATIVE_SHARE) chosen = chooseSuperlativePair(current);
+        if (!chosen) chosen = choosePair(pools, current);
         if (!chosen) {
           // Recusal and/or the leave-out list left fewer than two
           // eligible players in the pool(s) in play. Show the notice
@@ -1276,6 +1598,9 @@
         current = {
           pool: chosen.pool,
           skill: chosen.skill,
+          superlative: !!chosen.superlative,
+          title: chosen.title || chosen.skill,
+          question: chosen.question || null,
           a: flip ? chosen.b : chosen.a,
           b: flip ? chosen.a : chosen.b,
           counted: false
@@ -1284,8 +1609,18 @@
         els.dealCard.hidden = true;
         els.noticeCard.hidden = true;
         els.matchWrap.hidden = false;
-        els.poolTag.textContent = pool === "Men" ? "Men's pool" : pool === "Women" ? "Women's pool" : pool + " pool";
-        els.skillName.textContent = current.skill;
+        els.poolTag.textContent = pool === "Men" ? "Men's pool" : pool === "Women" ? "Women's pool" : pool === "Rookies" ? "Rookies only" : "Everyone";
+        // Superlative cards are visually distinct: gold tag and border,
+        // category title big with its question underneath, no "?".
+        els.superTag.hidden = !current.superlative;
+        els.matchCard.classList.toggle("superlative", current.superlative);
+        els.skillBlock.classList.toggle("superlative", current.superlative);
+        els.skillQ.textContent = current.superlative ? current.question : "Who's better at";
+        els.skillName.textContent = current.superlative ? current.title : current.skill;
+        els.skillQmark.hidden = current.superlative;
+        var titleLen = els.skillName.textContent.length;
+        els.skillNameWrap.classList.toggle("long", titleLen > 16 && titleLen <= 26);
+        els.skillNameWrap.classList.toggle("xlong", titleLen > 26);
         els.nameA.textContent = current.a;
         els.nameB.textContent = current.b;
         els.initialA.textContent = initials(current.a);
@@ -1335,9 +1670,13 @@
         current.counted = true;
         markSeen(current.skill, current.a, current.b);
         lastWinner = winner;
+        if (current.superlative) {
+          sessionSuperCounts[current.skill] = (sessionSuperCounts[current.skill] || 0) + 1;
+        }
         var job = {
           rater: raterForSubmit(),
           skill: current.skill,
+          superlative: current.superlative,
           a: current.a,
           b: current.b,
           winner: winner,
@@ -1347,12 +1686,17 @@
         var label = winner === "About equal"
           ? "about equal at " + job.skill
           : (winner === "Player A" ? job.a : job.b) + " takes " + job.skill;
+        var earnedBefore = Math.floor(ratedCount / INFO_EVERY);
         ratedCount += 1;
         saveCount();
         els.countNum.textContent = ratedCount;
+        updateInfoUI();
         refreshLinks();
         deal();
-        els.statusLine.textContent = "✓ Recorded — " + label + ". Keep going!";
+        els.statusLine.textContent = "✓ Recorded — " + label + ". Keep going!" +
+          (Math.floor(ratedCount / INFO_EVERY) > earnedBefore
+            ? " You earned an information request — use it up top whenever you're ready."
+            : "");
         submitQueue.push(job);
         pumpSubmitQueue();
       }
@@ -1573,9 +1917,13 @@
           submitQueue.splice(idx, 1);
           if (idx === 0 && holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
           unmarkSeen(lastJob.skill, lastJob.a, lastJob.b);
+          if (lastJob.superlative && sessionSuperCounts[lastJob.skill]) {
+            sessionSuperCounts[lastJob.skill] -= 1;
+          }
           ratedCount = Math.max(0, ratedCount - 1);
           saveCount();
           els.countNum.textContent = ratedCount;
+          updateInfoUI();
           lastJob = null;
           lastWinner = null;
           refreshLinks();
@@ -1613,8 +1961,9 @@
         // Leave arrow keys alone while typing in the name field.
         var target = e.target;
         if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) return;
-        // Only act while a matchup is on screen.
-        if (!current || els.matchWrap.hidden) return;
+        // Only act while a matchup is on screen, and not while the
+        // information-request panel is open.
+        if (!current || els.matchWrap.hidden || !els.infoPanel.hidden) return;
         e.preventDefault(); // keep the arrow keys from scrolling the page
         if (key === "ArrowLeft") submitMatchup("Player A");
         else if (key === "ArrowRight") submitMatchup("Player B");
@@ -1719,6 +2068,139 @@
         if (submitArmed) finishSubmit();
       });
 
+
+      // ---- Information requests ----
+      // One request earned per INFO_EVERY lifetime ratings on this
+      // device (earned = floor(count / 400), so heavy voters may
+      // already have some banked), minus requests already spent,
+      // persisted per device. Spending reveals which quartile a
+      // player sits in for one of the 8 skills within their own pool,
+      // from the embedded snapshot Elo. Overall and superlatives are
+      // not requestable.
+      var infoSpent = 0;
+      try {
+        var savedSpent = parseInt(localStorage.getItem(INFO_SPENT_KEY), 10);
+        if (!isNaN(savedSpent) && savedSpent > 0) infoSpent = savedSpent;
+      } catch (err) {}
+
+      function infoAvailable() {
+        return Math.max(0, Math.floor(ratedCount / INFO_EVERY) - infoSpent);
+      }
+
+      function updateInfoUI() {
+        var available = infoAvailable();
+        els.infoCount.textContent = available + " available";
+        var toNext = INFO_EVERY - (ratedCount % INFO_EVERY);
+        els.infoSub.textContent = available > 0
+          ? "Spend one to learn a player's quartile in a skill. Next request in " + toNext + " ratings."
+          : "Earn one every " + INFO_EVERY + " ratings — " + toNext + " to go. Spend it to learn a player's quartile in a skill.";
+        els.infoBtn.hidden = available < 1;
+        els.infoBtn.textContent = els.infoPanel.hidden ? "Use a request" : "Close";
+        if (available < 1 && !els.infoPanel.hidden) closeInfoPanel();
+      }
+
+      function closeInfoPanel() {
+        els.infoPanel.hidden = true;
+        els.infoConfirmText.hidden = true;
+        els.infoConfirmBtn.hidden = true;
+        els.infoReviewBtn.hidden = false;
+        els.infoBtn.textContent = "Use a request";
+      }
+
+      function buildInfoOptions() {
+        var playerHtml = '<option value="">Choose a player…</option>';
+        Object.keys(POOLS).forEach(function (pool) {
+          playerHtml += '<optgroup label="' + pool + '">';
+          POOLS[pool].slice().sort(function (x, y) {
+            var a = x.toLowerCase(), b = y.toLowerCase();
+            return a < b ? -1 : a > b ? 1 : 0;
+          }).forEach(function (name) {
+            playerHtml += '<option value="' + name + '">' + name + "</option>";
+          });
+          playerHtml += "</optgroup>";
+        });
+        els.infoPlayer.innerHTML = playerHtml;
+        els.infoSkill.innerHTML = '<option value="">Choose a skill…</option>' +
+          SKILLS.map(function (name, i) {
+            return '<option value="' + i + '">' + name + "</option>";
+          }).join("");
+      }
+
+      // Quartile by Elo rank within the player's own pool (1 = best;
+      // tied Elos share the better rank), phrased as top 25/50/75/100%.
+      function quartileText(player, skillIdx) {
+        var pool = poolOfPlayer(player);
+        var roster = POOLS[pool];
+        var mine = eloOf(player, skillIdx);
+        var ahead = roster.filter(function (name) {
+          return eloOf(name, skillIdx) > mine;
+        }).length;
+        var frac = (ahead + 1) / roster.length;
+        var band = frac <= 0.25 ? "top 25%" : frac <= 0.50 ? "top 50%" : frac <= 0.75 ? "top 75%" : "top 100%";
+        return player + " is in the " + band + " of " + pool + " in " + SKILLS[skillIdx] + ".";
+      }
+
+      els.infoBtn.addEventListener("click", function () {
+        if (els.infoPanel.hidden) {
+          els.infoPanel.hidden = false;
+          els.infoBtn.textContent = "Close";
+        } else {
+          closeInfoPanel();
+        }
+      });
+      els.infoCancelBtn.addEventListener("click", closeInfoPanel);
+      els.infoReviewBtn.addEventListener("click", function () {
+        var player = els.infoPlayer.value;
+        var skillIdx = els.infoSkill.value;
+        if (!player || skillIdx === "") {
+          els.infoConfirmText.textContent = "Pick a player and a skill first.";
+          els.infoConfirmText.hidden = false;
+          return;
+        }
+        // Confirm step: spending is permanent on this device.
+        els.infoConfirmText.textContent = "Spend 1 information request to learn " + player +
+          "'s quartile in " + SKILLS[Number(skillIdx)] + "? This can't be undone.";
+        els.infoConfirmText.hidden = false;
+        els.infoReviewBtn.hidden = true;
+        els.infoConfirmBtn.hidden = false;
+      });
+      // Changing the selection after reviewing sends you back to Review,
+      // so the confirm always matches what's about to be spent on.
+      [els.infoPlayer, els.infoSkill].forEach(function (sel) {
+        sel.addEventListener("change", function () {
+          els.infoConfirmText.hidden = true;
+          els.infoConfirmBtn.hidden = true;
+          els.infoReviewBtn.hidden = false;
+        });
+      });
+      els.infoConfirmBtn.addEventListener("click", function () {
+        var player = els.infoPlayer.value;
+        var skillIdx = els.infoSkill.value;
+        if (!player || skillIdx === "" || infoAvailable() < 1) return;
+        infoSpent += 1;
+        try { localStorage.setItem(INFO_SPENT_KEY, String(infoSpent)); } catch (err) {}
+        var reveal = quartileText(player, Number(skillIdx));
+        try { localStorage.setItem(INFO_REVEAL_KEY, reveal); } catch (err) {}
+        els.infoRevealText.textContent = reveal;
+        els.infoReveal.hidden = false;
+        closeInfoPanel();
+        updateInfoUI();
+      });
+      els.infoDismissBtn.addEventListener("click", function () {
+        els.infoReveal.hidden = true;
+        els.infoRevealText.textContent = "";
+        try { localStorage.removeItem(INFO_REVEAL_KEY); } catch (err) {}
+      });
+      buildInfoOptions();
+      // A reveal stays up until dismissed, even across visits.
+      try {
+        var savedReveal = localStorage.getItem(INFO_REVEAL_KEY);
+        if (savedReveal) {
+          els.infoRevealText.textContent = savedReveal;
+          els.infoReveal.hidden = false;
+        }
+      } catch (err) {}
+
       // Restore the rater's name, vote mode, leave-out list, and
       // lifetime count from this browser, so self-recusal and omissions
       // work without retyping and the counter picks up where the last
@@ -1741,6 +2223,7 @@
         setAnonymous(savedAnon === null ? !els.raterName.value.trim() : savedAnon === "1", false);
         buildOmitChips();
         updateOmitUI();
+        updateInfoUI();
       })();
 
       // Coverage strip: per-skill matchup totals from the embedded
@@ -1773,7 +2256,12 @@
         var players = Object.keys(playerTotals).map(function (name) { return { name: name, total: playerTotals[name] }; });
         players.sort(function (x, y) { return (x.total - y.total) || (x.name < y.name ? -1 : 1); });
         var least = players.slice(0, 3).map(function (p) { return "<b>" + p.name + "</b> (" + p.total + ")"; }).join(", ");
-        els.covNote.innerHTML = "Thinnest skills are highlighted. Least compared: " + least + " — the dealer already favors their pairs.";
+        var superVotes = 0;
+        SUPERLATIVES.forEach(function (cat) { superVotes += superCategoryTotal(cat.name); });
+        els.covNote.innerHTML = "Thinnest skills are highlighted. Least compared: " + least + " — the dealer already favors their pairs." +
+          (superVotes > 0
+            ? " Superlatives: " + superVotes + (superVotes === 1 ? " vote" : " votes") + " so far across " + SUPERLATIVES.length + " categories."
+            : " Superlatives just launched — no votes yet.");
       })();
 
       els.resetBtn.addEventListener("click", function () {
@@ -1781,6 +2269,7 @@
         saveCount();
         lastWinner = null;
         els.countNum.textContent = "0";
+        updateInfoUI();
         current = null;
         els.matchWrap.hidden = true;
         els.noticeCard.hidden = true;
