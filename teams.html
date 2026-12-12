@@ -100,7 +100,21 @@
     background:rgba(9,27,46,.94);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
     backdrop-filter:blur(14px);
   }
-  .controls-grid{display:grid;grid-template-columns:1.15fr .85fr auto;gap:14px;align-items:end}
+  .controls-grid{display:grid;grid-template-columns:1fr 1.2fr auto;gap:14px;align-items:end}
+  .counter{
+    min-height:52px;display:flex;align-items:center;gap:12px;padding:8px 14px;
+    background:#061423;border:1px solid var(--line-soft);border-radius:13px;
+  }
+  .counter-main{font-size:26px;font-weight:950;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .counter-main .counter-target{color:var(--faint);font-size:19px;font-weight:850}
+  .counter-note{color:var(--muted);font-size:13.5px;line-height:1.35}
+  .counter-note strong{color:var(--ink)}
+  .counter.is-exact{border-color:rgba(94,224,138,.6);background:rgba(94,224,138,.08)}
+  .counter.is-exact .counter-main{color:var(--green)}
+  .counter.is-under{border-color:rgba(255,160,77,.65);background:rgba(255,122,26,.09)}
+  .counter.is-under .counter-main{color:var(--orange-2)}
+  .counter.is-over{border-color:rgba(255,93,93,.65);background:rgba(255,93,93,.1)}
+  .counter.is-over .counter-main{color:var(--red)}
   .control-label{display:block;margin:0 0 7px;color:var(--faint);font-size:11.5px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
   .segmented{display:flex;gap:5px;padding:5px;background:#061423;border:1px solid var(--line-soft);border-radius:13px}
   .segmented button{
@@ -175,6 +189,12 @@
   .insight-body li{position:relative;padding-left:20px;color:var(--muted);font-size:14.5px;line-height:1.5}
   .insight-body li::before{content:"♥";position:absolute;left:0;top:0;color:var(--heart);font-size:11px;line-height:1.9}
   .insight-body strong{color:var(--ink)}
+  .insight-body li.warn{
+    color:#ffd7d2;background:rgba(255,93,93,.12);border:1px solid rgba(255,93,93,.5);
+    border-radius:11px;padding:9px 12px 9px 32px;
+  }
+  .insight-body li.warn::before{content:"⚠";left:11px;top:9px;color:var(--red);font-size:13px;line-height:1.5}
+  .insight-body li.warn strong{color:#fff}
   .team-note{
     margin:0 12px 10px;padding:9px 11px;border-radius:12px;font-size:13.5px;line-height:1.5;
     color:var(--muted);background:rgba(255,92,138,.07);border:1px solid rgba(255,92,138,.22);
@@ -314,7 +334,8 @@
     h1 .accent{display:block;white-space:nowrap}
     .subtitle{font-size:15.5px}
     .control-deck{top:6px;padding:11px;border-radius:15px}
-    .controls-grid{gap:10px}
+    .controls-grid{grid-template-columns:1fr;gap:10px}
+    .counter-main{font-size:24px}
     .segmented button{padding:7px 5px;font-size:14px}
     .teams-head{align-items:flex-start}
     .teams-head h2,.pool-head h2{font-size:23px}
@@ -350,7 +371,7 @@
     <div class="mast-hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span></div>
     <p class="league-line"><span class="heart" aria-hidden="true">♥</span> Closed League Raiders <span class="heart" aria-hidden="true">♥</span></p>
     <h1>Raider <span class="heart" aria-hidden="true">♥</span> Rater <span class="accent">Matchmaker</span></h1>
-    <p class="subtitle">Balanced teams from the league ratings — with a setter, middle, and libero spread across every side. <span class="heart" aria-hidden="true">♥</span></p>
+    <p class="subtitle">Five balanced teams of six from the league ratings — 30 players, with a setter, middle, and libero spread across every side. <span class="heart" aria-hidden="true">♥</span></p>
   </header>
 
   <section class="control-deck" aria-label="Team generator controls">
@@ -363,13 +384,16 @@
         </div>
       </div>
       <div>
-        <span class="control-label" id="team-count-label">Teams</span>
-        <div class="segmented" role="group" aria-labelledby="team-count-label" id="team-count-controls"></div>
+        <span class="control-label" id="counter-label">Participants · 5 teams of 6</span>
+        <div class="counter is-under" id="participant-counter" role="status" aria-live="polite" aria-labelledby="counter-label">
+          <span class="counter-main" id="counter-main">26 <span class="counter-target">/ 30 in</span></span>
+          <span class="counter-note" id="counter-note"></span>
+        </div>
       </div>
       <button type="button" class="generate-btn" id="generate-btn" data-action="generate">♥ Generate teams</button>
     </div>
     <div class="control-meta">
-      <span><strong id="selected-count">26 in</strong> for <span id="session-name">Mon Dec 14</span></span>
+      <span><strong>5 teams</strong> for <span id="session-name">Mon Dec 14</span></span>
       <span class="role-summary" id="role-summary" aria-label="Selected role tag counts"></span>
     </div>
     <div class="warning-box" id="warning-box" role="status" aria-live="polite"></div>
@@ -400,7 +424,7 @@
     <section class="panel" id="panel-pool" role="tabpanel" aria-labelledby="tab-pool" hidden>
       <div class="pool-head">
         <h2>Player pool</h2>
-        <p>Check players in or out for this session. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag.</p>
+        <p>Check players in or out for this session — 30 in makes five teams of six. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag.</p>
       </div>
       <div class="pool-tools">
         <label class="sr-only" for="pool-search">Search players</label>
@@ -420,10 +444,12 @@
     <summary><span class="heart" aria-hidden="true">♥</span> How it works — ratings, optimizer &amp; tags</summary>
     <div class="how-body">
       <ul>
+        <li><strong>The format is fixed:</strong> 5 teams, 30 participants, 6 per team. The counter up top tracks X / 30 in — short of 30 it names the bench subs to pull in, over 30 it says how many to move out. Generate still works if real life intervenes (a late drop, a surprise +1), but the teams won’t be 6 each and the “Why these teams?” notes will flag it.</li>
         <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools.</li>
-        <li><strong>The optimizer</strong> tries hundreds of random splits (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
-        <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least as many setters as teams is what guarantees every side a setter.</li>
-        <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 12) for Dec 14 and Dec 21, with subs on the bench. Tap players in or out for late changes, then re-roll.</li>
+        <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
+        <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
+        <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 12) for Dec 14 and Dec 21, with subs on the bench to fill up to 30. Tap players in or out for late changes, then re-roll.</li>
+        <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once.</li>
         <li><strong>The insight notes</strong> recompute live when you swap players — including the random-draw baseline, which is simulated from the same pool and team sizes.</li>
       </ul>
     </div>
@@ -1178,9 +1204,12 @@ const TEAM_DEFS = [
   {name:"Blue", color:"#3b82f6", emoji:"🔵"},
   {name:"Yellow", color:"#f5c518", emoji:"🟡"},
   {name:"Black", color:"#39424e", emoji:"⚫"},
-  {name:"Green", color:"#2fbf71", emoji:"🟢"},
-  {name:"White", color:"#eef2f7", emoji:"⚪"}
+  {name:"Green", color:"#2fbf71", emoji:"🟢"}
 ];
+// League format is fixed: 5 teams, 30 participants, 6 per team.
+const TEAM_COUNT = 5;
+const TARGET_PLAYERS = 30;
+const TEAM_SIZE = 6;
 const ROLES = [
   {key:"S", label:"Setter", skill:"Setting"},
   {key:"MB", label:"MB", skill:"Blocking"},
@@ -1190,11 +1219,12 @@ const STORAGE_KEY = "raider-matchmaker:v1";
 
 const els = {
   generateBtn: document.getElementById("generate-btn"),
-  selectedCount: document.getElementById("selected-count"),
+  counter: document.getElementById("participant-counter"),
+  counterMain: document.getElementById("counter-main"),
+  counterNote: document.getElementById("counter-note"),
   sessionName: document.getElementById("session-name"),
   roleSummary: document.getElementById("role-summary"),
   warningBox: document.getElementById("warning-box"),
-  teamCountControls: document.getElementById("team-count-controls"),
   poolTabCount: document.getElementById("pool-tab-count"),
   teamsTitle: document.getElementById("teams-title"),
   copyBtn: document.getElementById("copy-btn"),
@@ -1220,7 +1250,9 @@ function loadStore(){
 const store = loadStore();
 let currentSession = "2026-12-14";
 let currentView = "teams";
-let teamCount = Number.isInteger(store.teamCount) && store.teamCount >= 2 && store.teamCount <= 6 ? store.teamCount : 5;
+// Always 5 teams now; a teamCount saved by an older version is ignored
+// here and overwritten with 5 on the next save (same storage key).
+const teamCount = TEAM_COUNT;
 let tagsTouched = Boolean(store.tags && typeof store.tags === "object");
 let tags = tagsTouched ? normalizeTags(store.tags) : defaultTags();
 let selectedBySession = {};
@@ -1348,18 +1380,46 @@ function announce(message){
   els.liveRegion.textContent = message;
 }
 
+function renderCounter(selected){
+  const count = selected.length;
+  els.counterMain.innerHTML = count + ' <span class="counter-target">/ ' + TARGET_PLAYERS + ' in</span>' +
+    (count === TARGET_PLAYERS ? ' <span class="heart" aria-hidden="true">♥</span>' : '');
+  els.counter.className = "counter " +
+    (count === TARGET_PLAYERS ? "is-exact" : count < TARGET_PLAYERS ? "is-under" : "is-over");
+  if(count === TARGET_PLAYERS){
+    els.counterNote.innerHTML = "<strong>Perfect</strong> — 5 teams of 6.";
+  }else if(count < TARGET_PLAYERS){
+    const need = TARGET_PLAYERS - count;
+    const bench = SNAPSHOT.sessions[currentSession].subs.filter(function(name){
+      return selected.indexOf(name) === -1;
+    });
+    let note = "<strong>" + need + " more needed.</strong> ";
+    if(bench.length >= need){
+      note += "Pull " + need + " from the bench: " + joinNames(bench.map(escapeHtml)) + ".";
+    }else if(bench.length){
+      const still = need - bench.length;
+      note += "Bench: " + joinNames(bench.map(escapeHtml)) + " — then " + still +
+        " more from Out in Player pool.";
+    }else{
+      note += "No bench subs listed — pull from Out in Player pool.";
+    }
+    els.counterNote.innerHTML = note;
+  }else{
+    const over = count - TARGET_PLAYERS;
+    els.counterNote.innerHTML = "<strong>" + over + " over.</strong> Move " + over +
+      " out for 6 per team — or generate anyway and teams will be uneven.";
+  }
+}
+
 function renderControls(){
   document.querySelectorAll('[data-action="session"]').forEach(function(button){
     button.setAttribute("aria-pressed", String(button.dataset.session === currentSession));
   });
-  els.teamCountControls.innerHTML = [2,3,4,5,6].map(function(count){
-    return '<button type="button" data-action="team-count" data-count="' + count + '" aria-pressed="' + String(count === teamCount) + '" aria-label="' + count + ' teams">' + count + '</button>';
-  }).join("");
   const selected = selectedNames();
   const counts = roleCounts(selected);
-  els.selectedCount.textContent = selected.length + " in";
+  renderCounter(selected);
   els.sessionName.textContent = SESSION_LABELS[currentSession];
-  els.poolTabCount.textContent = "· " + selected.length + " in";
+  els.poolTabCount.textContent = "· " + selected.length + "/" + TARGET_PLAYERS + " in";
   els.teamsTitle.textContent = SESSION_LABELS[currentSession] + " teams";
   els.roleSummary.innerHTML = ROLES.map(function(role){
     return '<span class="mini-role"><span class="badge badge-' + role.key + '">' + role.key + '</span> ' + counts[role.key] + ' tagged</span>';
@@ -1597,6 +1657,25 @@ function renderInsight(){
     bullets.push("Pool changed since this roll — these notes describe the teams below. Re-roll to rebuild around the new pool.");
   }
 
+  const sizeParity = sizes.every(function(size){ return size === TEAM_SIZE; });
+  let sizeBullet;
+  if(sizeParity){
+    sizeBullet = "<li><strong>Full house: " + TARGET_PLAYERS + " players, " + TEAM_SIZE +
+      " per team.</strong> Size parity across all five sides, so no team carries an extra player and the averages below compare like with like.</li>";
+  }else{
+    const diff = flat.length - TARGET_PLAYERS;
+    const diffText = diff < 0
+      ? Math.abs(diff) + " short of " + TARGET_PLAYERS
+      : diff > 0
+        ? diff + " over " + TARGET_PLAYERS
+        : TARGET_PLAYERS + " in but split unevenly";
+    sizeBullet = '<li class="warn"><strong>Not ' + TEAM_SIZE + ' per team:</strong> ' + flat.length +
+      " players across 5 teams (sizes " + sizes.join("·") + "), " + diffText +
+      ". Averages compare per player so the balance math still holds, but court time and sub rotation won’t be even — " +
+      (diff < 0 ? "pull from the bench" : diff > 0 ? "move someone out" : "even the sizes up") +
+      " and re-roll for a full " + TARGET_PLAYERS + ".</li>";
+  }
+
   const baseline = randomBaseline(flat, sizes, spread);
   const winPct = Math.round(100 / (1 + Math.pow(10, -spread / 400)));
   const pctText = baseline.pctTighter >= 99.5 ? "99%+" : Math.round(baseline.pctTighter) + "%";
@@ -1744,7 +1823,7 @@ function renderInsight(){
         '<span><span class="heart" aria-hidden="true">♥</span>Why these teams?</span>' +
         '<span class="insight-chevron" aria-hidden="true">▾</span>' +
       '</button>' +
-      '<div class="insight-body"' + (insightOpen ? "" : " hidden") + '><ul>' +
+      '<div class="insight-body"' + (insightOpen ? "" : " hidden") + '><ul>' + sizeBullet +
         bullets.map(function(bullet){ return "<li>" + bullet + "</li>"; }).join("") +
       '</ul></div>' +
     '</section>';
@@ -1853,7 +1932,7 @@ function renderPool(){
   let html = "";
 
   html += '<section class="pool-section" aria-labelledby="pool-in-heading">' +
-    '<div class="section-head"><h3 id="pool-in-heading">Session in</h3><span>' + session.in.length + ' listed · ' + selected + ' selected total</span></div>' +
+    '<div class="section-head"><h3 id="pool-in-heading">Session in</h3><span>' + session.in.length + ' listed · ' + selected + '/' + TARGET_PLAYERS + ' in total</span></div>' +
     '<div class="pool-list">' + (inNames.length ? inNames.map(function(name){ return poolRowHtml(name, "In"); }).join("") : '<div class="empty-state">No matching players.</div>') + '</div>' +
   '</section>';
 
@@ -2073,8 +2152,10 @@ function generateTeams(){
 }
 
 function matchSchedule(teamTotal){
-  // Round robin: every pair meets once, every team byes exactly once,
-  // in teamTotal rounds. Odd counts use the circle method with a bye slot.
+  // Fixed league shape (teamTotal is always 5): 5 rounds, 2 matches and
+  // 1 bye per round, every pair meets once, every team byes exactly once.
+  // The general round robin below is kept as a safety net. Odd counts use
+  // the circle method with a bye slot.
   // Even counts cannot have exactly one bye per round (the rest could not
   // pair up), so some rounds carry two byes and the rest none — the
   // patterns below are the verified decompositions for 4 and 6 teams.
@@ -2256,17 +2337,6 @@ document.addEventListener("click", function(event){
     renderView();
   }
 
-  if(action === "team-count"){
-    const next = Number(target.dataset.count);
-    if(next === teamCount) return;
-    teamCount = next;
-    locks = {};
-    selectedSwap = null;
-    saveStore();
-    renderControls();
-    generateTeams();
-  }
-
   if(action === "generate"){
     generateTeams();
     currentView = "teams";
@@ -2382,6 +2452,8 @@ els.poolSearch.addEventListener("input", function(){
   renderPool();
 });
 
+// Migrate a saved team count from before the fixed 5-team format.
+if(store.teamCount !== TEAM_COUNT) saveStore();
 renderAll();
 generateTeams();
 </script>
