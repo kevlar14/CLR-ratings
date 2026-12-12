@@ -69,16 +69,36 @@
          the pointer (set by the script at the end of the page, eased
          there; 0 when idle or under prefers-reduced-motion). Each face
          adds them to its own framing offsets below. */
+      /* Sticky so the faces stay in view while rating further down the
+         page (on mobile the matchup sits well below the fold). Once
+         scrolled, .is-compact (toggled by the script at the end of the
+         page) shrinks it to a compact bar with a solid background,
+         border, and shadow so content scrolls cleanly underneath.
+         The compact state's margin-bottom grows by exactly the height
+         the shrink gives up — 1.12em of line box per em of font-size
+         (the face letters set the height) plus the padding trim — and
+         transitions on the same timing, so the total space the
+         masthead reserves in the flow never changes and nothing below
+         it jumps as it compacts or expands. */
       .masthead {
         --face-x: 0em;
         --face-y: 0em;
+        --mast-size: clamp(2rem, 10.8vw, 4.4rem);
+        --mast-size-compact: clamp(1.45rem, 6.2vw, 2.1rem);
+        position: sticky;
+        top: max(8px, env(safe-area-inset-top, 0px));
+        z-index: 60;
         display: flex;
         align-items: baseline;
         justify-content: center;
         gap: 0.03em;
         margin: 6px 0 16px;
+        padding: 8px 12px;
+        border: 1px solid transparent;
+        border-radius: 16px;
+        background: var(--bg);
         font-family: "Barlow Condensed", "Barlow", sans-serif;
-        font-size: clamp(2rem, 10.8vw, 4.4rem);
+        font-size: var(--mast-size);
         font-weight: 700;
         line-height: 1;
         letter-spacing: 0.01em;
@@ -86,6 +106,19 @@
         color: var(--ink);
         user-select: none;
         -webkit-user-select: none;
+        transition:
+          font-size 0.28s ease,
+          padding 0.28s ease,
+          margin-bottom 0.28s ease,
+          border-color 0.28s ease,
+          box-shadow 0.28s ease;
+      }
+      .masthead.is-compact {
+        font-size: var(--mast-size-compact);
+        padding: 6px 12px;
+        margin-bottom: calc(20px + (var(--mast-size) - var(--mast-size-compact)) * 1.12);
+        border-color: var(--line);
+        box-shadow: 0 8px 24px rgba(16, 24, 40, 0.16);
       }
       .masthead .word-gap { width: 0.3em; height: 0.7em; }
       /* Each face letter is its letterform used as a window into the
@@ -2452,6 +2485,39 @@
         els.dealCard.hidden = false;
         els.statusLine.textContent = "Counter cleared. Deal a fresh matchup whenever you're ready.";
       });
+
+      // Sticky masthead compaction: shrink to the compact bar once the
+      // page scrolls a little, expand again near the top. Separate
+      // thresholds (hysteresis) so it can't flicker at the boundary,
+      // and rAF-throttled so scrolling stays cheap. Runs regardless
+      // of reduced motion — the CSS transition is what that setting
+      // disables, the bar itself still needs to stay out of the way.
+      (function stickyMasthead() {
+        var masthead = document.querySelector(".masthead");
+        if (!masthead) return;
+        var compact = false;
+        var ticking = false;
+        function update() {
+          ticking = false;
+          var y = window.scrollY || window.pageYOffset || 0;
+          var next = compact ? y > 12 : y > 32;
+          if (next !== compact) {
+            compact = next;
+            masthead.classList.toggle("is-compact", compact);
+          }
+        }
+        window.addEventListener("scroll", function () {
+          if (!ticking) {
+            ticking = true;
+            if (window.requestAnimationFrame) {
+              window.requestAnimationFrame(update);
+            } else {
+              update();
+            }
+          }
+        }, { passive: true });
+        update(); // a reload can restore a mid-page scroll position
+      })();
 
       // Masthead faces follow the pointer: the five headshots shift
       // inside their letterforms toward the cursor/finger, like they're
