@@ -159,8 +159,49 @@
         from { transform: translateY(0.018em) rotate(-0.8deg); }
         to { transform: translateY(-0.022em) rotate(0.8deg); }
       }
+      /* Every letter (face or plain) is transformable so the victory
+         wave can lift them in sequence; --i is its place in the word
+         (set inline in the markup). Transforms only, so the wave and
+         wobble never move layout, and em sizing means both shrink
+         along with the compact sticky bar. */
+      .masthead .mast-letter { display: inline-block; }
+      /* Victory wave, spent-reveal only (.is-waving added by the
+         script): a bounce travels left to right across RAIDER RATER,
+         each letter starting 50ms after the one before it, ~1s in
+         total. It briefly replaces the face letters' bob; the cursor
+         tracking is background-position, so the faces keep glancing
+         through the wave. */
+      .masthead.is-waving .mast-letter {
+        animation: masthead-wave 0.5s ease-in-out calc(var(--i, 0) * 50ms) 1 both;
+        will-change: transform;
+      }
+      @keyframes masthead-wave {
+        0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+        40% { transform: translateY(-0.17em) scale(1.11) rotate(-1.5deg); }
+        70% { transform: translateY(0.03em) scale(0.98) rotate(0.5deg); }
+      }
+      /* Net wobble, on every pick (.is-wobbling added by the script):
+         the whole masthead sways like a net after a hit — a decaying
+         rotate/skew/settle over ~0.6s. Retriggering restarts it from
+         the top (script removes/re-adds the class), so rapid-fire
+         rating never stacks amplitude. */
+      .masthead.is-wobbling {
+        animation: masthead-net-wobble 0.62s ease-out 1;
+        transform-origin: 50% 50%;
+        will-change: transform;
+      }
+      @keyframes masthead-net-wobble {
+        0% { transform: translateY(0) rotate(0deg) skewX(0deg); }
+        16% { transform: translateY(0.04em) rotate(0.55deg) skewX(1deg); }
+        36% { transform: translateY(-0.028em) rotate(-0.42deg) skewX(-0.72deg); }
+        56% { transform: translateY(0.018em) rotate(0.26deg) skewX(0.44deg); }
+        76% { transform: translateY(-0.01em) rotate(-0.13deg) skewX(-0.2deg); }
+        100% { transform: translateY(0) rotate(0deg) skewX(0deg); }
+      }
       @media (prefers-reduced-motion: reduce) {
-        .masthead .vowel { animation: none; }
+        .masthead .vowel,
+        .masthead.is-waving .mast-letter,
+        .masthead.is-wobbling { animation: none; }
       }
 
       /* ---------- Scoreboard strip ---------- */
@@ -893,8 +934,8 @@
   <body>
     <div class="wrap">
 
-      <h1 class="masthead" aria-label="Raider Rater">
-        <span aria-hidden="true" style="display:contents"><span>R</span><span class="vowel vf-a1">A</span><span class="vowel vf-i">I</span><span>D</span><span>E</span><span class="vowel vf-r2">R</span><span class="word-gap"></span><span>R</span><span class="vowel vf-a2">A</span><span>T</span><span class="vowel vf-e2">E</span><span>R</span></span>
+      <h1 class="masthead" id="masthead" aria-label="Raider Rater">
+        <span aria-hidden="true" style="display:contents"><span class="mast-letter" style="--i:0">R</span><span class="mast-letter vowel vf-a1" style="--i:1">A</span><span class="mast-letter vowel vf-i" style="--i:2">I</span><span class="mast-letter" style="--i:3">D</span><span class="mast-letter" style="--i:4">E</span><span class="mast-letter vowel vf-r2" style="--i:5">R</span><span class="word-gap"></span><span class="mast-letter" style="--i:6">R</span><span class="mast-letter vowel vf-a2" style="--i:7">A</span><span class="mast-letter" style="--i:8">T</span><span class="mast-letter vowel vf-e2" style="--i:9">E</span><span class="mast-letter" style="--i:10">R</span></span>
       </h1>
 
 
@@ -1551,6 +1592,7 @@
       var statusFlashTimer = null; // auto-clear timer for brief status messages
 
       var els = {
+        masthead: document.getElementById("masthead"),
         countNum: document.getElementById("countNum"),
         resetBtn: document.getElementById("resetBtn"),
         modeNote: document.getElementById("modeNote"),
@@ -1625,6 +1667,50 @@
         iSkill: document.getElementById("iSkill"),
         iTier: document.getElementById("iTier")
       };
+
+      // Masthead celebrations (keyframes live with the masthead CSS):
+      // a net wobble on every pick and a victory wave when a Rating
+      // Reveal is spent. Both are class toggles on the masthead, so
+      // they compose with the sticky compact bar and the faces'
+      // cursor tracking, and both stay off under reduced motion
+      // (checked at trigger time, so toggling the OS setting counts).
+      var mastheadWaveTimer = null;
+      function mastheadMotionOK() {
+        return !!els.masthead && !(window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      }
+      // Removing and re-adding the class across a reflow restarts the
+      // animation from the top instead of stacking a second run on
+      // top of the first — rapid picks just re-wobble at full size.
+      function restartMastheadClass(cls) {
+        els.masthead.classList.remove(cls);
+        void els.masthead.offsetWidth;
+        els.masthead.classList.add(cls);
+      }
+      function mastheadNetWobble() {
+        if (!mastheadMotionOK()) return;
+        restartMastheadClass("is-wobbling");
+      }
+      function mastheadVictoryWave() {
+        if (!mastheadMotionOK()) return;
+        restartMastheadClass("is-waving");
+        if (mastheadWaveTimer) clearTimeout(mastheadWaveTimer);
+        // 11 letters: the last starts at 10 × 50ms and runs 500ms.
+        // The class comes off just after it lands so the face
+        // letters' bob resumes (animationend fires per letter, so a
+        // timer is the reliable "wave is over" signal).
+        mastheadWaveTimer = setTimeout(function () {
+          mastheadWaveTimer = null;
+          els.masthead.classList.remove("is-waving");
+        }, 1050);
+      }
+      if (els.masthead) {
+        els.masthead.addEventListener("animationend", function (e) {
+          if (e.animationName === "masthead-net-wobble") {
+            els.masthead.classList.remove("is-wobbling");
+          }
+        });
+      }
 
       function randInt(n) { return Math.floor(Math.random() * n); }
       function pick(arr) { return arr[randInt(arr.length)]; }
@@ -1799,6 +1885,10 @@
       function submitMatchup(winner) {
         if (!current || current.counted) return;
         current.counted = true;
+        // Every pick — player or tie, tap, key, or swipe — lands
+        // here, so the net wobbles on each one. Don't know and Hide
+        // take their own paths and don't wobble: no hit, no sway.
+        mastheadNetWobble();
         markSeen(current.skill, current.a, current.b);
         lastWinner = winner;
         if (current.superlative) {
@@ -2371,6 +2461,9 @@
             JSON.stringify({ tier: band.tier, text: reveal }));
         } catch (err) {}
         showReveal(band, reveal);
+        // The victory wave marks the spend moment only — restoring a
+        // saved reveal at page load and dismissing one stay quiet.
+        mastheadVictoryWave();
         closeInfoPanel();
         updateInfoUI();
         logInfoRequest(player, Number(skillIdx), band);
