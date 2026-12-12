@@ -157,6 +157,49 @@
   }
   .meter-label{position:absolute;top:31px;transform:translateX(-50%);font-size:11px;font-weight:850;color:var(--muted);white-space:nowrap}
   .meter-label.row-2{top:47px}
+  .insight-card{
+    margin-bottom:14px;background:linear-gradient(180deg,rgba(255,92,138,.09),rgba(10,26,45,.92));
+    border:1px solid rgba(255,92,138,.38);border-radius:var(--radius);overflow:hidden;
+  }
+  .insight-head{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    min-height:50px;padding:12px 16px;border:0;background:transparent;color:var(--ink);
+    font-size:16.5px;font-weight:950;text-align:left;
+  }
+  .insight-head:hover{background:rgba(255,255,255,.035)}
+  .insight-head .heart{margin-right:7px}
+  .insight-chevron{color:var(--heart);font-size:18px;transition:transform .18s}
+  .insight-head[aria-expanded="false"] .insight-chevron{transform:rotate(-90deg)}
+  .insight-body{padding:0 16px 14px}
+  .insight-body ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+  .insight-body li{position:relative;padding-left:20px;color:var(--muted);font-size:14.5px;line-height:1.5}
+  .insight-body li::before{content:"♥";position:absolute;left:0;top:0;color:var(--heart);font-size:11px;line-height:1.9}
+  .insight-body strong{color:var(--ink)}
+  .team-note{
+    margin:0 12px 10px;padding:9px 11px;border-radius:12px;font-size:13.5px;line-height:1.5;
+    color:var(--muted);background:rgba(255,92,138,.07);border:1px solid rgba(255,92,138,.22);
+  }
+  .team-note strong{color:var(--ink)}
+  .team-note .note-line{display:block}
+  .strength{font-weight:950;letter-spacing:.02em}
+  .strength-strongest{color:var(--green)}
+  .strength-above{color:#a7e8bd}
+  .strength-even{color:var(--orange-2)}
+  .strength-below{color:#ffb27a}
+  .strength-weakest{color:var(--red)}
+  .how-card{
+    margin-top:22px;border:1px solid var(--line-soft);border-radius:var(--radius);
+    background:rgba(10,26,45,.68);overflow:hidden;
+  }
+  .how-card summary{
+    min-height:50px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;
+    padding:12px 16px;font-weight:900;font-size:15.5px;
+  }
+  .how-card summary::-webkit-details-marker{display:none}
+  .how-card summary .heart{color:var(--heart)}
+  .how-body{padding:0 16px 15px;color:var(--muted);font-size:14.5px;line-height:1.55}
+  .how-body ul{margin:0;padding-left:19px;display:grid;gap:7px}
+  .how-body strong{color:var(--ink)}
   .selection-bar,.stale-bar{
     display:none;margin-bottom:13px;padding:11px 13px;border-radius:12px;font-size:14.5px;line-height:1.4;
   }
@@ -291,7 +334,7 @@
   }
   @media print{
     body{background:#fff;color:#111}
-    .control-deck,.view-tabs,.copy-btn,.lock-btn,.pool-tools,.pool-actions,.back-link{display:none!important}
+    .control-deck,.view-tabs,.copy-btn,.lock-btn,.pool-tools,.pool-actions,.back-link,.how-card{display:none!important}
     .team-card,.balance-card{break-inside:avoid;box-shadow:none}
   }
 </style>
@@ -348,6 +391,7 @@
       </div>
 
       <div class="balance-card" id="balance-card" aria-live="polite"></div>
+      <div id="insight-panel"></div>
       <div class="stale-bar" id="stale-bar">Player pool changed — re-roll to rebuild these teams.</div>
       <div class="selection-bar" id="selection-bar" aria-live="polite"></div>
       <div class="team-grid" id="team-grid"></div>
@@ -371,6 +415,19 @@
       <p class="save-note">Pool choices and role tags save on this device. First-run tags come from the top eight Setting, Blocking, and Digging ratings.</p>
     </section>
   </main>
+
+  <details class="how-card">
+    <summary><span class="heart" aria-hidden="true">♥</span> How it works — ratings, optimizer &amp; tags</summary>
+    <div class="how-body">
+      <ul>
+        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools.</li>
+        <li><strong>The optimizer</strong> tries hundreds of random splits (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
+        <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least as many setters as teams is what guarantees every side a setter.</li>
+        <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 12) for Dec 14 and Dec 21, with subs on the bench. Tap players in or out for late changes, then re-roll.</li>
+        <li><strong>The insight notes</strong> recompute live when you swap players — including the random-draw baseline, which is simulated from the same pool and team sizes.</li>
+      </ul>
+    </div>
+  </details>
 
   <footer>
     <span>Ratings snapshot Dec 12 · attendance from CLR sheet</span>
@@ -1142,6 +1199,7 @@ const els = {
   teamsTitle: document.getElementById("teams-title"),
   copyBtn: document.getElementById("copy-btn"),
   balanceCard: document.getElementById("balance-card"),
+  insightPanel: document.getElementById("insight-panel"),
   staleBar: document.getElementById("stale-bar"),
   selectionBar: document.getElementById("selection-bar"),
   teamGrid: document.getElementById("team-grid"),
@@ -1180,6 +1238,7 @@ let hasGenerated = false;
 let poolFilter = "";
 let resetTagsArmed = false;
 let copyTimer = null;
+let insightOpen = true;
 
 function normalizeTags(saved){
   const normalized = {};
@@ -1383,6 +1442,314 @@ function canMoveTo(teamIndex){
   return sourceIndex !== -1 && sourceIndex !== teamIndex && teams[teamIndex].length < teams[sourceIndex].length;
 }
 
+
+function skillAdj(name, skill){
+  const value = SNAPSHOT.players[name].skills[skill];
+  return (value == null ? 1000 : value) - 1000;
+}
+
+function bestTagged(team, roleKey){
+  const role = ROLES.filter(function(item){ return item.key === roleKey; })[0];
+  const tagged = team.filter(function(name){ return hasTag(name, roleKey); });
+  if(!tagged.length) return null;
+  return tagged.slice().sort(function(a,b){
+    return skillAdj(b, role.skill) - skillAdj(a, role.skill) || a.localeCompare(b);
+  })[0];
+}
+
+function ordinal(n){
+  const suffix = (n % 100 >= 11 && n % 100 <= 13) ? "th" : ["th","st","nd","rd"][Math.min(n % 10, 4)] || "th";
+  return n + (n % 10 >= 1 && n % 10 <= 3 && suffix !== "th" ? suffix : "th");
+}
+
+function joinNames(names){
+  if(names.length <= 1) return names.join("");
+  return names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+}
+
+function seededRandom(seedText){
+  let hash = 2166136261;
+  for(let i = 0; i < seedText.length; i++){
+    hash ^= seedText.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  let state = hash >>> 0;
+  return function(){
+    state = (state + 0x6D2B79F5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function randomBaseline(players, sizes, currentSpread){
+  const rng = seededRandom(players.slice().sort().join("|") + "#" + sizes.join(","));
+  const trials = 500;
+  let total = 0;
+  let looser = 0;
+  for(let trial = 0; trial < trials; trial++){
+    const deck = players.slice();
+    for(let i = deck.length - 1; i > 0; i--){
+      const j = Math.floor(rng() * (i + 1));
+      const temp = deck[i]; deck[i] = deck[j]; deck[j] = temp;
+    }
+    let cursor = 0;
+    const averages = sizes.map(function(size){
+      const slice = deck.slice(cursor, cursor + size);
+      cursor += size;
+      return slice.length ? teamAverage(slice) : 0;
+    });
+    const spread = Math.max.apply(null, averages) - Math.min.apply(null, averages);
+    total += spread;
+    if(spread > currentSpread) looser += 1;
+  }
+  return {average: total / trials, pctTighter: (looser / trials) * 100};
+}
+
+function strengthLabel(index, averages){
+  const mean = averages.reduce(function(sum,value){ return sum + value; },0) / averages.length;
+  const diff = averages[index] - mean;
+  if(Math.abs(diff) <= 3) return {text:"Even", cls:"strength-even"};
+  const rank = averages.filter(function(value){ return value > averages[index] + .001; }).length;
+  if(rank === 0) return {text:"Strongest", cls:"strength-strongest"};
+  if(rank === averages.length - 1) return {text:"Weakest", cls:"strength-weakest"};
+  return diff > 0 ? {text:"Above avg", cls:"strength-above"} : {text:"Below avg", cls:"strength-below"};
+}
+
+function teamNoteHtml(team, index, averages){
+  const sorted = sortTeam(team);
+  const top = sorted[0];
+  const weakest = sorted[sorted.length - 1];
+  const counts = roleCounts(team);
+  const setter = bestTagged(team, "S");
+  const strength = strengthLabel(index, averages);
+  let cover;
+  if(!weakest || weakest === top){
+    cover = "";
+  }else if(SNAPSHOT.players[weakest].adj >= 0){
+    cover = " · no weak link (floor: <strong>" + escapeHtml(weakest) + "</strong> " + formatAdj(SNAPSHOT.players[weakest].adj) + ")";
+  }else if(setter && setter !== weakest){
+    cover = " · <strong>" + escapeHtml(weakest) + "</strong> " + formatAdj(SNAPSHOT.players[weakest].adj) +
+      " sheltered by <strong>" + escapeHtml(setter) + "</strong>’s setting";
+  }else if(setter === weakest){
+    cover = " · <strong>" + escapeHtml(weakest) + "</strong> " + formatAdj(SNAPSHOT.players[weakest].adj) +
+      " is the floor but runs the offense (" + formatAdj(skillAdj(weakest, "Setting")) + " Setting)";
+  }else{
+    cover = " · <strong>" + escapeHtml(weakest) + "</strong> " + formatAdj(SNAPSHOT.players[weakest].adj) +
+      " has no tagged setter to lean on";
+  }
+  const setterText = setter
+    ? (counts.S > 1 ? "Setters" : "Setter") + ": <strong>" + escapeHtml(setter) + "</strong> (" +
+      formatAdj(skillAdj(setter, "Setting")) + " Setting)" + (counts.S > 1 ? " +" + (counts.S - 1) + " more" : "")
+    : "Setter: <strong>none</strong>";
+  return '<div class="team-note">' +
+    '<span class="note-line"><span class="strength ' + strength.cls + '">' + strength.text + '</span>' +
+    (top ? ' · Top: <strong>' + escapeHtml(top) + '</strong> ' + formatAdj(SNAPSHOT.players[top].adj) : "") + cover + '</span>' +
+    '<span class="note-line">' + setterText + ' · MB: ' + counts.MB + ' · Libero: ' + counts.L + '</span>' +
+  '</div>';
+}
+
+function roleCoverageClause(role, flat){
+  const counts = teams.map(function(team){ return roleCounts(team)[role.key]; });
+  const missing = teams.map(function(team,index){ return counts[index] === 0 ? TEAM_DEFS[index].name : null; })
+    .filter(Boolean);
+  const taggedInPool = roleCounts(flat)[role.key];
+  const label = role.key === "MB" ? "MB" : role.label.toLowerCase();
+  if(!missing.length) return null;
+  if(taggedInPool < teams.length){
+    const bench = SNAPSHOT.sessions[currentSession].subs
+      .filter(function(name){ return flat.indexOf(name) === -1 && hasTag(name, role.key); })
+      .sort(function(a,b){ return skillAdj(b, role.skill) - skillAdj(a, role.skill); });
+    let clause = "<strong>" + joinNames(missing) + "</strong> " + (missing.length === 1 ? "has" : "have") +
+      " no " + label + " — only " + taggedInPool + " tagged in this pool for " + teams.length +
+      " teams, so someone had to miss out.";
+    if(bench.length){
+      clause += " <strong>" + escapeHtml(bench[0]) + "</strong> (" + formatAdj(skillAdj(bench[0], role.skill)) +
+        " " + role.skill + ") is tagged and on the bench — add them in Player pool to fix it.";
+    }else{
+      clause += " Tag another " + label + " in Player pool to fix it.";
+    }
+    return clause;
+  }
+  const stacked = teams.map(function(team,index){
+    return counts[index] > 1 ? TEAM_DEFS[index].name + " (" + counts[index] + ")" : null;
+  }).filter(Boolean);
+  return "<strong>" + joinNames(missing) + "</strong> " + (missing.length === 1 ? "has" : "have") +
+    " no " + label + " even though " + taggedInPool + " are tagged — they’re stacked on " +
+    joinNames(stacked) + ". A swap can spread them out.";
+}
+
+function renderInsight(){
+  if(!teams.length){
+    els.insightPanel.innerHTML = "";
+    return;
+  }
+  const averages = teams.map(teamAverage);
+  const flat = teams.flat();
+  const sizes = teams.map(function(team){ return team.length; });
+  const spread = Math.max.apply(null, averages) - Math.min.apply(null, averages);
+  const strongestIndex = averages.indexOf(Math.max.apply(null, averages));
+  const weakestIndex = averages.indexOf(Math.min.apply(null, averages));
+  const bullets = [];
+
+  if(poolStale){
+    bullets.push("Pool changed since this roll — these notes describe the teams below. Re-roll to rebuild around the new pool.");
+  }
+
+  const baseline = randomBaseline(flat, sizes, spread);
+  const winPct = Math.round(100 / (1 + Math.pow(10, -spread / 400)));
+  const pctText = baseline.pctTighter >= 99.5 ? "99%+" : Math.round(baseline.pctTighter) + "%";
+  if(spread <= baseline.average){
+    bullets.push("Spread is <strong>" + spread.toFixed(1) + " pts/player</strong> (" +
+      TEAM_DEFS[strongestIndex].name + " " + formatAdj(averages[strongestIndex],1) + " vs " +
+      TEAM_DEFS[weakestIndex].name + " " + formatAdj(averages[weakestIndex],1) +
+      ") — a random draw with these team sizes averages ~" + Math.round(baseline.average) +
+      ", so this is tighter than " + pctText + " of random splits (≈" + winPct +
+      "% win chance, strongest vs weakest).");
+  }else{
+    bullets.push("Spread is <strong>" + spread.toFixed(1) + " pts/player</strong> (" +
+      TEAM_DEFS[strongestIndex].name + " " + formatAdj(averages[strongestIndex],1) + " vs " +
+      TEAM_DEFS[weakestIndex].name + " " + formatAdj(averages[weakestIndex],1) +
+      ") — looser than a typical random draw (~" + Math.round(baseline.average) +
+      "). Constraints or manual swaps have traded some balance away (≈" + winPct +
+      "% win chance, strongest vs weakest).");
+  }
+
+  const setterClause = roleCoverageClause(ROLES[0], flat);
+  if(setterClause){
+    const missingIndex = teams.findIndex(function(team){ return roleCounts(team).S === 0; });
+    let compensation = "";
+    if(missingIndex !== -1){
+      const rank = averages.filter(function(value){ return value > averages[missingIndex] + .001; }).length;
+      const teamName = TEAM_DEFS[missingIndex].name;
+      const avgText = formatAdj(averages[missingIndex],1) + " (" + ordinal(rank + 1) + " of " + teams.length + ")";
+      if(rank === 0){
+        compensation = " Compensation: " + teamName + " has the strongest average, " + avgText +
+          ", so raw strength covers the missing setter.";
+      }else if(rank === teams.length - 1){
+        compensation = " No compensation either: " + teamName + " also has the weakest average, " + avgText +
+          " — a double handicap worth fixing with a swap or a bench setter.";
+      }else{
+        compensation = " " + teamName + " averages " + avgText +
+          ", so it is not carrying a second handicap on top of the missing setter.";
+      }
+    }
+    bullets.push(setterClause + compensation);
+  }else{
+    const bestSetters = teams.map(function(team){ return bestTagged(team, "S"); });
+    const setterSkills = bestSetters.map(function(name){ return skillAdj(name, "Setting"); });
+    const starIndex = setterSkills.indexOf(Math.max.apply(null, setterSkills));
+    const star = bestSetters[starIndex];
+    const supports = teams.map(function(team,index){
+      const others = team.filter(function(name){ return name !== bestSetters[index]; });
+      return others.length ? teamAverage(others) : 0;
+    });
+    const supportRank = supports.filter(function(value){ return value > supports[starIndex] + .001; }).length;
+    let supportText;
+    if(supportRank === teams.length - 1 && teams.length > 2){
+      supportText = "paired with the weakest supporting cast (teammates avg " + formatAdj(supports[starIndex],1) +
+        ") — star setting, thinner help, by design";
+    }else if(supportRank === 0 && teams.length > 2){
+      supportText = "paired with the strongest supporting cast too (teammates avg " + formatAdj(supports[starIndex],1) +
+        ") — watch " + TEAM_DEFS[starIndex].name + ", or re-roll if that feels stacked";
+    }else{
+      supportText = "paired with the " + ordinal(supportRank + 1) + "-strongest supporting cast (teammates avg " +
+        formatAdj(supports[starIndex],1) + ")";
+    }
+    let bullet = "Every team has a tagged setter. Strongest setter <strong>" + escapeHtml(star) + "</strong> (" +
+      formatAdj(setterSkills[starIndex]) + " Setting, " + TEAM_DEFS[starIndex].name + ") is " + supportText + ".";
+    const skillSpread = Math.max.apply(null, setterSkills) - Math.min.apply(null, setterSkills);
+    if(skillSpread >= 80){
+      bullet += " Setter quality still ranges " + formatAdj(Math.max.apply(null, setterSkills)) + " to " +
+        formatAdj(Math.min.apply(null, setterSkills)) + " — the team averages absorb that gap.";
+    }
+    bullets.push(bullet);
+  }
+
+  const mbClause = roleCoverageClause(ROLES[1], flat);
+  const liberoClause = roleCoverageClause(ROLES[2], flat);
+  if(mbClause || liberoClause){
+    bullets.push([mbClause, liberoClause].filter(Boolean).join(" "));
+  }else{
+    const mbCounts = teams.map(function(team){ return roleCounts(team).MB; });
+    const liberoCounts = teams.map(function(team){ return roleCounts(team).L; });
+    bullets.push("MBs and liberos cover every team too (MB per team: " + mbCounts.join("·") +
+      "; libero: " + liberoCounts.join("·") + ").");
+  }
+
+  const womenCounts = teams.map(function(team){
+    return team.filter(function(name){ return SNAPSHOT.players[name].pool === "Women"; }).length;
+  });
+  const totalWomen = womenCounts.reduce(function(sum,value){ return sum + value; },0);
+  if(totalWomen > 0 && totalWomen < flat.length){
+    if(Math.max.apply(null, womenCounts) - Math.min.apply(null, womenCounts) <= 1){
+      bullets.push("Women split <strong>" + womenCounts.join("·") + "</strong> — as even as " +
+        totalWomen + " across " + teams.length + " teams allows.");
+    }else{
+      bullets.push("Women split <strong>" + womenCounts.join("·") + "</strong> — uneven; rating and role balance won that tradeoff. A swap can fix it if it matters Monday.");
+    }
+  }
+
+  const byAdj = sortTeam(flat);
+  const topPlayer = byAdj[0];
+  const bottomPlayer = byAdj[byAdj.length - 1];
+  const teamOf = function(name){
+    return teams.findIndex(function(team){ return team.indexOf(name) !== -1; });
+  };
+  if(topPlayer && bottomPlayer && topPlayer !== bottomPlayer){
+    const topTeam = teamOf(topPlayer);
+    const bottomTeam = teamOf(bottomPlayer);
+    let bullet;
+    if(topTeam === bottomTeam){
+      bullet = "Star and anchor share " + TEAM_DEFS[topTeam].name + ": <strong>" + escapeHtml(topPlayer) +
+        "</strong> " + formatAdj(SNAPSHOT.players[topPlayer].adj) + " carries <strong>" +
+        escapeHtml(bottomPlayer) + "</strong> " + formatAdj(SNAPSHOT.players[bottomPlayer].adj) + ".";
+    }else{
+      const bottomSetter = bestTagged(teams[bottomTeam], "S");
+      bullet = "Top-rated <strong>" + escapeHtml(topPlayer) + "</strong> " +
+        formatAdj(SNAPSHOT.players[topPlayer].adj) + " (" + TEAM_DEFS[topTeam].name +
+        ") and lowest-rated <strong>" + escapeHtml(bottomPlayer) + "</strong> " +
+        formatAdj(SNAPSHOT.players[bottomPlayer].adj) + " (" + TEAM_DEFS[bottomTeam].name +
+        (bottomSetter && bottomSetter !== bottomPlayer ? ", sheltered by " + escapeHtml(bottomSetter) + "’s setting" : "") +
+        ") are split across teams, not stacked.";
+    }
+    const topFive = byAdj.slice(0, 5);
+    const topFiveCounts = teams.map(function(team){
+      return team.filter(function(name){ return topFive.indexOf(name) !== -1; }).length;
+    });
+    const stackedIndex = topFiveCounts.indexOf(Math.max.apply(null, topFiveCounts));
+    if(topFiveCounts[stackedIndex] >= 2){
+      bullet += " " + TEAM_DEFS[stackedIndex].name + " holds " + topFiveCounts[stackedIndex] +
+        " of the top five" + (stackedIndex === strongestIndex && spread > 20
+          ? " and leads on average too (" + formatAdj(averages[stackedIndex],1) + ") — a swap or re-roll would even that out."
+          : " — offset by the rest of its roster (avg " + formatAdj(averages[stackedIndex],1) + ").");
+    }
+    bullets.push(bullet);
+  }
+
+  const activeLocks = Object.keys(locks).filter(function(name){
+    return flat.indexOf(name) !== -1 && locks[name] >= 0 && locks[name] < teams.length;
+  });
+  if(activeLocks.length){
+    bullets.push(activeLocks.length + " lock" + (activeLocks.length === 1 ? "" : "s") + " honored: " +
+      activeLocks.slice(0,4).map(function(name){
+        return "<strong>" + escapeHtml(name) + "</strong> → " + TEAM_DEFS[locks[name]].name;
+      }).join(", ") + (activeLocks.length > 4 ? ", …" : "") + ". Everything else balanced around them.");
+  }
+
+  els.insightPanel.innerHTML =
+    '<section class="insight-card" aria-label="Why these teams">' +
+      '<button type="button" class="insight-head" data-action="toggle-insight" aria-expanded="' + String(insightOpen) + '">' +
+        '<span><span class="heart" aria-hidden="true">♥</span>Why these teams?</span>' +
+        '<span class="insight-chevron" aria-hidden="true">▾</span>' +
+      '</button>' +
+      '<div class="insight-body"' + (insightOpen ? "" : " hidden") + '><ul>' +
+        bullets.map(function(bullet){ return "<li>" + bullet + "</li>"; }).join("") +
+      '</ul></div>' +
+    '</section>';
+}
+
 function renderTeams(){
   els.staleBar.classList.toggle("show", poolStale && teams.length > 0);
   if(selectedSwap){
@@ -1396,11 +1763,13 @@ function renderTeams(){
 
   if(!teams.length){
     els.teamGrid.innerHTML = '<div class="empty-state">No teams yet. Pick the session pool, then generate.</div>';
+    renderInsight();
     renderBalance();
     renderControls();
     return;
   }
 
+  const allAverages = teams.map(teamAverage);
   els.teamGrid.innerHTML = teams.map(function(team,index){
     const def = TEAM_DEFS[index];
     const counts = roleCounts(team);
@@ -1435,10 +1804,12 @@ function renderTeams(){
         '</span>' +
         '<span class="move-hint">Tap header to move ' + escapeHtml(selectedSwap || "") + ' here</span>' +
       '</' + headerTag + '>' +
+      teamNoteHtml(team, index, allAverages) +
       '<ul class="team-players">' + players + '</ul>' +
     '</article>';
   }).join("");
 
+  renderInsight();
   renderBalance();
   renderControls();
 }
@@ -1712,10 +2083,7 @@ function copyText(){
     });
     lines.push("");
   });
-  const averages = teams.map(teamAverage);
-  const spread = Math.max.apply(null, averages) - Math.min.apply(null, averages);
-  lines.push("Spread: " + spread.toFixed(1) + " pts");
-  return lines.join("\n");
+  return lines.join("\n").replace(/\n+$/, "");
 }
 
 function fallbackCopy(text){
@@ -1824,6 +2192,13 @@ document.addEventListener("click", function(event){
   }
 
   if(action === "copy") copyTeams();
+
+  if(action === "toggle-insight"){
+    insightOpen = !insightOpen;
+    target.setAttribute("aria-expanded", String(insightOpen));
+    const body = els.insightPanel.querySelector(".insight-body");
+    if(body) body.hidden = !insightOpen;
+  }
 
   if(action === "toggle-player"){
     const name = target.dataset.name;
