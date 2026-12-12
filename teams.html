@@ -2072,17 +2072,99 @@ function generateTeams(){
   announce("Teams generated. Average spread " + spread.toFixed(1) + " points." + (ignoredLocks ? " " + ignoredLocks + " lock could not fit the team sizes." : ""));
 }
 
+function matchSchedule(teamTotal){
+  // Round robin: every pair meets once, every team byes exactly once,
+  // in teamTotal rounds. Odd counts use the circle method with a bye slot.
+  // Even counts cannot have exactly one bye per round (the rest could not
+  // pair up), so some rounds carry two byes and the rest none — the
+  // patterns below are the verified decompositions for 4 and 6 teams.
+  if(teamTotal < 2) return [];
+  if(teamTotal === 2){
+    return [{matches:[[0,1]], byes:[]}, {matches:[], byes:[0,1]}];
+  }
+  if(teamTotal % 2 === 1){
+    const BYE = -1;
+    let slots = [];
+    for(let i = 0; i < teamTotal; i++) slots.push(i);
+    slots.push(BYE);
+    const rounds = [];
+    for(let round = 0; round < teamTotal; round++){
+      const matches = [];
+      const byes = [];
+      for(let i = 0; i < slots.length / 2; i++){
+        const a = slots[i];
+        const b = slots[slots.length - 1 - i];
+        if(a === BYE) byes.push(b);
+        else if(b === BYE) byes.push(a);
+        else matches.push([a,b]);
+      }
+      rounds.push({matches:matches, byes:byes});
+      slots = [slots[0], slots[slots.length - 1]].concat(slots.slice(1, slots.length - 1));
+    }
+    return rounds;
+  }
+  const patterns = {
+    4: {
+      byeRounds: [
+        {matches:[[0,1]], byes:[2,3]},
+        {matches:[[2,3]], byes:[0,1]}
+      ],
+      fullRounds: [
+        {matches:[[0,2],[1,3]], byes:[]},
+        {matches:[[0,3],[1,2]], byes:[]}
+      ]
+    },
+    6: {
+      byeRounds: [
+        {matches:[[0,4],[1,2]], byes:[3,5]},
+        {matches:[[0,5],[1,3]], byes:[2,4]},
+        {matches:[[2,5],[3,4]], byes:[0,1]}
+      ],
+      fullRounds: [
+        {matches:[[0,1],[2,3],[4,5]], byes:[]},
+        {matches:[[0,2],[1,4],[3,5]], byes:[]},
+        {matches:[[0,3],[1,5],[2,4]], byes:[]}
+      ]
+    }
+  };
+  const pattern = patterns[teamTotal];
+  if(!pattern) return [];
+  const rounds = [];
+  pattern.byeRounds.forEach(function(round,index){
+    rounds.push(round);
+    if(pattern.fullRounds[index]) rounds.push(pattern.fullRounds[index]);
+  });
+  return rounds;
+}
+
 function copyText(){
+  // WhatsApp copy: names only — no ratings, averages, or role tags.
+  // Names are alphabetical so list order does not leak the ranking.
   const lines = ["♥ Raider Rater Matchmaker ♥ — " + SESSION_LABELS[currentSession], ""];
   teams.forEach(function(team,index){
     const def = TEAM_DEFS[index];
-    lines.push(def.emoji + " " + def.name + " (avg " + formatAdj(teamAverage(team),0) + ")");
-    sortTeam(team).forEach(function(name){
-      const playerTags = tags[name] || [];
-      lines.push(name + (playerTags.length ? " (" + playerTags.join("/") + ")" : "") + " " + formatAdj(SNAPSHOT.players[name].adj));
+    lines.push(def.emoji + " " + def.name);
+    team.slice().sort(function(a,b){ return a.localeCompare(b); }).forEach(function(name){
+      lines.push(name);
     });
     lines.push("");
   });
+  const schedule = matchSchedule(teams.length);
+  if(schedule.length){
+    lines.push("🏐 Match schedule");
+    schedule.forEach(function(round,index){
+      const parts = round.matches.map(function(pair){
+        return TEAM_DEFS[pair[0]].emoji + " " + TEAM_DEFS[pair[0]].name +
+          " vs " + TEAM_DEFS[pair[1]].emoji + " " + TEAM_DEFS[pair[1]].name;
+      });
+      if(round.byes.length){
+        parts.push("Bye: " + round.byes.map(function(teamIndex){
+          return TEAM_DEFS[teamIndex].emoji + " " + TEAM_DEFS[teamIndex].name;
+        }).join(", "));
+      }
+      lines.push("Round " + (index + 1) + ": " + parts.join(" · "));
+    });
+  }
   return lines.join("\n").replace(/\n+$/, "");
 }
 
