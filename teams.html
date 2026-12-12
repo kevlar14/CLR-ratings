@@ -2232,18 +2232,19 @@ function copyText(){
   });
   const schedule = matchSchedule(teams.length);
   if(schedule.length){
-    lines.push("🏐 Match schedule");
+    lines.push("🏐 Match schedule", "");
     schedule.forEach(function(round,index){
-      const parts = round.matches.map(function(pair){
-        return TEAM_DEFS[pair[0]].emoji + " " + TEAM_DEFS[pair[0]].name +
-          " vs " + TEAM_DEFS[pair[1]].emoji + " " + TEAM_DEFS[pair[1]].name;
+      lines.push("Round " + (index + 1));
+      round.matches.forEach(function(pair){
+        lines.push(TEAM_DEFS[pair[0]].emoji + " " + TEAM_DEFS[pair[0]].name +
+          " vs " + TEAM_DEFS[pair[1]].emoji + " " + TEAM_DEFS[pair[1]].name);
       });
       if(round.byes.length){
-        parts.push("Bye: " + round.byes.map(function(teamIndex){
+        lines.push("Bye: " + round.byes.map(function(teamIndex){
           return TEAM_DEFS[teamIndex].emoji + " " + TEAM_DEFS[teamIndex].name;
         }).join(", "));
       }
-      lines.push("Round " + (index + 1) + ": " + parts.join(" · "));
+      lines.push("");
     });
   }
   return lines.join("\n").replace(/\n+$/, "");
