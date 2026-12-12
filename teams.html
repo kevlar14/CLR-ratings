@@ -1,0 +1,1912 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Raider Matchmaker</title>
+<style>
+  :root{
+    --bg:#061423;
+    --bg-2:#081b30;
+    --panel:#0c2138;
+    --panel-2:#102a47;
+    --panel-3:#0a1a2d;
+    --line:#1e3d5e;
+    --line-soft:#17314d;
+    --ink:#f4f7fb;
+    --muted:#a9bdd2;
+    --faint:#7f96b1;
+    --orange:#ff7a1a;
+    --orange-2:#ffa04d;
+    --orange-ink:#1c0e02;
+    --green:#5ee08a;
+    --red:#ff8a7a;
+    --cyan:#38d6e8;
+    --lime:#b8e356;
+    --danger:#ff5d5d;
+    --shadow:0 18px 45px rgba(0,0,0,.34);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(900px 480px at 85% -120px, rgba(255,122,26,.16), transparent 62%),
+      radial-gradient(760px 520px at -180px 240px, rgba(56,214,232,.08), transparent 60%),
+      linear-gradient(180deg,var(--bg-2),var(--bg) 420px);
+    color:var(--ink);
+    font-family:ui-sans-system,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{
+    outline:3px solid rgba(255,160,77,.9);
+    outline-offset:2px;
+  }
+  .wrap{width:min(1180px,100%);margin:0 auto;padding:18px 16px 34px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+  .back-link{
+    display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border:1px solid var(--line);
+    border-radius:999px;color:var(--ink);text-decoration:none;background:rgba(12,33,56,.72);font-weight:700;font-size:14px;
+  }
+  .back-link:hover{border-color:var(--orange);color:var(--orange-2)}
+  .snapshot-pill{
+    color:var(--muted);border:1px solid var(--line-soft);background:rgba(10,26,45,.72);
+    padding:8px 11px;border-radius:999px;font-size:12.5px;font-weight:650;white-space:nowrap;
+  }
+  .masthead{position:relative;overflow:hidden;padding:8px 2px 20px}
+  .masthead::before{
+    content:"";position:absolute;right:-92px;top:-118px;width:310px;height:310px;border:2px solid rgba(255,255,255,.13);
+    border-radius:50%;box-shadow:inset 0 0 0 34px rgba(255,255,255,.025), inset 0 0 0 68px rgba(255,122,26,.035);
+    pointer-events:none;
+  }
+  .masthead::after{
+    content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;
+    background:linear-gradient(90deg,var(--orange),rgba(255,122,26,.15) 58%,transparent);
+  }
+  .league-line{margin:0 0 5px;color:var(--orange-2);font-size:13px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+  h1{
+    margin:0;font-family:"Avenir Next Condensed","Arial Narrow",Impact,ui-sans-system,sans-serif;
+    font-size:clamp(48px,10vw,92px);line-height:.88;letter-spacing:.015em;font-weight:900;text-transform:uppercase;
+  }
+  h1 .accent{color:var(--orange)}
+  .subtitle{max-width:720px;margin:13px 0 0;color:var(--muted);font-size:16.5px;line-height:1.45}
+  .control-deck{
+    position:sticky;top:10px;z-index:30;margin:18px 0 16px;padding:14px;
+    background:rgba(9,27,46,.94);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    backdrop-filter:blur(14px);
+  }
+  .controls-grid{display:grid;grid-template-columns:1.15fr .85fr auto;gap:14px;align-items:end}
+  .control-label{display:block;margin:0 0 7px;color:var(--faint);font-size:11.5px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+  .segmented{display:flex;gap:5px;padding:5px;background:#061423;border:1px solid var(--line-soft);border-radius:13px}
+  .segmented button{
+    flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--muted);
+    font-weight:800;padding:8px 10px;transition:background .15s,color .15s,transform .15s;
+  }
+  .segmented button:hover{color:var(--ink)}
+  .segmented button[aria-pressed="true"]{background:var(--panel-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  .segmented.session button[aria-pressed="true"]{background:var(--orange);color:var(--orange-ink);box-shadow:none}
+  .generate-btn{
+    min-height:52px;border:0;border-radius:13px;padding:12px 22px;background:linear-gradient(180deg,var(--orange-2),var(--orange));
+    color:var(--orange-ink);font-size:16px;font-weight:950;box-shadow:0 10px 24px rgba(255,122,26,.24);white-space:nowrap;
+  }
+  .generate-btn:active{transform:translateY(1px)}
+  .generate-btn.needs-roll{animation:pulse 1.5s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 10px 24px rgba(255,122,26,.22)}50%{box-shadow:0 10px 34px rgba(255,122,26,.48)}}
+  .control-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:11px;color:var(--muted);font-size:13.5px}
+  .control-meta strong{color:var(--ink)}
+  .role-summary{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .mini-role{display:inline-flex;align-items:center;gap:4px}
+  .warning-box{display:none;margin-top:11px;padding:10px 12px;border:1px solid rgba(255,93,93,.48);background:rgba(255,93,93,.1);border-radius:11px;color:#ffd7d2;font-size:14px;line-height:1.4}
+  .warning-box.show{display:block}
+  .view-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 16px;padding:5px;background:rgba(6,20,35,.72);border:1px solid var(--line-soft);border-radius:14px}
+  .view-tabs button{min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:900;font-size:15px}
+  .view-tabs button[aria-selected="true"]{background:var(--panel-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  .tab-count{color:var(--orange-2)}
+  .panel[hidden]{display:none}
+  .teams-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:2px 0 12px}
+  .teams-head h2,.pool-head h2{margin:0;font-size:25px;letter-spacing:-.02em}
+  .teams-head p,.pool-head p{margin:4px 0 0;color:var(--muted);line-height:1.4;font-size:14.5px}
+  .copy-btn{
+    min-height:46px;border:1px solid rgba(255,122,26,.65);border-radius:12px;padding:10px 16px;
+    background:rgba(255,122,26,.12);color:#ffd9bd;font-weight:900;white-space:nowrap;
+  }
+  .copy-btn:hover:not(:disabled){background:rgba(255,122,26,.22)}
+  .copy-btn:disabled{opacity:.42;cursor:not-allowed}
+  .balance-card{
+    margin-bottom:14px;padding:15px 16px 13px;background:linear-gradient(180deg,rgba(16,42,71,.92),rgba(10,26,45,.92));
+    border:1px solid var(--line);border-radius:var(--radius);
+  }
+  .balance-top{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+  .balance-title{font-size:12px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+  .balance-value{font-size:21px;font-weight:950}
+  .balance-value span{color:var(--orange-2)}
+  .balance-note{color:var(--muted);font-size:13.5px;text-align:right}
+  .meter{position:relative;height:34px;margin-top:8px}
+  .meter-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:2px;color:var(--muted);font-size:12.5px;font-weight:800}
+  .meter-legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.65)}
+  .meter::before{content:"";position:absolute;left:8px;right:8px;top:17px;height:5px;border-radius:99px;background:linear-gradient(90deg,#315d86,#ff7a1a)}
+  .meter-dot{
+    position:absolute;top:9px;width:21px;height:21px;margin-left:-10.5px;border-radius:50%;border:3px solid #07182b;
+    box-shadow:0 2px 9px rgba(0,0,0,.45);
+  }
+  .meter-label{position:absolute;top:31px;transform:translateX(-50%);font-size:11px;font-weight:850;color:var(--muted);white-space:nowrap}
+  .meter-label.row-2{top:47px}
+  .selection-bar,.stale-bar{
+    display:none;margin-bottom:13px;padding:11px 13px;border-radius:12px;font-size:14.5px;line-height:1.4;
+  }
+  .selection-bar.show{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,122,26,.14);border:1px solid rgba(255,122,26,.55)}
+  .stale-bar.show{display:block;background:rgba(56,214,232,.1);border:1px solid rgba(56,214,232,.42);color:#d8f7fc}
+  .clear-selection{min-height:38px;border:1px solid rgba(255,160,77,.7);border-radius:9px;background:transparent;color:#ffd9bd;font-weight:850;padding:7px 11px}
+  .team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .team-card{
+    overflow:hidden;background:linear-gradient(180deg,var(--panel),var(--panel-3));
+    border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 12px 30px rgba(0,0,0,.22);
+  }
+  .team-card::before{content:"";display:block;height:6px;background:var(--team-color)}
+  .team-header{width:100%;display:block;text-align:left;border:0;background:transparent;color:var(--ink);padding:14px 15px 11px}
+  button.team-header{cursor:pointer}
+  button.team-header:hover{background:rgba(255,255,255,.035)}
+  .team-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .team-name{display:flex;align-items:center;gap:9px;font-family:"Avenir Next Condensed","Arial Narrow",sans-serif;font-size:29px;font-weight:900;letter-spacing:.025em;text-transform:uppercase;line-height:1}
+  .team-swatch{width:18px;height:18px;border-radius:50%;background:var(--team-color);border:2px solid rgba(255,255,255,.72);flex:0 0 auto}
+  .team-avg{text-align:right}
+  .team-avg strong{display:block;font-size:21px;line-height:1}
+  .team-avg span{display:block;margin-top:3px;color:var(--faint);font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+  .team-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .meta-chip{display:inline-flex;align-items:center;min-height:27px;padding:4px 8px;border:1px solid var(--line-soft);border-radius:999px;color:var(--muted);font-size:12.5px;font-weight:750;background:rgba(6,20,35,.42)}
+  .meta-chip.zero{border-color:rgba(255,93,93,.65);color:#ffb3aa;background:rgba(255,93,93,.1)}
+  .move-hint{display:none;margin-top:9px;color:var(--cyan);font-size:13px;font-weight:850}
+  .team-header.can-move .move-hint{display:block}
+  .team-players{list-style:none;margin:0;padding:0 8px 9px}
+  .team-player{display:flex;align-items:stretch;gap:5px;border-top:1px solid rgba(30,61,94,.62)}
+  .team-player:first-child{border-top:0}
+  .player-main{
+    flex:1;min-width:0;min-height:50px;display:flex;align-items:center;gap:9px;border:0;border-radius:10px;
+    background:transparent;color:var(--ink);text-align:left;padding:7px 8px;
+  }
+  .player-main:hover{background:rgba(255,255,255,.045)}
+  .team-player.selected .player-main{background:rgba(255,122,26,.18);box-shadow:inset 0 0 0 2px var(--orange)}
+  .player-name{flex:1;min-width:0;font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .player-adj{font-variant-numeric:tabular-nums;font-weight:900;font-size:14px;min-width:43px;text-align:right}
+  .adj-pos{color:var(--green)}
+  .adj-neg{color:var(--red)}
+  .adj-zero{color:var(--muted)}
+  .badges{display:inline-flex;gap:4px;flex:0 0 auto}
+  .badge{
+    display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:23px;padding:2px 6px;border-radius:999px;
+    font-size:11px;font-weight:950;letter-spacing:.02em;border:1px solid transparent;
+  }
+  .badge-S{background:rgba(255,122,26,.2);color:#ffb27a;border-color:rgba(255,122,26,.55)}
+  .badge-MB{background:rgba(56,214,232,.16);color:#8deaf5;border-color:rgba(56,214,232,.48)}
+  .badge-L{background:rgba(184,227,86,.15);color:#d4f08a;border-color:rgba(184,227,86,.45)}
+  .lock-btn{
+    width:42px;min-height:50px;border:0;border-radius:10px;background:transparent;color:var(--faint);
+    display:grid;place-items:center;padding:0;
+  }
+  .lock-btn:hover{background:rgba(255,255,255,.045);color:var(--ink)}
+  .lock-btn[aria-pressed="true"]{color:var(--orange-2);background:rgba(255,122,26,.13)}
+  .lock-btn svg{width:19px;height:19px}
+  .empty-state{padding:34px 20px;text-align:center;border:1px dashed var(--line);border-radius:var(--radius);color:var(--muted);background:rgba(10,26,45,.55)}
+  .pool-tools{display:flex;gap:10px;align-items:center;margin:14px 0}
+  .search{flex:1;min-height:48px;border:1px solid var(--line);border-radius:12px;background:#07182b;color:var(--ink);padding:11px 14px;font-size:16px}
+  .search::placeholder{color:var(--faint)}
+  .small-btn{min-height:44px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--muted);font-weight:800;padding:9px 12px;white-space:nowrap}
+  .small-btn:hover{color:var(--ink);border-color:var(--orange)}
+  .pool-section{margin-top:18px}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px}
+  .section-head h3{margin:0;font-size:19px}
+  .section-head span{color:var(--muted);font-size:13.5px;font-weight:700}
+  details.pool-section summary{
+    min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;
+    padding:10px 13px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(10,26,45,.68);font-weight:900;font-size:17px;
+  }
+  details.pool-section summary::-webkit-details-marker{display:none}
+  details.pool-section summary span{color:var(--muted);font-size:13.5px}
+  details.pool-section[open] summary{margin-bottom:9px}
+  .pool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pool-row{
+    display:flex;align-items:center;gap:8px;min-height:58px;padding:7px 8px 7px 7px;
+    background:rgba(12,33,56,.78);border:1px solid var(--line-soft);border-radius:13px;
+  }
+  .pool-row:not(.included){opacity:.58}
+  .toggle-player{
+    width:42px;height:42px;flex:0 0 auto;border-radius:11px;border:1px solid var(--line);background:#07182b;color:transparent;
+    display:grid;place-items:center;font-size:20px;font-weight:950;padding:0;
+  }
+  .pool-row.included .toggle-player{background:var(--orange);border-color:var(--orange);color:var(--orange-ink)}
+  .pool-identity{flex:1;min-width:0;color:var(--ink);text-align:left;padding:4px 0;min-height:42px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+  .pool-name{display:block;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pool-sub{display:block;margin-top:2px;color:var(--faint);font-size:12.5px;font-weight:700}
+  .pool-adj{font-variant-numeric:tabular-nums;font-weight:900;min-width:42px;text-align:right}
+  .tag-chips{display:flex;gap:4px;flex:0 0 auto}
+  .tag-chip{
+    min-width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#07182b;color:var(--faint);
+    font-size:12px;font-weight:950;padding:5px 7px;
+  }
+  .tag-chip[aria-pressed="true"].tag-S{background:rgba(255,122,26,.22);border-color:var(--orange);color:#ffb27a}
+  .tag-chip[aria-pressed="true"].tag-MB{background:rgba(56,214,232,.18);border-color:var(--cyan);color:#8deaf5}
+  .tag-chip[aria-pressed="true"].tag-L{background:rgba(184,227,86,.17);border-color:var(--lime);color:#d4f08a}
+  .pool-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+  .save-note{margin:12px 0 0;color:var(--faint);font-size:13.5px;line-height:1.45}
+  footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line-soft);color:var(--faint);font-size:13.5px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media (max-width:820px){
+    .controls-grid{grid-template-columns:1fr 1fr}
+    .generate-btn{grid-column:1/-1;width:100%}
+    .team-grid{grid-template-columns:1fr}
+    .pool-list{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .wrap{padding:13px 11px 28px}
+    .topbar{margin-bottom:12px}
+    .snapshot-pill{display:none}
+    .masthead{padding-bottom:16px}
+    h1{font-size:clamp(38px,11.6vw,54px)}
+    h1 .accent{display:block;white-space:nowrap}
+    .subtitle{font-size:15.5px}
+    .control-deck{top:6px;padding:11px;border-radius:15px}
+    .controls-grid{gap:10px}
+    .segmented button{padding:7px 5px;font-size:14px}
+    .teams-head{align-items:flex-start}
+    .teams-head h2,.pool-head h2{font-size:23px}
+    .copy-btn{padding:9px 12px}
+    .balance-top{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+    .balance-note{text-align:left;margin-top:3px}
+    .pool-tools{align-items:stretch}
+    .pool-tools .small-btn{display:none}
+    .pool-row{gap:6px;padding-right:6px}
+    .toggle-player{width:40px;height:40px}
+    .tag-chip{min-width:36px;height:38px;padding:5px 5px}
+    .pool-adj{min-width:39px;font-size:14px}
+    .player-name{font-size:15px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    .control-deck,.view-tabs,.copy-btn,.lock-btn,.pool-tools,.pool-actions,.back-link{display:none!important}
+    .team-card,.balance-card{break-inside:avoid;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back-link" href="https://kevlar14.github.io/CLR-ratings/">← Raider Rater</a>
+    <span class="snapshot-pill">Season 7 · Richmond Rec</span>
+  </div>
+
+  <header class="masthead">
+    <p class="league-line">Closed League Raiders</p>
+    <h1>Raider <span class="accent">Matchmaker</span></h1>
+    <p class="subtitle">Balanced teams from the league ratings — with a setter, middle, and libero spread across every side.</p>
+  </header>
+
+  <section class="control-deck" aria-label="Team generator controls">
+    <div class="controls-grid">
+      <div>
+        <span class="control-label" id="session-label">Session</span>
+        <div class="segmented session" role="group" aria-labelledby="session-label">
+          <button type="button" data-action="session" data-session="2026-12-14" aria-pressed="true">Mon Dec 14</button>
+          <button type="button" data-action="session" data-session="2026-12-21" aria-pressed="false">Mon Dec 21</button>
+        </div>
+      </div>
+      <div>
+        <span class="control-label" id="team-count-label">Teams</span>
+        <div class="segmented" role="group" aria-labelledby="team-count-label" id="team-count-controls"></div>
+      </div>
+      <button type="button" class="generate-btn" id="generate-btn" data-action="generate">Generate teams</button>
+    </div>
+    <div class="control-meta">
+      <span><strong id="selected-count">26 in</strong> for <span id="session-name">Mon Dec 14</span></span>
+      <span class="role-summary" id="role-summary" aria-label="Selected role tag counts"></span>
+    </div>
+    <div class="warning-box" id="warning-box" role="status" aria-live="polite"></div>
+  </section>
+
+  <div class="view-tabs" role="tablist" aria-label="Matchmaker views">
+    <button type="button" role="tab" id="tab-teams" data-action="view" data-view="teams" aria-selected="true" aria-controls="panel-teams">Teams</button>
+    <button type="button" role="tab" id="tab-pool" data-action="view" data-view="pool" aria-selected="false" aria-controls="panel-pool">Player pool <span class="tab-count" id="pool-tab-count"></span></button>
+  </div>
+
+  <main>
+    <section class="panel" id="panel-teams" role="tabpanel" aria-labelledby="tab-teams">
+      <div class="teams-head">
+        <div>
+          <h2 id="teams-title">Monday teams</h2>
+          <p>Tap a player, then another player to swap. Lock anyone who needs to stay put on a re-roll.</p>
+        </div>
+        <button type="button" class="copy-btn" id="copy-btn" data-action="copy">Copy teams</button>
+      </div>
+
+      <div class="balance-card" id="balance-card" aria-live="polite"></div>
+      <div class="stale-bar" id="stale-bar">Player pool changed — re-roll to rebuild these teams.</div>
+      <div class="selection-bar" id="selection-bar" aria-live="polite"></div>
+      <div class="team-grid" id="team-grid"></div>
+    </section>
+
+    <section class="panel" id="panel-pool" role="tabpanel" aria-labelledby="tab-pool" hidden>
+      <div class="pool-head">
+        <h2>Player pool</h2>
+        <p>Check players in or out for this session. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag.</p>
+      </div>
+      <div class="pool-tools">
+        <label class="sr-only" for="pool-search">Search players</label>
+        <input class="search" id="pool-search" type="search" placeholder="Search players…" autocomplete="off">
+        <button type="button" class="small-btn" data-action="reset-pool" id="reset-pool-btn">Reset pool</button>
+      </div>
+      <div id="pool-sections"></div>
+      <div class="pool-actions">
+        <button type="button" class="small-btn" data-action="reset-pool" id="reset-pool-btn-2">Reset this session’s pool</button>
+        <button type="button" class="small-btn" data-action="reset-tags" id="reset-tags-btn">Reset role tags to rating defaults</button>
+      </div>
+      <p class="save-note">Pool choices and role tags save on this device. First-run tags come from the top eight Setting, Blocking, and Digging ratings.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Ratings snapshot Dec 12 · attendance from CLR sheet</span>
+    <span>Pool-adjusted Overall · Men and Women rated separately</span>
+  </footer>
+</div>
+
+<div class="sr-only" id="live-region" aria-live="polite"></div>
+
+<script>
+"use strict";
+const SNAPSHOT = {
+ "players": {
+  "Harrison": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 1234.0,
+    "Passing": 1212.0,
+    "Setting": 1275.0,
+    "Hitting": 1198.0,
+    "Blocking": 1221.0,
+    "Digging": 1211.0,
+    "Communication": 1200.0,
+    "Energy": 1180.0
+   },
+   "overall": 1216.0,
+   "adj": 216
+  },
+  "Isaac": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 1300.0,
+    "Passing": 1325.0,
+    "Setting": 1202.0,
+    "Hitting": 1270.0,
+    "Blocking": 1049.0,
+    "Digging": 1343.0,
+    "Communication": 957.0,
+    "Energy": 880.0
+   },
+   "overall": 1166.0,
+   "adj": 166
+  },
+  "Ryan": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 1218.0,
+    "Passing": 1093.0,
+    "Setting": 1345.0,
+    "Hitting": 900.0,
+    "Blocking": 897.0,
+    "Digging": 1161.0,
+    "Communication": 1301.0,
+    "Energy": 1138.0
+   },
+   "overall": 1132.0,
+   "adj": 132
+  },
+  "Michael S": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 1218.0,
+    "Passing": 1100.0,
+    "Setting": 1127.0,
+    "Hitting": 1245.0,
+    "Blocking": 1101.0,
+    "Digging": 1172.0,
+    "Communication": 1054.0,
+    "Energy": 965.0
+   },
+   "overall": 1123.0,
+   "adj": 123
+  },
+  "Eric": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 1113.0,
+    "Passing": 1158.0,
+    "Setting": 1188.0,
+    "Hitting": 1031.0,
+    "Blocking": 994.0,
+    "Digging": 1305.0,
+    "Communication": 991.0,
+    "Energy": 1104.0
+   },
+   "overall": 1110.0,
+   "adj": 110
+  },
+  "John": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 1037.0,
+    "Passing": 1144.0,
+    "Setting": 994.0,
+    "Hitting": 1271.0,
+    "Blocking": 1261.0,
+    "Digging": 1176.0,
+    "Communication": 1016.0,
+    "Energy": 954.0
+   },
+   "overall": 1107.0,
+   "adj": 107
+  },
+  "Charley": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 1137.0,
+    "Passing": 1075.0,
+    "Setting": 1170.0,
+    "Hitting": 1066.0,
+    "Blocking": 970.0,
+    "Digging": 1000.0,
+    "Communication": 1192.0,
+    "Energy": 1163.0
+   },
+   "overall": 1097.0,
+   "adj": 97
+  },
+  "Dylan": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 979.0,
+    "Passing": 1113.0,
+    "Setting": 1040.0,
+    "Hitting": 1084.0,
+    "Blocking": 1116.0,
+    "Digging": 1124.0,
+    "Communication": 1106.0,
+    "Energy": 1104.0
+   },
+   "overall": 1083.0,
+   "adj": 83
+  },
+  "Feibien": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 1066.0,
+    "Passing": 1156.0,
+    "Setting": 1243.0,
+    "Hitting": 995.0,
+    "Blocking": 974.0,
+    "Digging": 1080.0,
+    "Communication": 1127.0,
+    "Energy": 1013.0
+   },
+   "overall": 1082.0,
+   "adj": 82
+  },
+  "Ayo": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 1119.0,
+    "Passing": 1108.0,
+    "Setting": 1124.0,
+    "Hitting": 1037.0,
+    "Blocking": 1107.0,
+    "Digging": 1026.0,
+    "Communication": 1078.0,
+    "Energy": 1056.0
+   },
+   "overall": 1082.0,
+   "adj": 82
+  },
+  "Michael W": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 976.0,
+    "Passing": 928.0,
+    "Setting": 910.0,
+    "Hitting": 1231.0,
+    "Blocking": 1243.0,
+    "Digging": 890.0,
+    "Communication": 1008.0,
+    "Energy": 1145.0
+   },
+   "overall": 1041.0,
+   "adj": 41
+  },
+  "Oliver": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 1017.0,
+    "Passing": 1058.0,
+    "Setting": 888.0,
+    "Hitting": 1115.0,
+    "Blocking": 1219.0,
+    "Digging": 999.0,
+    "Communication": 1005.0,
+    "Energy": 1009.0
+   },
+   "overall": 1039.0,
+   "adj": 39
+  },
+  "Jeremy": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 961.0,
+    "Passing": 930.0,
+    "Setting": 1007.0,
+    "Hitting": 1118.0,
+    "Blocking": 1089.0,
+    "Digging": 1022.0,
+    "Communication": 997.0,
+    "Energy": 1098.0
+   },
+   "overall": 1028.0,
+   "adj": 28
+  },
+  "Jared": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 1058.0,
+    "Passing": 1133.0,
+    "Setting": 1062.0,
+    "Hitting": 1031.0,
+    "Blocking": 945.0,
+    "Digging": 1130.0,
+    "Communication": 901.0,
+    "Energy": 866.0
+   },
+   "overall": 1016.0,
+   "adj": 16
+  },
+  "James L": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 970.0,
+    "Passing": 1045.0,
+    "Setting": 1037.0,
+    "Hitting": 1034.0,
+    "Blocking": 907.0,
+    "Digging": 1030.0,
+    "Communication": 1114.0,
+    "Energy": 898.0
+   },
+   "overall": 1004.0,
+   "adj": 4
+  },
+  "Christian": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 1003.0,
+    "Passing": 1098.0,
+    "Setting": 1161.0,
+    "Hitting": 857.0,
+    "Blocking": 829.0,
+    "Digging": 914.0,
+    "Communication": 1067.0,
+    "Energy": 982.0
+   },
+   "overall": 989.0,
+   "adj": -11
+  },
+  "George": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 999.0,
+    "Passing": 864.0,
+    "Setting": 928.0,
+    "Hitting": 810.0,
+    "Blocking": 1008.0,
+    "Digging": 942.0,
+    "Communication": 969.0,
+    "Energy": 1062.0
+   },
+   "overall": 948.0,
+   "adj": -52
+  },
+  "Travis": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 781.0,
+    "Passing": 960.0,
+    "Setting": 903.0,
+    "Hitting": 915.0,
+    "Blocking": 1059.0,
+    "Digging": 952.0,
+    "Communication": 940.0,
+    "Energy": 1039.0
+   },
+   "overall": 944.0,
+   "adj": -56
+  },
+  "luis g": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 929.0,
+    "Passing": 842.0,
+    "Setting": 845.0,
+    "Hitting": 987.0,
+    "Blocking": 846.0,
+    "Digging": 796.0,
+    "Communication": 1048.0,
+    "Energy": 993.0
+   },
+   "overall": 911.0,
+   "adj": -89
+  },
+  "Jameson": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 870.0,
+    "Passing": 896.0,
+    "Setting": 886.0,
+    "Hitting": 846.0,
+    "Blocking": 925.0,
+    "Digging": 855.0,
+    "Communication": 961.0,
+    "Energy": 1010.0
+   },
+   "overall": 906.0,
+   "adj": -94
+  },
+  "Andy": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 963.0,
+    "Passing": 938.0,
+    "Setting": 888.0,
+    "Hitting": 834.0,
+    "Blocking": 753.0,
+    "Digging": 973.0,
+    "Communication": 915.0,
+    "Energy": 975.0
+   },
+   "overall": 905.0,
+   "adj": -95
+  },
+  "Anu": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 927.0,
+    "Passing": 826.0,
+    "Setting": 849.0,
+    "Hitting": 855.0,
+    "Blocking": 905.0,
+    "Digging": 822.0,
+    "Communication": 902.0,
+    "Energy": 922.0
+   },
+   "overall": 876.0,
+   "adj": -124
+  },
+  "Sid": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 915.0,
+    "Passing": 822.0,
+    "Setting": 752.0,
+    "Hitting": 1061.0,
+    "Blocking": 1104.0,
+    "Digging": 776.0,
+    "Communication": 829.0,
+    "Energy": 696.0
+   },
+   "overall": 869.0,
+   "adj": -131
+  },
+  "Neil": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 751.0,
+    "Passing": 797.0,
+    "Setting": 760.0,
+    "Hitting": 647.0,
+    "Blocking": 666.0,
+    "Digging": 853.0,
+    "Communication": 862.0,
+    "Energy": 1029.0
+   },
+   "overall": 796.0,
+   "adj": -204
+  },
+  "Andrii": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 756.0,
+    "Passing": 674.0,
+    "Setting": 720.0,
+    "Hitting": 846.0,
+    "Blocking": 936.0,
+    "Digging": 778.0,
+    "Communication": 709.0,
+    "Energy": 729.0
+   },
+   "overall": 769.0,
+   "adj": -231
+  },
+  "Tung": {
+   "pool": "Men",
+   "skills": {
+    "Serving": 704.0,
+    "Passing": 706.0,
+    "Setting": 697.0,
+    "Hitting": 716.0,
+    "Blocking": 877.0,
+    "Digging": 666.0,
+    "Communication": 751.0,
+    "Energy": 991.0
+   },
+   "overall": 763.0,
+   "adj": -237
+  },
+  "Dana": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 1266.0,
+    "Passing": 1199.0,
+    "Setting": 1159.0,
+    "Hitting": 1130.0,
+    "Blocking": 1070.0,
+    "Digging": 1130.0,
+    "Communication": 1114.0,
+    "Energy": 1021.0
+   },
+   "overall": 1136.0,
+   "adj": 136
+  },
+  "Scarlett": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 1157.0,
+    "Passing": 1176.0,
+    "Setting": 1233.0,
+    "Hitting": 1162.0,
+    "Blocking": 1103.0,
+    "Digging": 1230.0,
+    "Communication": 1121.0,
+    "Energy": 872.0
+   },
+   "overall": 1132.0,
+   "adj": 132
+  },
+  "Frankie": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 1098.0,
+    "Passing": 1139.0,
+    "Setting": 1144.0,
+    "Hitting": 1151.0,
+    "Blocking": 1088.0,
+    "Digging": 1096.0,
+    "Communication": 1137.0,
+    "Energy": 1182.0
+   },
+   "overall": 1129.0,
+   "adj": 129
+  },
+  "Qian": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 1073.0,
+    "Passing": 1138.0,
+    "Setting": 1017.0,
+    "Hitting": 1091.0,
+    "Blocking": 1024.0,
+    "Digging": 1145.0,
+    "Communication": 1148.0,
+    "Energy": 1122.0
+   },
+   "overall": 1095.0,
+   "adj": 95
+  },
+  "Eileen": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 1030.0,
+    "Passing": 1034.0,
+    "Setting": 1019.0,
+    "Hitting": 1185.0,
+    "Blocking": 1116.0,
+    "Digging": 1011.0,
+    "Communication": 953.0,
+    "Energy": 974.0
+   },
+   "overall": 1040.0,
+   "adj": 40
+  },
+  "Amanda": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 1048.0,
+    "Passing": 959.0,
+    "Setting": 939.0,
+    "Hitting": 924.0,
+    "Blocking": 1035.0,
+    "Digging": 1032.0,
+    "Communication": 1081.0,
+    "Energy": 1208.0
+   },
+   "overall": 1028.0,
+   "adj": 28
+  },
+  "Cassey": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 1030.0,
+    "Passing": 1053.0,
+    "Setting": 995.0,
+    "Hitting": 998.0,
+    "Blocking": 921.0,
+    "Digging": 1057.0,
+    "Communication": 1109.0,
+    "Energy": 1063.0
+   },
+   "overall": 1028.0,
+   "adj": 28
+  },
+  "Katrina": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 1123.0,
+    "Passing": 995.0,
+    "Setting": 1167.0,
+    "Hitting": 951.0,
+    "Blocking": 995.0,
+    "Digging": 963.0,
+    "Communication": 912.0,
+    "Energy": 992.0
+   },
+   "overall": 1012.0,
+   "adj": 12
+  },
+  "Tori": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 905.0,
+    "Passing": 1082.0,
+    "Setting": 1004.0,
+    "Hitting": 974.0,
+    "Blocking": 900.0,
+    "Digging": 1020.0,
+    "Communication": 1057.0,
+    "Energy": 1125.0
+   },
+   "overall": 1008.0,
+   "adj": 8
+  },
+  "Monique": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 1011.0,
+    "Passing": 980.0,
+    "Setting": 995.0,
+    "Hitting": 1104.0,
+    "Blocking": 1168.0,
+    "Digging": 926.0,
+    "Communication": 971.0,
+    "Energy": 793.0
+   },
+   "overall": 994.0,
+   "adj": -6
+  },
+  "Tyler": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 907.0,
+    "Passing": 1035.0,
+    "Setting": 988.0,
+    "Hitting": 979.0,
+    "Blocking": 906.0,
+    "Digging": 1034.0,
+    "Communication": 1025.0,
+    "Energy": 959.0
+   },
+   "overall": 979.0,
+   "adj": -21
+  },
+  "Laura": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 981.0,
+    "Passing": 828.0,
+    "Setting": 942.0,
+    "Hitting": 976.0,
+    "Blocking": 1066.0,
+    "Digging": 899.0,
+    "Communication": 929.0,
+    "Energy": 1033.0
+   },
+   "overall": 957.0,
+   "adj": -43
+  },
+  "Leah": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 775.0,
+    "Passing": 848.0,
+    "Setting": 851.0,
+    "Hitting": 863.0,
+    "Blocking": 910.0,
+    "Digging": 820.0,
+    "Communication": 870.0,
+    "Energy": 883.0
+   },
+   "overall": 852.0,
+   "adj": -148
+  },
+  "YB": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 789.0,
+    "Passing": 756.0,
+    "Setting": 763.0,
+    "Hitting": 786.0,
+    "Blocking": 865.0,
+    "Digging": 812.0,
+    "Communication": 819.0,
+    "Energy": 889.0
+   },
+   "overall": 810.0,
+   "adj": -190
+  },
+  "Connie": {
+   "pool": "Women",
+   "skills": {
+    "Serving": 806.0,
+    "Passing": 779.0,
+    "Setting": 782.0,
+    "Hitting": 725.0,
+    "Blocking": 831.0,
+    "Digging": 826.0,
+    "Communication": 753.0,
+    "Energy": 883.0
+   },
+   "overall": 798.0,
+   "adj": -202
+  }
+ },
+ "sessions": {
+  "2026-12-14": {
+   "in": [
+    "George",
+    "Jameson",
+    "Tori",
+    "Dana",
+    "Ryan",
+    "Cassey",
+    "Ayo",
+    "Travis",
+    "Tyler",
+    "YB",
+    "Frankie",
+    "Christian",
+    "Isaac",
+    "John",
+    "Charley",
+    "Eric",
+    "Leah",
+    "Michael W",
+    "Dylan",
+    "Jeremy",
+    "Sid",
+    "Eileen",
+    "Laura",
+    "Tung",
+    "Michael S",
+    "Oliver"
+   ],
+   "subs": [
+    "Amanda",
+    "Feibien",
+    "Anu"
+   ],
+   "out": [
+    "Qian",
+    "Katrina",
+    "Andy",
+    "Monique",
+    "Andrii",
+    "James L",
+    "Connie",
+    "Scarlett",
+    "Neil",
+    "Jared",
+    "luis g",
+    "Harrison"
+   ]
+  },
+  "2026-12-21": {
+   "in": [
+    "George",
+    "Jameson",
+    "Cassey",
+    "Ayo",
+    "Travis",
+    "Tyler",
+    "YB",
+    "Qian",
+    "Frankie",
+    "Christian",
+    "Isaac",
+    "John",
+    "Charley",
+    "Feibien",
+    "Eric",
+    "Dylan",
+    "Jeremy",
+    "Sid",
+    "Eileen",
+    "Laura",
+    "Tung",
+    "Michael S",
+    "Scarlett",
+    "luis g",
+    "Harrison"
+   ],
+   "subs": [],
+   "out": [
+    "Tori",
+    "Dana",
+    "Ryan",
+    "Amanda",
+    "Leah",
+    "Michael W",
+    "Katrina",
+    "Andy",
+    "Monique",
+    "Andrii",
+    "James L",
+    "Connie",
+    "Neil",
+    "Jared",
+    "Anu",
+    "Oliver"
+   ]
+  }
+ },
+ "skills": [
+  "Serving",
+  "Passing",
+  "Setting",
+  "Hitting",
+  "Blocking",
+  "Digging",
+  "Communication",
+  "Energy"
+ ]
+};
+
+const SESSION_LABELS = {
+  "2026-12-14": "Mon Dec 14",
+  "2026-12-21": "Mon Dec 21"
+};
+const TEAM_DEFS = [
+  {name:"Red", color:"#e5484d", emoji:"🔴"},
+  {name:"Blue", color:"#3b82f6", emoji:"🔵"},
+  {name:"Yellow", color:"#f5c518", emoji:"🟡"},
+  {name:"Black", color:"#39424e", emoji:"⚫"},
+  {name:"Green", color:"#2fbf71", emoji:"🟢"},
+  {name:"White", color:"#eef2f7", emoji:"⚪"}
+];
+const ROLES = [
+  {key:"S", label:"Setter", skill:"Setting"},
+  {key:"MB", label:"MB", skill:"Blocking"},
+  {key:"L", label:"Libero", skill:"Digging"}
+];
+const STORAGE_KEY = "raider-matchmaker:v1";
+
+const els = {
+  generateBtn: document.getElementById("generate-btn"),
+  selectedCount: document.getElementById("selected-count"),
+  sessionName: document.getElementById("session-name"),
+  roleSummary: document.getElementById("role-summary"),
+  warningBox: document.getElementById("warning-box"),
+  teamCountControls: document.getElementById("team-count-controls"),
+  poolTabCount: document.getElementById("pool-tab-count"),
+  teamsTitle: document.getElementById("teams-title"),
+  copyBtn: document.getElementById("copy-btn"),
+  balanceCard: document.getElementById("balance-card"),
+  staleBar: document.getElementById("stale-bar"),
+  selectionBar: document.getElementById("selection-bar"),
+  teamGrid: document.getElementById("team-grid"),
+  poolSections: document.getElementById("pool-sections"),
+  poolSearch: document.getElementById("pool-search"),
+  liveRegion: document.getElementById("live-region")
+};
+
+function loadStore(){
+  try{
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  }catch(error){
+    return {};
+  }
+}
+
+const store = loadStore();
+let currentSession = "2026-12-14";
+let currentView = "teams";
+let teamCount = Number.isInteger(store.teamCount) && store.teamCount >= 2 && store.teamCount <= 6 ? store.teamCount : 5;
+let tagsTouched = Boolean(store.tags && typeof store.tags === "object");
+let tags = tagsTouched ? normalizeTags(store.tags) : defaultTags();
+let selectedBySession = {};
+Object.keys(SNAPSHOT.sessions).forEach(function(date){
+  const saved = store.pools && Array.isArray(store.pools[date]) ? store.pools[date] : null;
+  selectedBySession[date] = new Set((saved || SNAPSHOT.sessions[date].in).filter(function(name){
+    return Object.prototype.hasOwnProperty.call(SNAPSHOT.players, name);
+  }));
+});
+let teams = [];
+let locks = {};
+let selectedSwap = null;
+let poolStale = false;
+let hasGenerated = false;
+let poolFilter = "";
+let resetTagsArmed = false;
+let copyTimer = null;
+
+function normalizeTags(saved){
+  const normalized = {};
+  Object.keys(SNAPSHOT.players).forEach(function(name){
+    const values = Array.isArray(saved[name]) ? saved[name] : [];
+    normalized[name] = ROLES.map(function(role){ return role.key; }).filter(function(key){
+      return values.indexOf(key) !== -1;
+    });
+  });
+  return normalized;
+}
+
+function defaultTags(){
+  const result = {};
+  Object.keys(SNAPSHOT.players).forEach(function(name){ result[name] = []; });
+  ROLES.forEach(function(role){
+    Object.keys(SNAPSHOT.players)
+      .sort(function(a,b){
+        const av = SNAPSHOT.players[a].skills[role.skill];
+        const bv = SNAPSHOT.players[b].skills[role.skill];
+        return (bv == null ? -Infinity : bv) - (av == null ? -Infinity : av) || a.localeCompare(b);
+      })
+      .slice(0,8)
+      .forEach(function(name){ result[name].push(role.key); });
+  });
+  return result;
+}
+
+function saveStore(){
+  try{
+    const pools = {};
+    Object.keys(selectedBySession).forEach(function(date){
+      pools[date] = Array.from(selectedBySession[date]);
+    });
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      tags: tagsTouched ? tags : null,
+      pools: pools,
+      teamCount: teamCount
+    }));
+  }catch(error){
+    /* The tool still works for this visit if storage is unavailable. */
+  }
+}
+
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g, function(char){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char];
+  });
+}
+
+function formatAdj(value, decimals){
+  const rounded = Number(value.toFixed(decimals || 0));
+  if(rounded > 0) return "+" + rounded.toFixed(decimals || 0);
+  if(rounded < 0) return "−" + Math.abs(rounded).toFixed(decimals || 0);
+  return (0).toFixed(decimals || 0);
+}
+
+function adjClass(value){
+  if(value > 0) return "adj-pos";
+  if(value < 0) return "adj-neg";
+  return "adj-zero";
+}
+
+function selectedNames(){
+  return Array.from(selectedBySession[currentSession]);
+}
+
+function hasTag(name, roleKey){
+  return (tags[name] || []).indexOf(roleKey) !== -1;
+}
+
+function roleCounts(names){
+  const counts = {S:0, MB:0, L:0};
+  names.forEach(function(name){
+    ROLES.forEach(function(role){
+      if(hasTag(name, role.key)) counts[role.key] += 1;
+    });
+  });
+  return counts;
+}
+
+function badgesHtml(name){
+  const playerTags = tags[name] || [];
+  if(!playerTags.length) return "";
+  return '<span class="badges" aria-label="Roles: ' + escapeHtml(playerTags.join(", ")) + '">' +
+    playerTags.map(function(key){
+      return '<span class="badge badge-' + key + '">' + key + '</span>';
+    }).join("") + '</span>';
+}
+
+function teamAverage(team){
+  if(!team.length) return 0;
+  return team.reduce(function(sum,name){ return sum + SNAPSHOT.players[name].adj; },0) / team.length;
+}
+
+function teamSum(team){
+  return team.reduce(function(sum,name){ return sum + SNAPSHOT.players[name].adj; },0);
+}
+
+function sortTeam(team){
+  return team.slice().sort(function(a,b){
+    return SNAPSHOT.players[b].adj - SNAPSHOT.players[a].adj || a.localeCompare(b);
+  });
+}
+
+function announce(message){
+  els.liveRegion.textContent = message;
+}
+
+function renderControls(){
+  document.querySelectorAll('[data-action="session"]').forEach(function(button){
+    button.setAttribute("aria-pressed", String(button.dataset.session === currentSession));
+  });
+  els.teamCountControls.innerHTML = [2,3,4,5,6].map(function(count){
+    return '<button type="button" data-action="team-count" data-count="' + count + '" aria-pressed="' + String(count === teamCount) + '" aria-label="' + count + ' teams">' + count + '</button>';
+  }).join("");
+  const selected = selectedNames();
+  const counts = roleCounts(selected);
+  els.selectedCount.textContent = selected.length + " in";
+  els.sessionName.textContent = SESSION_LABELS[currentSession];
+  els.poolTabCount.textContent = "· " + selected.length + " in";
+  els.teamsTitle.textContent = SESSION_LABELS[currentSession] + " teams";
+  els.roleSummary.innerHTML = ROLES.map(function(role){
+    return '<span class="mini-role"><span class="badge badge-' + role.key + '">' + role.key + '</span> ' + counts[role.key] + ' tagged</span>';
+  }).join("");
+  els.generateBtn.textContent = hasGenerated ? "↻ Re-roll teams" : "Generate teams";
+  els.generateBtn.classList.toggle("needs-roll", poolStale);
+  els.copyBtn.disabled = !teams.length || poolStale;
+  renderWarnings();
+}
+
+function shortageWarnings(){
+  const counts = roleCounts(selectedNames());
+  const warnings = [];
+  if(counts.S < teamCount) warnings.push("Only " + counts.S + " setter" + (counts.S === 1 ? "" : "s") + " tagged for " + teamCount + " teams.");
+  if(counts.MB < teamCount) warnings.push("Only " + counts.MB + " MB" + (counts.MB === 1 ? "" : "s") + " tagged for " + teamCount + " teams.");
+  if(counts.L < teamCount) warnings.push("Only " + counts.L + " libero" + (counts.L === 1 ? "" : "s") + " tagged for " + teamCount + " teams.");
+  if(selectedNames().length < teamCount) warnings.push("Pick at least " + teamCount + " players to make " + teamCount + " teams.");
+  return warnings;
+}
+
+function teamWarnings(){
+  const warnings = [];
+  teams.forEach(function(team,index){
+    const counts = roleCounts(team);
+    const missing = [];
+    if(counts.S === 0) missing.push("setter");
+    if(counts.MB === 0) missing.push("MB");
+    if(counts.L === 0) missing.push("libero");
+    if(missing.length) warnings.push(TEAM_DEFS[index].name + " has no " + missing.join(" or ") + ".");
+  });
+  return warnings;
+}
+
+function renderWarnings(){
+  const warnings = shortageWarnings().concat(poolStale ? [] : teamWarnings());
+  els.warningBox.innerHTML = warnings.map(escapeHtml).join("<br>");
+  els.warningBox.classList.toggle("show", warnings.length > 0);
+}
+
+function renderBalance(){
+  if(!teams.length){
+    els.balanceCard.innerHTML = '<div class="balance-top"><span class="balance-title">Balance</span><span class="balance-note">Generate teams to see the spread.</span></div>';
+    return;
+  }
+  const averages = teams.map(teamAverage);
+  const min = Math.min.apply(null, averages);
+  const max = Math.max.apply(null, averages);
+  const spread = max - min;
+  const quality = spread <= 10 ? "Tight" : spread <= 20 ? "Balanced" : spread <= 35 ? "Loose" : "Lopsided";
+  const scaleMin = min - Math.max(8, spread * .18);
+  const scaleMax = max + Math.max(8, spread * .18);
+  const dots = teams.map(function(team,index){
+    const avg = averages[index];
+    const left = scaleMax === scaleMin ? 50 : ((avg - scaleMin) / (scaleMax - scaleMin)) * 100;
+    return '<span class="meter-dot" title="' + TEAM_DEFS[index].name + ' average ' + formatAdj(avg,1) + '" style="left:' + left.toFixed(2) + '%;background:' + TEAM_DEFS[index].color + '"></span>';
+  }).join("");
+  const legend = teams.map(function(team,index){
+    return '<span><span class="legend-dot" style="background:' + TEAM_DEFS[index].color + '"></span>' + TEAM_DEFS[index].name + ' ' + formatAdj(averages[index],1) + '</span>';
+  }).join("");
+  els.balanceCard.innerHTML =
+    '<div class="balance-top">' +
+      '<span class="balance-title">Balance meter</span>' +
+      '<span class="balance-value"><span>' + spread.toFixed(1) + ' pts</span> spread · ' + quality + '</span>' +
+    '</div>' +
+    '<div class="balance-note">Strongest ' + formatAdj(max,1) + ' avg · weakest ' + formatAdj(min,1) + ' avg</div>' +
+    '<div class="meter" aria-label="Team average spread ' + spread.toFixed(1) + ' points">' + dots + '</div>' +
+    '<div class="meter-legend">' + legend + '</div>';
+}
+
+function lockIcon(locked){
+  if(locked){
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>';
+  }
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 7.7-1.5"></path></svg>';
+}
+
+function canMoveTo(teamIndex){
+  if(!selectedSwap) return false;
+  const sourceIndex = teams.findIndex(function(team){ return team.indexOf(selectedSwap) !== -1; });
+  return sourceIndex !== -1 && sourceIndex !== teamIndex && teams[teamIndex].length < teams[sourceIndex].length;
+}
+
+function renderTeams(){
+  els.staleBar.classList.toggle("show", poolStale && teams.length > 0);
+  if(selectedSwap){
+    els.selectionBar.innerHTML = '<span><strong>' + escapeHtml(selectedSwap) + '</strong> selected — tap another player to swap, or tap an eligible team header to move.</span>' +
+      '<button type="button" class="clear-selection" data-action="clear-selection">Cancel</button>';
+    els.selectionBar.classList.add("show");
+  }else{
+    els.selectionBar.innerHTML = "";
+    els.selectionBar.classList.remove("show");
+  }
+
+  if(!teams.length){
+    els.teamGrid.innerHTML = '<div class="empty-state">No teams yet. Pick the session pool, then generate.</div>';
+    renderBalance();
+    renderControls();
+    return;
+  }
+
+  els.teamGrid.innerHTML = teams.map(function(team,index){
+    const def = TEAM_DEFS[index];
+    const counts = roleCounts(team);
+    const women = team.filter(function(name){ return SNAPSHOT.players[name].pool === "Women"; }).length;
+    const move = canMoveTo(index);
+    const headerTag = move ? "button" : "div";
+    const headerAttrs = move ? ' type="button" data-action="move-team" data-team="' + index + '" aria-label="Move ' + escapeHtml(selectedSwap) + ' to ' + def.name + '"' : "";
+    const players = sortTeam(team).map(function(name){
+      const player = SNAPSHOT.players[name];
+      const locked = locks[name] === index;
+      return '<li class="team-player' + (selectedSwap === name ? ' selected' : '') + '">' +
+        '<button type="button" class="player-main" data-action="team-player" data-name="' + escapeHtml(name) + '" aria-pressed="' + String(selectedSwap === name) + '" aria-label="' + (selectedSwap && selectedSwap !== name ? 'Swap ' + escapeHtml(selectedSwap) + ' with ' + escapeHtml(name) : 'Select ' + escapeHtml(name) + ' to swap') + '">' +
+          '<span class="player-name">' + escapeHtml(name) + '</span>' + badgesHtml(name) +
+          '<span class="player-adj ' + adjClass(player.adj) + '">' + formatAdj(player.adj) + '</span>' +
+        '</button>' +
+        '<button type="button" class="lock-btn" data-action="lock" data-name="' + escapeHtml(name) + '" data-team="' + index + '" aria-pressed="' + String(locked) + '" aria-label="' + (locked ? 'Unlock ' : 'Lock ') + escapeHtml(name) + ' on ' + def.name + '" title="' + (locked ? 'Locked to ' + def.name : 'Lock to ' + def.name) + '">' + lockIcon(locked) + '</button>' +
+      '</li>';
+    }).join("");
+
+    return '<article class="team-card" style="--team-color:' + def.color + '">' +
+      '<' + headerTag + ' class="team-header' + (move ? ' can-move' : '') + '"' + headerAttrs + '>' +
+        '<span class="team-title-row">' +
+          '<span class="team-name"><span class="team-swatch" aria-hidden="true"></span>' + def.name + '</span>' +
+          '<span class="team-avg"><strong class="' + adjClass(teamAverage(team)) + '">' + formatAdj(teamAverage(team),1) + '</strong><span>avg rating</span></span>' +
+        '</span>' +
+        '<span class="team-meta">' +
+          '<span class="meta-chip">' + team.length + ' players</span>' +
+          '<span class="meta-chip' + (counts.S === 0 ? ' zero' : '') + '">S × ' + counts.S + '</span>' +
+          '<span class="meta-chip' + (counts.MB === 0 ? ' zero' : '') + '">MB × ' + counts.MB + '</span>' +
+          '<span class="meta-chip' + (counts.L === 0 ? ' zero' : '') + '">L × ' + counts.L + '</span>' +
+          '<span class="meta-chip">' + women + (women === 1 ? ' Woman' : ' Women') + ' · ' + (team.length - women) + ((team.length - women) === 1 ? ' Man' : ' Men') + '</span>' +
+        '</span>' +
+        '<span class="move-hint">Tap header to move ' + escapeHtml(selectedSwap || "") + ' here</span>' +
+      '</' + headerTag + '>' +
+      '<ul class="team-players">' + players + '</ul>' +
+    '</article>';
+  }).join("");
+
+  renderBalance();
+  renderControls();
+}
+
+function poolRowHtml(name, category){
+  const player = SNAPSHOT.players[name];
+  const included = selectedBySession[currentSession].has(name);
+  const chips = ROLES.map(function(role){
+    const active = hasTag(name, role.key);
+    return '<button type="button" class="tag-chip tag-' + role.key + '" data-action="tag" data-name="' + escapeHtml(name) + '" data-role="' + role.key + '" aria-pressed="' + String(active) + '" aria-label="' + (active ? 'Remove ' : 'Add ') + role.label + ' tag for ' + escapeHtml(name) + '" title="' + role.label + '">' + role.key + '</button>';
+  }).join("");
+  return '<div class="pool-row' + (included ? ' included' : '') + '" data-search-name="' + escapeHtml(name.toLowerCase()) + '">' +
+    '<button type="button" class="toggle-player" data-action="toggle-player" data-name="' + escapeHtml(name) + '" aria-pressed="' + String(included) + '" aria-label="' + (included ? 'Remove ' : 'Add ') + escapeHtml(name) + (included ? ' from' : ' to') + ' the pool">✓</button>' +
+    '<div class="pool-identity" data-action="toggle-player" data-name="' + escapeHtml(name) + '">' +
+      '<span class="pool-name">' + escapeHtml(name) + '</span>' +
+      '<span class="pool-sub">' + player.pool + ' · ' + category + '</span>' +
+    '</div>' +
+    '<span class="pool-adj ' + adjClass(player.adj) + '">' + formatAdj(player.adj) + '</span>' +
+    '<span class="tag-chips" aria-label="Role tags for ' + escapeHtml(name) + '">' + chips + '</span>' +
+  '</div>';
+}
+
+function sortedByAdj(names){
+  return names.slice().sort(function(a,b){
+    return SNAPSHOT.players[b].adj - SNAPSHOT.players[a].adj || a.localeCompare(b);
+  });
+}
+
+function filtered(names){
+  const query = poolFilter.trim().toLowerCase();
+  if(!query) return names;
+  return names.filter(function(name){ return name.toLowerCase().indexOf(query) !== -1; });
+}
+
+function renderPool(){
+  const session = SNAPSHOT.sessions[currentSession];
+  const inNames = filtered(sortedByAdj(session.in));
+  const subs = filtered(sortedByAdj(session.subs));
+  const out = filtered(sortedByAdj(session.out));
+  const selected = selectedNames().length;
+  let html = "";
+
+  html += '<section class="pool-section" aria-labelledby="pool-in-heading">' +
+    '<div class="section-head"><h3 id="pool-in-heading">Session in</h3><span>' + session.in.length + ' listed · ' + selected + ' selected total</span></div>' +
+    '<div class="pool-list">' + (inNames.length ? inNames.map(function(name){ return poolRowHtml(name, "In"); }).join("") : '<div class="empty-state">No matching players.</div>') + '</div>' +
+  '</section>';
+
+  html += '<section class="pool-section" aria-labelledby="pool-bench-heading">' +
+    '<div class="section-head"><h3 id="pool-bench-heading">Bench · subs</h3><span>' + (session.subs.length ? session.subs.length + ' available to add' : 'No subs listed') + '</span></div>' +
+    (subs.length ? '<div class="pool-list">' + subs.map(function(name){ return poolRowHtml(name, "Sub"); }).join("") + '</div>' : '<div class="empty-state">' + (poolFilter ? 'No matching subs.' : 'No subs for this session.') + '</div>') +
+  '</section>';
+
+  html += '<details class="pool-section" ' + (poolFilter ? 'open' : '') + '>' +
+    '<summary><span>Out</span><span>' + session.out.length + ' players · tap to add</span></summary>' +
+    '<div class="pool-list">' + (out.length ? out.map(function(name){ return poolRowHtml(name, "Out"); }).join("") : '<div class="empty-state">No matching players.</div>') + '</div>' +
+  '</details>';
+
+  els.poolSections.innerHTML = html;
+}
+
+function renderView(){
+  document.querySelectorAll('[data-action="view"]').forEach(function(button){
+    button.setAttribute("aria-selected", String(button.dataset.view === currentView));
+  });
+  document.getElementById("panel-teams").hidden = currentView !== "teams";
+  document.getElementById("panel-pool").hidden = currentView !== "pool";
+}
+
+function renderAll(){
+  renderControls();
+  renderTeams();
+  renderPool();
+  renderView();
+}
+
+function shuffle(array){
+  const copy = array.slice();
+  for(let i = copy.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const temp = copy[i]; copy[i] = copy[j]; copy[j] = temp;
+  }
+  return copy;
+}
+
+function standardDeviation(values){
+  if(!values.length) return 0;
+  const mean = values.reduce(function(sum,value){ return sum + value; },0) / values.length;
+  const variance = values.reduce(function(sum,value){ return sum + Math.pow(value - mean,2); },0) / values.length;
+  return Math.sqrt(variance);
+}
+
+function assignmentCost(candidate, jitter){
+  const sums = candidate.map(function(team){
+    return team.reduce(function(sum,name){
+      return sum + SNAPSHOT.players[name].adj + (jitter && jitter[name] ? jitter[name] : 0);
+    },0);
+  });
+  const averages = candidate.map(function(team,index){
+    return team.length ? sums[index] / team.length : 0;
+  });
+  let cost = standardDeviation(sums) + 1.6 * standardDeviation(averages);
+  const totalWomen = candidate.flat().filter(function(name){ return SNAPSHOT.players[name].pool === "Women"; }).length;
+  const expectedWomen = candidate.length ? totalWomen / candidate.length : 0;
+  const roleCountLists = {S:[], MB:[], L:[]};
+  const bestRoleSkill = {S:[], MB:[], L:[]};
+
+  candidate.forEach(function(team){
+    const counts = roleCounts(team);
+    ROLES.forEach(function(role){
+      roleCountLists[role.key].push(counts[role.key]);
+      const tagged = team.filter(function(name){ return hasTag(name, role.key); });
+      if(tagged.length){
+        bestRoleSkill[role.key].push(Math.max.apply(null, tagged.map(function(name){
+          const skill = SNAPSHOT.players[name].skills[role.skill];
+          return (skill == null ? 1000 : skill) - 1000;
+        })));
+      }
+    });
+    if(counts.S === 0) cost += 900;
+    if(counts.MB === 0) cost += 460;
+    if(counts.L === 0) cost += 380;
+    const women = team.filter(function(name){ return SNAPSHOT.players[name].pool === "Women"; }).length;
+    cost += Math.pow(women - expectedWomen,2) * 28;
+  });
+
+  cost += standardDeviation(roleCountLists.S) * 34;
+  cost += standardDeviation(roleCountLists.MB) * 22;
+  cost += standardDeviation(roleCountLists.L) * 18;
+  if(bestRoleSkill.S.length > 1) cost += standardDeviation(bestRoleSkill.S) * .16;
+  if(bestRoleSkill.MB.length > 1) cost += standardDeviation(bestRoleSkill.MB) * .08;
+  if(bestRoleSkill.L.length > 1) cost += standardDeviation(bestRoleSkill.L) * .08;
+  return cost;
+}
+
+function targetSizes(selected, lockedByTeam){
+  const base = Math.floor(selected.length / teamCount);
+  const remainder = selected.length % teamCount;
+  const sizes = Array(teamCount).fill(base);
+  const order = shuffle(Array.from({length:teamCount}, function(_,index){ return index; }))
+    .sort(function(a,b){
+      const aNeeds = lockedByTeam[a].length > base ? 1 : 0;
+      const bNeeds = lockedByTeam[b].length > base ? 1 : 0;
+      return bNeeds - aNeeds;
+    });
+  for(let i = 0; i < remainder; i++) sizes[order[i]] += 1;
+  return sizes;
+}
+
+function randomAssignment(selected, sizes, lockedByTeam, lockedNames){
+  const candidate = lockedByTeam.map(function(team){ return team.slice(); });
+  const unlocked = shuffle(selected.filter(function(name){ return !lockedNames.has(name); }));
+  let cursor = 0;
+  for(let teamIndex = 0; teamIndex < teamCount; teamIndex++){
+    while(candidate[teamIndex].length < sizes[teamIndex] && cursor < unlocked.length){
+      candidate[teamIndex].push(unlocked[cursor]);
+      cursor += 1;
+    }
+  }
+  return candidate;
+}
+
+function hillClimb(candidate, lockedNames, jitter){
+  let current = candidate.map(function(team){ return team.slice(); });
+  let currentCost = assignmentCost(current, jitter);
+  for(let iteration = 0; iteration < 42; iteration++){
+    let best = null;
+    let bestCost = currentCost;
+    for(let a = 0; a < teamCount; a++){
+      for(let b = a + 1; b < teamCount; b++){
+        for(let i = 0; i < current[a].length; i++){
+          if(lockedNames.has(current[a][i])) continue;
+          for(let j = 0; j < current[b].length; j++){
+            if(lockedNames.has(current[b][j])) continue;
+            const trial = current.map(function(team){ return team.slice(); });
+            const temp = trial[a][i];
+            trial[a][i] = trial[b][j];
+            trial[b][j] = temp;
+            const trialCost = assignmentCost(trial, jitter);
+            if(trialCost < bestCost - .01){
+              bestCost = trialCost;
+              best = trial;
+            }
+          }
+        }
+      }
+    }
+    if(!best) break;
+    current = best;
+    currentCost = bestCost;
+  }
+  return current;
+}
+
+function generateTeams(){
+  const selected = selectedNames();
+  if(selected.length < teamCount){
+    renderWarnings();
+    announce("Pick at least " + teamCount + " players before generating.");
+    return;
+  }
+
+  const lockedByTeam = Array.from({length:teamCount}, function(){ return []; });
+  Object.keys(locks).forEach(function(name){
+    const index = locks[name];
+    if(selectedBySession[currentSession].has(name) && index >= 0 && index < teamCount){
+      lockedByTeam[index].push(name);
+    }
+  });
+
+  const sizes = targetSizes(selected, lockedByTeam);
+  const lockedNames = new Set();
+  let ignoredLocks = 0;
+  lockedByTeam.forEach(function(team,index){
+    team.sort(function(a,b){ return SNAPSHOT.players[b].adj - SNAPSHOT.players[a].adj; });
+    if(team.length > sizes[index]){
+      ignoredLocks += team.length - sizes[index];
+      lockedByTeam[index] = team.slice(0, sizes[index]);
+    }
+    lockedByTeam[index].forEach(function(name){ lockedNames.add(name); });
+  });
+
+  const starts = [];
+  const startCount = selected.length > 34 ? 520 : 900;
+  for(let i = 0; i < startCount; i++){
+    const candidate = randomAssignment(selected, sizes, lockedByTeam, lockedNames);
+    starts.push({teams:candidate, cost:assignmentCost(candidate, null)});
+  }
+  starts.sort(function(a,b){ return a.cost - b.cost; });
+
+  const climbed = starts.slice(0,18).map(function(start){
+    const jitter = {};
+    selected.forEach(function(name){ jitter[name] = (Math.random() * 16) - 8; });
+    const candidate = hillClimb(start.teams, lockedNames, jitter);
+    const averages = candidate.map(teamAverage);
+    return {
+      teams:candidate.map(sortTeam),
+      cost:assignmentCost(candidate, null),
+      spread:Math.max.apply(null, averages) - Math.min.apply(null, averages)
+    };
+  }).sort(function(a,b){ return a.cost - b.cost; });
+
+  const best = climbed[0];
+  const acceptable = climbed.filter(function(candidate){
+    return candidate.cost <= best.cost + 22 && candidate.spread <= Math.max(15, best.spread + 5);
+  });
+  const pickPool = acceptable.length ? acceptable : [best];
+  const weighted = [];
+  pickPool.forEach(function(candidate,index){
+    const weight = Math.max(1, pickPool.length - index);
+    for(let i = 0; i < weight; i++) weighted.push(candidate);
+  });
+  teams = weighted[Math.floor(Math.random() * weighted.length)].teams.map(sortTeam);
+  selectedSwap = null;
+  poolStale = false;
+  hasGenerated = true;
+  renderTeams();
+  renderPool();
+  const averages = teams.map(teamAverage);
+  const spread = Math.max.apply(null, averages) - Math.min.apply(null, averages);
+  announce("Teams generated. Average spread " + spread.toFixed(1) + " points." + (ignoredLocks ? " " + ignoredLocks + " lock could not fit the team sizes." : ""));
+}
+
+function copyText(){
+  const lines = ["Raider Matchmaker — " + SESSION_LABELS[currentSession], ""];
+  teams.forEach(function(team,index){
+    const def = TEAM_DEFS[index];
+    lines.push(def.emoji + " " + def.name + " (avg " + formatAdj(teamAverage(team),0) + ")");
+    sortTeam(team).forEach(function(name){
+      const playerTags = tags[name] || [];
+      lines.push(name + (playerTags.length ? " (" + playerTags.join("/") + ")" : "") + " " + formatAdj(SNAPSHOT.players[name].adj));
+    });
+    lines.push("");
+  });
+  const averages = teams.map(teamAverage);
+  const spread = Math.max.apply(null, averages) - Math.min.apply(null, averages);
+  lines.push("Spread: " + spread.toFixed(1) + " pts");
+  return lines.join("\n");
+}
+
+function fallbackCopy(text){
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  let ok = false;
+  try{ ok = document.execCommand("copy"); }catch(error){ ok = false; }
+  textarea.remove();
+  return ok;
+}
+
+function showCopied(){
+  els.copyBtn.textContent = "Copied ✓";
+  announce("Teams copied.");
+  window.clearTimeout(copyTimer);
+  copyTimer = window.setTimeout(function(){ els.copyBtn.textContent = "Copy teams"; }, 1800);
+}
+
+function copyTeams(){
+  if(!teams.length || poolStale) return;
+  const text = copyText();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(showCopied).catch(function(){
+      if(fallbackCopy(text)) showCopied();
+      else announce("Copy failed. Your browser blocked clipboard access.");
+    });
+  }else if(fallbackCopy(text)){
+    showCopied();
+  }else{
+    announce("Copy failed. Your browser blocked clipboard access.");
+  }
+}
+
+function swapPlayers(first, second){
+  let firstTeam = -1, secondTeam = -1, firstIndex = -1, secondIndex = -1;
+  teams.forEach(function(team,index){
+    const a = team.indexOf(first);
+    const b = team.indexOf(second);
+    if(a !== -1){ firstTeam = index; firstIndex = a; }
+    if(b !== -1){ secondTeam = index; secondIndex = b; }
+  });
+  if(firstTeam === -1 || secondTeam === -1) return;
+  teams[firstTeam][firstIndex] = second;
+  teams[secondTeam][secondIndex] = first;
+  if(Object.prototype.hasOwnProperty.call(locks, first)) locks[first] = secondTeam;
+  if(Object.prototype.hasOwnProperty.call(locks, second)) locks[second] = firstTeam;
+  teams = teams.map(sortTeam);
+  selectedSwap = null;
+  renderTeams();
+  announce(first + " and " + second + " swapped.");
+}
+
+function moveSelectedTo(teamIndex){
+  if(!selectedSwap || !canMoveTo(teamIndex)) return;
+  const sourceIndex = teams.findIndex(function(team){ return team.indexOf(selectedSwap) !== -1; });
+  teams[sourceIndex] = teams[sourceIndex].filter(function(name){ return name !== selectedSwap; });
+  teams[teamIndex].push(selectedSwap);
+  if(Object.prototype.hasOwnProperty.call(locks, selectedSwap)) locks[selectedSwap] = teamIndex;
+  const moved = selectedSwap;
+  selectedSwap = null;
+  teams = teams.map(sortTeam);
+  renderTeams();
+  announce(moved + " moved to " + TEAM_DEFS[teamIndex].name + ".");
+}
+
+document.addEventListener("click", function(event){
+  const target = event.target.closest("[data-action]");
+  if(!target) return;
+  const action = target.dataset.action;
+
+  if(action === "session"){
+    if(currentSession === target.dataset.session) return;
+    currentSession = target.dataset.session;
+    locks = {};
+    selectedSwap = null;
+    poolStale = false;
+    renderAll();
+    generateTeams();
+  }
+
+  if(action === "view"){
+    currentView = target.dataset.view;
+    renderView();
+  }
+
+  if(action === "team-count"){
+    const next = Number(target.dataset.count);
+    if(next === teamCount) return;
+    teamCount = next;
+    locks = {};
+    selectedSwap = null;
+    saveStore();
+    renderControls();
+    generateTeams();
+  }
+
+  if(action === "generate"){
+    generateTeams();
+    currentView = "teams";
+    renderView();
+  }
+
+  if(action === "copy") copyTeams();
+
+  if(action === "toggle-player"){
+    const name = target.dataset.name;
+    const selected = selectedBySession[currentSession];
+    if(selected.has(name)){
+      selected.delete(name);
+      delete locks[name];
+      if(selectedSwap === name) selectedSwap = null;
+    }else{
+      selected.add(name);
+    }
+    poolStale = teams.length > 0;
+    saveStore();
+    renderControls();
+    renderTeams();
+    renderPool();
+  }
+
+  if(action === "tag"){
+    const name = target.dataset.name;
+    const role = target.dataset.role;
+    const current = tags[name] || [];
+    tags[name] = current.indexOf(role) !== -1
+      ? current.filter(function(key){ return key !== role; })
+      : ROLES.map(function(item){ return item.key; }).filter(function(key){ return current.indexOf(key) !== -1 || key === role; });
+    tagsTouched = true;
+    resetTagsArmed = false;
+    document.getElementById("reset-tags-btn").textContent = "Reset role tags to rating defaults";
+    saveStore();
+    renderControls();
+    renderTeams();
+    renderPool();
+  }
+
+  if(action === "reset-pool"){
+    selectedBySession[currentSession] = new Set(SNAPSHOT.sessions[currentSession].in);
+    locks = {};
+    selectedSwap = null;
+    poolStale = teams.length > 0;
+    saveStore();
+    renderControls();
+    renderTeams();
+    renderPool();
+    announce(SESSION_LABELS[currentSession] + " pool reset.");
+  }
+
+  if(action === "reset-tags"){
+    const button = document.getElementById("reset-tags-btn");
+    if(!resetTagsArmed){
+      resetTagsArmed = true;
+      button.textContent = "Tap again to reset all tags";
+      return;
+    }
+    tags = defaultTags();
+    tagsTouched = true;
+    resetTagsArmed = false;
+    button.textContent = "Reset role tags to rating defaults";
+    saveStore();
+    renderControls();
+    renderTeams();
+    renderPool();
+    announce("Role tags reset to rating defaults.");
+  }
+
+  if(action === "team-player"){
+    const name = target.dataset.name;
+    if(!selectedSwap){
+      selectedSwap = name;
+      renderTeams();
+    }else if(selectedSwap === name){
+      selectedSwap = null;
+      renderTeams();
+    }else{
+      swapPlayers(selectedSwap, name);
+    }
+  }
+
+  if(action === "lock"){
+    const name = target.dataset.name;
+    const teamIndex = Number(target.dataset.team);
+    if(locks[name] === teamIndex) delete locks[name];
+    else locks[name] = teamIndex;
+    renderTeams();
+    announce(name + (locks[name] === teamIndex ? " locked to " + TEAM_DEFS[teamIndex].name + "." : " unlocked."));
+  }
+
+  if(action === "move-team"){
+    moveSelectedTo(Number(target.dataset.team));
+  }
+
+  if(action === "clear-selection"){
+    selectedSwap = null;
+    renderTeams();
+  }
+});
+
+els.poolSearch.addEventListener("input", function(){
+  poolFilter = els.poolSearch.value;
+  renderPool();
+});
+
+renderAll();
+generateTeams();
+</script>
+</body>
+</html>
