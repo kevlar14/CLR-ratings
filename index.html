@@ -424,8 +424,21 @@
         padding: 4px 12px;
       }
       .skill-block { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 6px; }
-      .skill-block.superlative .skill-q { order: 2; margin-top: 8px; font-size: 1.15rem; color: var(--ink); }
-      .skill-block.superlative .skill-name { order: 1; }
+      /* Superlative deals omit the category title: the question alone
+         carries the category, set as the card's headline. Longer
+         questions step down a size so the player cards stay in reach. */
+      .skill-block.superlative .skill-q {
+        margin: 12px 0 4px;
+        max-width: 24ch;
+        font-family: "Barlow Condensed", "Barlow", sans-serif;
+        font-size: clamp(2.1rem, 9vw, 3.2rem);
+        font-weight: 700;
+        line-height: 1.08;
+        color: var(--ink);
+        text-wrap: balance;
+      }
+      .skill-block.superlative .skill-q.long { font-size: clamp(1.8rem, 7.5vw, 2.6rem); }
+      .skill-block.superlative .skill-q.xlong { font-size: clamp(1.55rem, 6.5vw, 2.2rem); max-width: 30ch; }
       .skill-name.long { font-size: clamp(2rem, 8.5vw, 3.1rem); }
       .skill-name.xlong { font-size: clamp(1.65rem, 7vw, 2.5rem); }
       .match-card.superlative { border: 2px solid var(--gold); }
@@ -1043,8 +1056,8 @@
       // Overall: picks submit with the Skill field set to the exact
       // category name below, and the sync keeps a separate Elo per
       // category over the combined pool. "name" is the form value;
-      // "title" (when present) is display-only; "q" is the question
-      // shown on the card.
+      // "q" is the question shown on the card — the category title
+      // itself is not displayed, the question carries it.
       var SUPERLATIVES = [
         { name: "Best Scorekeeper", q: "Who is the best scorekeeper?" },
         { name: "Best Commentator", q: "Who gives the best sideline commentary?" },
@@ -1683,12 +1696,17 @@
         els.matchWrap.hidden = false;
         els.poolTag.textContent = pool === "Men" ? "Men's pool" : pool === "Women" ? "Women's pool" : pool === "Rookies" ? "Rookies only" : "Everyone";
         // Superlative cards are visually distinct: gold tag and border,
-        // category title big with its question underneath, no "?".
+        // and the question alone as the headline — the category title
+        // is omitted, so the skill-name line stays hidden and empty.
         els.superTag.hidden = !current.superlative;
         els.matchCard.classList.toggle("superlative", current.superlative);
         els.skillBlock.classList.toggle("superlative", current.superlative);
         els.skillQ.textContent = current.superlative ? current.question : "Who's better at";
-        els.skillName.textContent = current.superlative ? current.title : current.skill;
+        var qLen = current.superlative ? current.question.length : 0;
+        els.skillQ.classList.toggle("long", qLen > 38 && qLen <= 55);
+        els.skillQ.classList.toggle("xlong", qLen > 55);
+        els.skillNameWrap.hidden = current.superlative;
+        els.skillName.textContent = current.superlative ? "" : current.skill;
         els.skillQmark.hidden = current.superlative;
         var titleLen = els.skillName.textContent.length;
         els.skillNameWrap.classList.toggle("long", titleLen > 16 && titleLen <= 26);
