@@ -535,10 +535,10 @@
     <div class="how-body">
       <ul>
         <li><strong>The format is fixed:</strong> 5 teams, 30 participants, 6 per team. The counter up top tracks X / 30 in — short of 30 it names the bench subs to pull in, over 30 it says how many to move out. Generate still works if real life intervenes (a late drop, a surprise +1), but the teams won’t be 6 each and the “Why these teams?” notes will flag it.</li>
-        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. Jeff and Son are EXT placeholders — unrated, so they default to exactly average (0), but in Player pool you can override each EXT rating from −300 to +300 (Weak −150 / Average 0 / Strong +150 presets) and pin them to a team color or leave them on Auto for the optimizer. Overrides feed team averages, the balance meter, and the notes live, and both settings are remembered on this device.</li>
+        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. Jeff, Son, and Alanna are EXT placeholders — unrated, so they default to exactly average (0), but in Player pool you can override each EXT rating from −300 to +300 (Weak −150 / Average 0 / Strong +150 presets) and pin them to a team color or leave them on Auto for the optimizer. Overrides feed team averages, the balance meter, and the notes live, and both settings are remembered on this device.</li>
         <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
         <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
-        <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 14) for Dec 14 and Dec 21, with subs on the bench to fill up to 30. Jeff and Son (EXT) are in by default on Dec 14 and out on Dec 21, so Dec 14 starts at 26 in and pulling the 4 bench subs makes a perfect 30. Tap players in or out for late changes, then re-roll.</li>
+        <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 14) for Dec 14 and Dec 21, with subs on the bench to fill up to 30. Jeff, Son, and Alanna (EXT) are in by default on Dec 14 and out on Dec 21, and Dana dropped out for Dec 14, so Dec 14 starts at 26 in (23 rated + 3 EXT) and pulling the 4 bench subs makes a perfect 30. Tap players in or out for late changes, then re-roll.</li>
         <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once. Copy teams stays clean for WhatsApp; sharing a comp is the separate Share teams button.</li>
         <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, and EXT rating overrides/pins — into the link itself. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you, and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, and average, unpinned EXTs.</li>
         <li><strong>The insight notes</strong> recompute live when you swap players — including the random-draw baseline, which is simulated from the same pool and team sizes.</li>
@@ -1206,6 +1206,22 @@ const SNAPSHOT = {
    },
    "overall": 1000.0,
    "adj": 0
+  },
+  "Alanna": {
+   "pool": "Women",
+   "ext": true,
+   "skills": {
+    "Serving": 1000.0,
+    "Passing": 1000.0,
+    "Setting": 1000.0,
+    "Hitting": 1000.0,
+    "Blocking": 1000.0,
+    "Digging": 1000.0,
+    "Communication": 1000.0,
+    "Energy": 1000.0
+   },
+   "overall": 1000.0,
+   "adj": 0
   }
  },
  "sessions": {
@@ -1214,7 +1230,6 @@ const SNAPSHOT = {
     "George",
     "Jameson",
     "Tori",
-    "Dana",
     "Ryan",
     "Cassey",
     "Ayo",
@@ -1236,7 +1251,8 @@ const SNAPSHOT = {
     "Michael S",
     "Oliver",
     "Jeff",
-    "Son"
+    "Son",
+    "Alanna"
    ],
    "subs": [
     "Amanda",
@@ -1245,6 +1261,7 @@ const SNAPSHOT = {
     "Anu"
    ],
    "out": [
+    "Dana",
     "Qian",
     "Andy",
     "Monique",
@@ -1307,7 +1324,8 @@ const SNAPSHOT = {
     "Anu",
     "Oliver",
     "Jeff",
-    "Son"
+    "Son",
+    "Alanna"
    ]
   }
  },
@@ -1359,8 +1377,8 @@ const SHARE_BASE_URL = "https://kevlar14.github.io/CLR-ratings/teams.html";
 const STORAGE_KEY = "raider-matchmaker:v1";
 // Bump when the embedded attendance snapshot changes: saved session pools
 // from an older snapshot are discarded so the new sheet defaults apply,
-// while role tags and other prefs in the same store are preserved.
-const POOL_SNAPSHOT_VERSION = "2026-12-14-sheet-ext";
+// while role tags, EXT overrides/pins, and still-valid locks are preserved.
+const POOL_SNAPSHOT_VERSION = "2026-12-14-sheet-dana-drop-alanna-ext";
 
 const els = {
   generateBtn: document.getElementById("generate-btn"),
@@ -2869,6 +2887,28 @@ function importFromHash(){
 // Restore the comp this device last had (imported or generated).
 function restoreSavedComp(){
   if(!store.comp || typeof store.comp !== "object") return false;
+  if(!savedPoolsCurrent){
+    // Attendance snapshot changed since this comp was saved: the old
+    // teams may roster someone who has since dropped (or miss a new
+    // EXT), so discard them and generate fresh from the new sheet
+    // defaults — but keep locks for players still in that session.
+    // EXT overrides/pins and role tags are restored separately above.
+    if(SESSION_DATES.indexOf(store.session) !== -1) currentSession = store.session;
+    locks = {};
+    if(Array.isArray(store.comp.locks)){
+      store.comp.locks.forEach(function(entry){
+        if(!Array.isArray(entry)) return;
+        const playerIndex = entry[0];
+        const teamIndex = entry[1];
+        if(!validPlayerIndex(playerIndex)) return;
+        if(!Number.isInteger(teamIndex) || teamIndex < 0 || teamIndex >= TEAM_COUNT) return;
+        const name = PLAYER_ORDER[playerIndex];
+        if(selectedBySession[currentSession].has(name)) locks[name] = teamIndex;
+      });
+    }
+    sharedComp = false;
+    return false;
+  }
   const cleanedTeams = sanitizeTeams(store.comp.teams);
   if(!cleanedTeams) return false;
   if(SESSION_DATES.indexOf(store.session) !== -1) currentSession = store.session;
