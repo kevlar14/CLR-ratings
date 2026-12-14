@@ -683,6 +683,130 @@
       @media (max-width: 480px) {
         .info-selects { grid-template-columns: 1fr; }
       }
+      /* ---------- Milestone fun fact (every 50 ratings) ---------- */
+      /* Sits at the top of the stage, above the freshly dealt matchup,
+         so it lands in view right after the milestone pick without
+         covering the cards — dealing continues underneath it and the
+         pill dismisses it. Navy/gold like the superlative tag; in
+         dark mode --navy is gold, so the card flips with the palette. */
+      .milestone-card {
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 14px;
+        padding: 16px;
+        background: var(--navy);
+        color: var(--navy-ink);
+        border: 2px solid var(--gold);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        animation: milestone-pop 0.35s ease-out 1;
+      }
+      @keyframes milestone-pop {
+        from { transform: translateY(8px) scale(0.98); opacity: 0; }
+        to { transform: translateY(0) scale(1); opacity: 1; }
+      }
+      .milestone-kicker {
+        margin: 0;
+        padding-right: 104px; /* clear of the dismiss pill */
+        font-family: "Barlow Condensed", "Barlow", sans-serif;
+        font-size: 1.9rem;
+        font-weight: 700;
+        line-height: 1.05;
+        text-transform: uppercase;
+        letter-spacing: 0.01em;
+      }
+      .milestone-text {
+        margin: 6px 0 0;
+        padding-right: 104px; /* first line clears the dismiss pill */
+        font-size: 1.05rem;
+        font-weight: 600;
+      }
+      .milestone-sub { margin: 6px 0 0; font-size: 0.85rem; font-weight: 500; opacity: 0.78; }
+      .btn-milestone-dismiss {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 2;
+        min-height: 44px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 2px solid currentColor;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+      .btn-milestone-dismiss:active { transform: scale(0.97); }
+      .milestone-picker { margin-top: 12px; }
+      .milestone-picker-label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        opacity: 0.85;
+        margin-bottom: 8px;
+      }
+      .milestone-picker-row { display: flex; gap: 10px; }
+      .milestone-select {
+        flex: 1;
+        min-width: 0;
+        min-height: 52px;
+        padding: 10px 12px;
+        font: inherit;
+        font-size: 1rem;
+        color: var(--ink);
+        background: var(--surface);
+        border: 2px solid var(--gold);
+        border-radius: 12px;
+      }
+      .milestone-select:focus { outline: none; border-color: var(--accent); }
+      .btn-milestone-show {
+        flex: none;
+        min-height: 52px;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 12px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font: inherit;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+      .btn-milestone-show:active { transform: scale(0.98); }
+      .btn-milestone-show:disabled { opacity: 0.5; cursor: default; }
+      .btn-milestone-show:disabled:active { transform: none; }
+      .milestone-picker-note { margin: 8px 0 0; font-size: 0.85rem; font-weight: 500; opacity: 0.78; }
+      /* A handful of confetti dots burst inside the card on show
+         (spawned by the script, removed when they land). */
+      .milestone-confetti {
+        position: absolute;
+        top: -8px;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        pointer-events: none;
+        opacity: 0;
+        animation: milestone-confetti-fall 1.25s ease-in 1 forwards;
+      }
+      @keyframes milestone-confetti-fall {
+        0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+        100% { transform: translate(var(--drift, 0px), 190px) rotate(540deg); opacity: 0; }
+      }
+      @media (max-width: 420px) {
+        .milestone-card { padding: 14px 12px; }
+        .milestone-kicker { font-size: 1.6rem; padding-right: 92px; }
+        .milestone-text { padding-right: 92px; }
+        .btn-milestone-dismiss { padding: 8px 10px; font-size: 0.85rem; }
+        .milestone-picker-row { flex-direction: column; }
+        .btn-milestone-show { width: 100%; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .milestone-card, .milestone-confetti { animation: none; }
+      }
       .skill-q {
         margin: 10px 0 0;
         font-size: 1.05rem;
@@ -1094,6 +1218,30 @@
       <!-- Stage -->
       <div class="stage">
 
+        <!-- Milestone fun fact: every 50 lifetime ratings, rotating a
+             votes-received factoid (people have picked you for a
+             superlative), a fuzzy note on how the voter's recent
+             picks have nudged things, and a note that other Raiders
+             are rating too. No ranks or standings. Shown by
+             the script after the milestone pick; the next matchup
+             deals underneath it, so it never blocks rating. -->
+        <div class="milestone-card" id="milestoneCard" hidden>
+          <p class="milestone-kicker" id="milestoneKicker"></p>
+          <div aria-live="polite">
+            <p class="milestone-text" id="milestoneText"></p>
+            <p class="milestone-sub" id="milestoneSub" hidden></p>
+          </div>
+          <div class="milestone-picker" id="milestonePicker" hidden>
+            <label class="milestone-picker-label" for="milestonePlayer">Who are you?</label>
+            <div class="milestone-picker-row">
+              <select class="milestone-select" id="milestonePlayer"></select>
+              <button type="button" class="btn-milestone-show" id="milestoneShowBtn" disabled>Show my fun fact</button>
+            </div>
+            <p class="milestone-picker-note">Only used for these fun facts on this device — your picks stay anonymous.</p>
+          </div>
+          <button type="button" class="btn-milestone-dismiss" id="milestoneDismissBtn">Keep rating</button>
+        </div>
+
         <!-- Before first deal -->
         <div class="deal-card" id="dealCard">
           <p>One skill — or, about 1 deal in 4, a fun superlative — and two players. Swipe left or right to pick a player, down for a tie, up for don’t know — or tap your pick — and it's recorded right here, no form to fill out.</p>
@@ -1155,7 +1303,7 @@
         <p class="status-line" id="statusLine" aria-live="polite"></p>
       </div>
 
-      <p class="foot">Raider Rater · Raiders Season 7 · 41 players · 8 skills · 33 superlatives<br />Ratings land in the rankings at the morning sync. Every 200 ratings earns a Rating Reveal.</p>
+      <p class="foot">Raider Rater · Raiders Season 7 · 41 players · 8 skills · 33 superlatives<br />Ratings land in the rankings at the morning sync. Every 50 ratings earns a fun fact; every 200 earns a Rating Reveal.</p>
 
       <p class="how-note">Swipe left for the player on the left, right for the player on the right, down for a tie, up for don’t know — or just tap your pick. On a keyboard: ← left player, → right player, ↓ tie, ↑ Don’t know (the pair isn’t marked, so it can come back later), D for Hide (the pair is marked as seen, so it won’t come back on this device). Each pick waits a few seconds before it's sent, and the Undo button can retract it during that window. Vote anonymously or with your name, and use “Players to leave out” to keep anyone — including yourself — out of your matchups either way. Matchups land in the rankings at the morning sync.</p>
     </div>
@@ -1282,14 +1430,21 @@
       var ROOKIES = ["Jared", "Tung", "Monique", "Andy"];
       var SUPERLATIVE_SHARE = 0.25; // about 1 in 4 deals is a superlative
 
-      // Superlative ratings snapshot, refreshed daily from the sheet's
-      // Superlatives tab alongside RATINGS above.
+      // Superlative ratings snapshot, refreshed 2026-12-14 from the
+      // sheet's Superlatives tab alongside RATINGS above.
       // SUPERLATIVE_RATINGS[categoryName][player] = [elo, matchupCount]
       // (an optional third element, lastMatchupDate "YYYY-MM-DD", is
       // honored for staleness if the refresh includes it).
       // A category/player with no entry has no votes yet: Elo 1000,
       // count 0.
-      var SUPERLATIVE_RATINGS = {"Best Scorekeeper":{"Charley":[1046,3],"Ayo":[1046,3],"Ryan":[1031,2],"Scarlett":[1031,2],"Jared":[1031,2],"Amanda":[1017,3],"Michael S":[1016,1],"Neil":[1016,1],"Cassey":[1016,1],"Tori":[1016,1],"Sid":[1015,1],"Dana":[1015,3],"Qian":[1001,2],"Dylan":[1001,3],"George":[1001,2],"Laura":[1001,2],"Anu":[1000,2],"Tyler":[1000,2],"luis g":[999,3],"Leah":[999,2],"Eileen":[999,2],"Andy":[985,1],"Christian":[984,1],"Andrii":[984,1],"Frankie":[984,1],"YB":[984,1],"Connie":[984,1],"Eric":[983,3],"Michael W":[983,2],"John":[983,1],"Harrison":[970,2],"Feibien":[970,2],"Isaac":[969,3],"Monique":[969,2],"Tung":[967,2]},"Best Commentator":{"Ryan":[1060,4],"Neil":[1047,3],"luis g":[1044,5],"Tyler":[1042,5],"Amanda":[1032,2],"Laura":[1031,2],"Dylan":[1030,2],"Andy":[1029,2],"Tori":[1028,4],"James L":[1018,1],"Jameson":[1017,7],"Charley":[1016,1],"Katrina":[1016,1],"Isaac":[1016,3],"Dana":[1015,1],"Eileen":[1015,1],"Christian":[1015,1],"Qian":[1004,4],"YB":[1000,2],"Feibien":[999,2],"Cassey":[999,4],"Ayo":[998,4],"Frankie":[986,3],"George":[985,1],"Jeremy":[985,1],"Michael W":[984,1],"Tung":[983,1],"Eric":[983,7],"Leah":[971,2],"Travis":[969,2],"Scarlett":[969,2],"Michael S":[969,2],"Jared":[969,2],"Monique":[969,2],"John":[968,2],"Sid":[968,2],"Harrison":[940,6],"Connie":[928,5]},"Best on-court fits":{"Cassey":[1060,4],"Connie":[1046,3],"Jeremy":[1033,4],"John":[1032,2],"Charley":[1032,4],"Frankie":[1031,2],"Laura":[1030,2],"Dana":[1030,4],"George":[1028,4],"Leah":[1017,3],"Christian":[1017,1],"Eric":[1016,2],"Travis":[1016,1],"Katrina":[1015,2],"YB":[1014,5],"Harrison":[1013,3],"Tori":[1001,2],"Tung":[1001,1],"Tyler":[1000,2],"Qian":[1000,2],"Monique":[999,2],"Michael W":[999,2],"Feibien":[988,4],"Ayo":[987,3],"Ryan":[985,1],"Isaac":[985,5],"Andy":[984,2],"Jameson":[984,1],"Anu":[984,2],"Sid":[982,3],"Michael S":[971,3],"Neil":[969,2],"Dylan":[968,2],"Eileen":[967,2],"Andrii":[955,5],"Oliver":[954,4],"luis g":[954,3],"Jared":[953,3]},"Best off-court fits":{"Cassey":[1047,4],"Connie":[1045,5],"Oliver":[1044,3],"Charley":[1031,2],"Qian":[1031,2],"Amanda":[1031,2],"Neil":[1031,2],"Tyler":[1030,4],"Michael S":[1017,5],"Jeremy":[1016,3],"Tori":[1016,1],"Katrina":[1016,3],"luis g":[1015,3],"Harrison":[1015,1],"Dana":[1015,1],"Anu":[1014,1],"Laura":[1014,3],"Sid":[1001,2],"Scarlett":[1001,2],"John":[1001,4],"Leah":[1001,3],"Feibien":[987,3],"Jameson":[987,5],"Travis":[985,3],"Dylan":[985,3],"Ayo":[985,1],"Eric":[985,1],"Ryan":[985,3],"Andy":[984,1],"Frankie":[984,1],"YB":[984,1],"Jared":[983,1],"James L":[983,1],"Monique":[983,1],"Michael W":[968,4],"Andrii":[953,3],"George":[953,3],"Isaac":[952,5],"Christian":[942,4]},"Most Polite":{"Jameson":[1050,5],"Ayo":[1045,3],"Laura":[1032,4],"Eileen":[1032,4],"YB":[1031,2],"luis g":[1017,2],"Tori":[1017,1],"John":[1016,1],"Charley":[1016,1],"Qian":[1016,1],"Scarlett":[1016,3],"Katrina":[1015,1],"Jeremy":[1015,3],"Travis":[1015,3],"Christian":[1015,3],"Eric":[1014,3],"Anu":[1013,3],"Andrii":[1000,4],"James L":[1000,2],"Dylan":[1000,2],"Connie":[999,2],"Michael W":[999,2],"Harrison":[999,3],"Tung":[999,4],"Neil":[987,3],"George":[986,5],"Michael S":[985,3],"Oliver":[985,3],"Ryan":[984,1],"Isaac":[984,1],"Cassey":[984,1],"Monique":[983,1],"Feibien":[983,3],"Andy":[982,1],"Frankie":[972,4],"Jared":[970,2],"Leah":[970,2],"Tyler":[968,2],"Amanda":[954,3],"Dana":[953,3]},"HIT ME!":{"Laura":[1062,6],"Michael S":[1048,3],"Eric":[1045,3],"Jeremy":[1032,4],"Ayo":[1031,2],"Amanda":[1031,2],"Oliver":[1029,4],"Isaac":[1028,4],"Tyler":[1024,6],"Michael W":[1016,1],"Scarlett":[1016,1],"Andy":[1015,1],"Sid":[1015,3],"Connie":[1003,4],"Dylan":[1001,4],"Cassey":[1001,2],"Neil":[1001,2],"Dana":[1001,2],"Charley":[1000,4],"John":[1000,2],"James L":[999,4],"Jameson":[999,2],"Frankie":[999,2],"Tori":[987,5],"Christian":[987,3],"George":[985,7],"Anu":[985,5],"Harrison":[985,1],"Andrii":[984,1],"Tung":[984,1],"Monique":[984,1],"Jared":[982,1],"Katrina":[973,4],"luis g":[969,2],"YB":[966,4],"Ryan":[954,3],"Eileen":[954,3],"Qian":[926,5]},"Rookie of the Year":{"Tung":[1044,30],"Andy":[995,23],"Monique":[988,21],"Jared":[973,24]},"Most Improved":{"Leah":[1044,5],"Andrii":[1031,2],"luis g":[1018,2],"Laura":[1017,1],"Eric":[1017,1],"Cassey":[1017,2],"Neil":[1016,2],"Dylan":[1016,1],"Jared":[1016,1],"Tung":[1016,1],"Tori":[1016,1],"Anu":[1016,4],"Amanda":[1014,3],"Michael S":[1010,5],"Andy":[1002,2],"Ayo":[1001,2],"Michael W":[1001,2],"Charley":[1001,2],"Eileen":[1001,2],"Jameson":[1000,3],"Oliver":[1000,2],"George":[999,2],"Harrison":[999,1],"Sid":[985,1],"Dana":[985,1],"Isaac":[984,2],"Feibien":[984,1],"Christian":[984,1],"Qian":[984,1],"Tyler":[984,3],"Connie":[984,1],"YB":[984,3],"Travis":[983,1],"Frankie":[969,2],"Scarlett":[969,2],"Ryan":[954,4]},"Kit-man/woman/person":{"John":[1058,6],"Dylan":[1046,3],"Ayo":[1043,5],"Charley":[1030,2],"Amanda":[1030,2],"James L":[1028,2],"Michael S":[1027,4],"luis g":[1017,1],"Cassey":[1017,1],"Christian":[1016,1],"George":[1016,3],"Neil":[1016,1],"Tori":[1016,1],"Dana":[1015,3],"Ryan":[1015,3],"Michael W":[1014,3],"Scarlett":[1013,3],"Anu":[1011,5],"Isaac":[1002,2],"Laura":[1002,5],"Harrison":[1001,2],"Leah":[1001,3],"Andy":[1001,2],"Travis":[1001,2],"Eileen":[999,3],"Jeremy":[999,2],"Katrina":[995,2],"Feibien":[992,5],"Tung":[985,3],"YB":[984,3],"Connie":[984,1],"Eric":[983,4],"Andrii":[969,4],"Qian":[966,2],"Sid":[955,3],"Frankie":[955,3],"Oliver":[954,3],"Tyler":[954,3],"Monique":[947,6],"Jared":[944,6]},"Hype Man/Woman/Person":{"Dana":[1047,3],"Scarlett":[1046,5],"YB":[1045,3],"Frankie":[1044,3],"Tyler":[1044,3],"Amanda":[1031,2],"Harrison":[1017,3],"Ayo":[1017,1],"Dylan":[1017,1],"Anu":[1017,1],"Jameson":[1016,1],"Eileen":[1015,1],"luis g":[1015,3],"Ryan":[1015,3],"Jeremy":[1013,3],"Charley":[1001,4],"Andy":[1001,2],"Laura":[1001,2],"Tori":[1001,2],"Michael W":[999,6],"Michael S":[999,2],"Connie":[999,4],"Christian":[997,2],"James L":[997,4],"Feibien":[986,3],"Monique":[985,1],"Neil":[985,1],"Cassey":[985,1],"Isaac":[985,3],"Leah":[984,3],"Jared":[984,1],"Travis":[984,1],"Tung":[984,1],"Katrina":[984,1],"Andrii":[983,1],"John":[968,2],"Sid":[955,3],"George":[954,3],"Eric":[954,3],"Oliver":[946,6]},"Most likely to eat the most pizza":{"Eric":[1067,7],"Sid":[1045,3],"John":[1032,2],"Michael W":[1031,2],"Leah":[1017,3],"Charley":[1017,3],"Anu":[1017,3],"Harrison":[1016,3],"Jeremy":[1016,2],"Ayo":[1016,1],"Travis":[1016,1],"Oliver":[1015,3],"luis g":[1015,1],"Isaac":[1015,3],"Neil":[1011,3],"Jameson":[1003,2],"Tyler":[1001,4],"Tori":[999,2],"Andrii":[988,3],"Ryan":[987,3],"YB":[986,3],"James L":[985,1],"Laura":[985,3],"Monique":[984,1],"Andy":[984,1],"Scarlett":[984,1],"Cassey":[984,3],"Christian":[983,1],"Qian":[983,1],"Amanda":[983,3],"Tung":[983,4],"Dana":[982,4],"Katrina":[969,2],"Jared":[954,3],"Eileen":[945,5]},"Floppiest Fish":{"Andy":[1072,5],"Jeremy":[1058,4],"Frankie":[1046,3],"luis g":[1041,5],"Tyler":[1032,5],"Isaac":[1031,2],"Harrison":[1031,2],"Dylan":[1030,2],"Anu":[1016,1],"Andrii":[1016,1],"Neil":[1016,3],"George":[1015,3],"Cassey":[1015,1],"Charley":[1014,1],"Amanda":[1002,3],"Katrina":[1002,3],"Scarlett":[1001,2],"Tori":[1000,4],"Connie":[999,4],"Travis":[999,2],"Jared":[998,2],"Laura":[986,3],"Feibien":[985,1],"Michael S":[985,1],"Qian":[971,2],"James L":[971,2],"John":[969,4],"Monique":[969,2],"Leah":[967,3],"Ryan":[956,3],"Sid":[956,5],"Oliver":[956,3],"Tung":[955,3],"Ayo":[942,4]},"Goes for every ball":{"Scarlett":[1072,5],"Feibien":[1045,3],"Cassey":[1045,3],"Qian":[1043,3],"Amanda":[1032,2],"Michael S":[1031,2],"John":[1031,2],"Jeremy":[1029,4],"James L":[1017,3],"Ryan":[1016,3],"Frankie":[1016,2],"Harrison":[1016,3],"Isaac":[1015,3],"Charley":[1015,1],"Katrina":[1015,3],"Eileen":[1014,5],"Tyler":[1001,2],"Eric":[1000,1],"Andy":[999,4],"Dana":[999,2],"Tung":[988,3],"Travis":[987,3],"Jameson":[986,3],"Anu":[985,1],"Monique":[985,1],"Ayo":[985,1],"Dylan":[985,1],"Tori":[984,3],"George":[984,1],"Jared":[983,1],"luis g":[983,3],"Oliver":[971,4],"Michael W":[971,4],"Laura":[971,4],"Christian":[969,2],"Leah":[969,4],"YB":[969,2],"Andrii":[969,2],"Neil":[968,2],"Sid":[956,3]},"Deepdish":{"Feibien":[1073,5],"Harrison":[1059,4],"Cassey":[1058,4],"Charley":[1046,3],"Ayo":[1045,5],"John":[1044,3],"Eric":[1032,2],"Jameson":[1031,2],"Andy":[1030,4],"Andrii":[1029,2],"Isaac":[1017,1],"Scarlett":[1016,1],"Laura":[1016,1],"Anu":[1015,1],"Dylan":[1015,1],"Oliver":[1015,5],"Tori":[1014,3],"Frankie":[1003,5],"Amanda":[1001,4],"Eileen":[987,3],"luis g":[986,1],"Leah":[985,1],"Christian":[985,2],"Dana":[985,1],"Michael S":[985,3],"Michael W":[984,3],"James L":[984,1],"Connie":[984,1],"YB":[971,4],"Qian":[970,2],"Monique":[969,2],"Tyler":[967,2],"Ryan":[958,7],"Tung":[954,3],"Neil":[954,3],"Jared":[952,3],"Jeremy":[941,6],"Katrina":[940,4]},"Flapjack Finesse":{"Frankie":[1062,4],"Michael S":[1042,3],"Eileen":[1033,2],"Laura":[1033,2],"Scarlett":[1031,2],"Harrison":[1031,3],"Ryan":[1031,2],"Jeremy":[1030,3],"Dana":[1030,2],"Michael W":[1016,1],"James L":[1016,2],"Monique":[1016,1],"Ayo":[1002,4],"Anu":[1002,4],"Amanda":[1001,2],"Feibien":[1000,2],"YB":[999,2],"Eric":[999,4],"Leah":[992,7],"Isaac":[985,1],"Connie":[984,1],"Tori":[983,3],"Andy":[983,1],"Oliver":[982,3],"luis g":[982,1],"Travis":[982,1],"George":[970,4],"Sid":[969,3],"Tyler":[969,6],"Katrina":[969,2],"Dylan":[969,3],"Andrii":[955,3],"Neil":[953,4]},"Chose the Wrong Sport":{"Harrison":[1047,3],"Isaac":[1046,3],"Eric":[1046,3],"Sid":[1046,3],"John":[1044,3],"Eileen":[1032,2],"Katrina":[1032,2],"Anu":[1032,2],"Michael W":[1017,7],"Feibien":[1016,1],"Tung":[1015,1],"Amanda":[1014,5],"Scarlett":[1014,4],"Jeremy":[1013,1],"Travis":[1013,3],"Ryan":[1005,4],"Tori":[1002,4],"Cassey":[1001,2],"Oliver":[1000,2],"Dana":[1000,2],"Leah":[1000,2],"Jameson":[999,2],"Frankie":[998,2],"Monique":[985,3],"luis g":[985,1],"Charley":[984,1],"Dylan":[984,1],"Jared":[984,1],"Ayo":[984,1],"Andy":[983,2],"Connie":[981,5],"Qian":[972,4],"Michael S":[965,4],"Tyler":[963,7],"George":[954,3],"Neil":[954,5],"Laura":[953,3],"Andrii":[938,4]},"I GO I GO":{"Qian":[1060,4],"Scarlett":[1044,7],"Frankie":[1030,2],"Ayo":[1030,2],"Jeremy":[1016,2],"John":[1016,1],"Dylan":[1016,1],"Tyler":[1016,1],"Dana":[1016,3],"Neil":[1015,2],"Harrison":[1015,3],"Michael S":[1015,1],"Eileen":[1015,3],"Oliver":[1002,2],"Andrii":[1001,2],"Christian":[1001,2],"Tori":[1001,2],"Monique":[1001,2],"Anu":[987,4],"Feibien":[985,3],"Laura":[985,1],"Amanda":[985,3],"Ryan":[984,1],"James L":[984,1],"Katrina":[984,1],"YB":[984,1],"Eric":[984,1],"Andy":[984,1],"Connie":[983,1],"Travis":[969,7],"Charley":[968,2],"luis g":[968,2],"Michael W":[955,3]},"Pick-me hitter":{"Amanda":[1094,7],"Ryan":[1046,4],"Anu":[1033,2],"Charley":[1032,2],"Leah":[1017,3],"Sid":[1016,1],"Frankie":[1016,1],"Tyler":[1016,1],"Connie":[1016,2],"Tung":[1015,3],"George":[1015,1],"YB":[1015,1],"Qian":[1015,3],"Ayo":[1015,4],"Neil":[1001,2],"Travis":[1001,2],"Isaac":[1000,2],"Feibien":[1000,2],"Monique":[990,3],"Jared":[987,3],"Christian":[987,3],"Eric":[986,3],"John":[985,3],"Michael S":[984,1],"Andy":[984,1],"Jameson":[984,2],"Dana":[984,1],"Michael W":[984,1],"Laura":[983,1],"Dylan":[983,1],"Katrina":[969,4],"Andrii":[967,2],"Cassey":[967,2],"luis g":[960,4],"James L":[954,4]},"Notice me Senpai":{"Scarlett":[1076,5],"Charley":[1059,4],"Qian":[1049,3],"James L":[1039,5],"Dana":[1029,4],"Dylan":[1017,1],"Eileen":[1017,1],"Isaac":[1016,1],"Jameson":[1016,1],"Ryan":[1015,1],"Michael S":[1015,5],"John":[1015,3],"Michael W":[1014,3],"Oliver":[1014,5],"Cassey":[1001,2],"YB":[1001,2],"Monique":[1000,2],"Connie":[999,2],"George":[999,2],"Tori":[998,4],"Laura":[990,3],"Jared":[988,3],"Frankie":[988,5],"luis g":[987,3],"Jeremy":[986,3],"Leah":[985,1],"Tyler":[985,1],"Christian":[985,1],"Anu":[984,3],"Feibien":[984,1],"Andrii":[984,1],"Tung":[984,1],"Eric":[983,1],"Andy":[983,3],"Amanda":[973,4],"Travis":[970,2],"Ayo":[969,2],"Sid":[969,2],"Neil":[968,2],"Katrina":[966,2]},"Best Smile":{"Eric":[1067,9],"Travis":[1043,5],"Dana":[1033,2],"Tung":[1032,5],"Amanda":[1031,2],"Ayo":[1031,2],"Tori":[1031,4],"Harrison":[1031,4],"Katrina":[1030,2],"Qian":[1030,2],"Cassey":[1028,4],"Frankie":[1017,1],"Feibien":[1016,1],"Oliver":[1016,1],"Charley":[1015,3],"George":[1015,3],"Laura":[1015,1],"Leah":[1015,1],"John":[1013,3],"Michael W":[1001,2],"Christian":[999,2],"Tyler":[998,2],"luis g":[989,4],"Neil":[986,5],"Ryan":[985,1],"Eileen":[985,1],"Dylan":[985,1],"Monique":[985,1],"Anu":[985,1],"Andy":[984,1],"Sid":[984,1],"Isaac":[983,1],"YB":[983,1],"Michael S":[972,4],"James L":[971,2],"Scarlett":[968,2],"Jameson":[961,5],"Jeremy":[955,3],"Jared":[954,5],"Connie":[953,3],"Andrii":[927,7]},"Best Hair":{"Qian":[1070,5],"Tori":[1058,4],"Scarlett":[1047,5],"Connie":[1045,3],"Isaac":[1044,3],"Frankie":[1034,6],"Amanda":[1031,4],"Cassey":[1031,2],"Harrison":[1028,4],"Charley":[1016,1],"Jameson":[1016,1],"Michael S":[1011,3],"Tung":[1001,4],"Laura":[1001,2],"Jared":[1000,4],"Eileen":[1000,2],"Neil":[1000,2],"Tyler":[999,2],"Leah":[999,2],"luis g":[999,2],"John":[988,3],"Eric":[985,2],"Dylan":[984,1],"Michael W":[984,3],"Ryan":[983,1],"James L":[983,3],"Anu":[976,4],"Ayo":[972,4],"YB":[971,7],"George":[971,2],"Travis":[969,2],"Jeremy":[968,2],"Andy":[968,2],"Oliver":[956,3],"Monique":[956,3],"Feibien":[956,3]},"Im going to rat":{"Tyler":[1060,4],"Isaac":[1045,5],"Anu":[1044,3],"Jameson":[1031,2],"Eileen":[1018,3],"Dylan":[1017,3],"Eric":[1016,1],"Oliver":[1016,1],"Frankie":[1016,1],"Katrina":[1016,1],"Sid":[1015,1],"YB":[1015,1],"James L":[1015,1],"Michael S":[1015,1],"Dana":[1015,1],"Scarlett":[1015,3],"Connie":[1014,1],"Andrii":[1001,2],"Michael W":[1001,2],"Amanda":[1001,2],"George":[1000,2],"Christian":[1000,2],"Andy":[1000,4],"Harrison":[999,2],"Ryan":[999,2],"Tung":[998,2],"luis g":[984,1],"Neil":[984,1],"Jared":[984,1],"Ayo":[983,1],"John":[983,1],"Leah":[983,1],"Cassey":[974,4],"Jeremy":[970,2],"Laura":[969,2],"Feibien":[955,3],"Tori":[954,3],"Monique":[954,3],"Qian":[940,4]},"Into the Bleachers":{"Oliver":[1057,6],"Michael S":[1042,3],"Laura":[1033,2],"luis g":[1032,2],"Charley":[1031,2],"Katrina":[1031,2],"Eileen":[1031,2],"Frankie":[1031,2],"Jameson":[1030,2],"John":[1029,4],"Anu":[1027,2],"Jeremy":[1027,4],"Andy":[1017,1],"Connie":[1017,3],"Tung":[1015,5],"Andrii":[1015,1],"George":[1014,5],"Feibien":[1013,3],"Monique":[1010,3],"Cassey":[1002,2],"YB":[1002,2],"Jared":[1001,2],"James L":[1000,2],"Eric":[999,2],"Michael W":[999,2],"Harrison":[985,3],"Ryan":[985,3],"Ayo":[985,6],"Tori":[983,3],"Sid":[974,4],"Scarlett":[969,2],"Leah":[965,4],"Neil":[954,3],"Tyler":[953,5],"Amanda":[952,3],"Dana":[942,5],"Christian":[941,4],"Qian":[906,9]},"They Look Like Fun (drugs)":{"Anu":[1045,3],"Eric":[1045,3],"Jeremy":[1031,2],"Cassey":[1031,2],"Frankie":[1030,2],"Michael W":[1018,4],"Eileen":[1017,3],"Amanda":[1017,2],"Charley":[1016,1],"Ayo":[1016,3],"Tori":[1016,3],"Tung":[1015,3],"Dylan":[1015,1],"Harrison":[1003,2],"Ryan":[1002,8],"Neil":[1001,2],"Jameson":[1001,2],"Isaac":[999,2],"Dana":[999,2],"Leah":[999,2],"Katrina":[999,1],"Connie":[999,2],"YB":[998,2],"Travis":[989,5],"Andy":[987,3],"Jared":[984,1],"Oliver":[984,4],"Sid":[984,2],"Scarlett":[984,1],"Laura":[984,1],"Michael S":[983,1],"Tyler":[972,3],"Monique":[970,2],"luis g":[969,2],"Andrii":[956,4],"James L":[940,4]},"They Look Like Fun (crime)":{"YB":[1062,6],"Amanda":[1047,3],"Eric":[1046,4],"Oliver":[1045,4],"Tori":[1039,5],"Eileen":[1029,4],"luis g":[1028,4],"Neil":[1019,3],"Scarlett":[1017,1],"Tung":[1016,1],"Laura":[1016,1],"Jameson":[1015,1],"Harrison":[1015,1],"Michael W":[1015,3],"John":[1015,3],"Frankie":[1014,1],"Cassey":[1005,6],"Dylan":[1001,2],"Isaac":[1001,2],"Katrina":[999,2],"Anu":[999,4],"George":[998,2],"Ryan":[995,2],"Connie":[987,3],"Qian":[986,3],"James L":[986,3],"Travis":[985,1],"Leah":[984,3],"Charley":[984,1],"Monique":[984,3],"Tyler":[983,1],"Dana":[983,3],"Andy":[971,4],"Jeremy":[970,4],"Michael S":[967,4],"Andrii":[953,3],"Christian":[940,4],"Sid":[901,7]},"Shake my hand":{"Ayo":[1072,7],"Connie":[1044,5],"Laura":[1031,4],"YB":[1018,3],"Qian":[1017,1],"Harrison":[1017,1],"Katrina":[1017,1],"Frankie":[1016,2],"Ryan":[1016,1],"Jameson":[1016,1],"James L":[1015,1],"Oliver":[1015,3],"Dana":[1015,1],"Isaac":[1015,6],"Amanda":[1014,1],"Leah":[1001,4],"Christian":[1001,2],"Tori":[1001,4],"Cassey":[1001,3],"Tyler":[1000,3],"Feibien":[1000,2],"George":[1000,1],"Andrii":[1000,2],"Dylan":[999,2],"Anu":[999,2],"Michael S":[999,2],"Eric":[998,2],"Michael W":[995,6],"Travis":[984,1],"Tung":[984,3],"Andy":[984,1],"Jeremy":[983,1],"Eileen":[983,1],"Jared":[969,4],"Sid":[969,3],"Neil":[967,2],"Monique":[957,5],"luis g":[955,3],"John":[931,5]},"Im the captain now":{"Anu":[1046,5],"Neil":[1042,5],"Amanda":[1033,2],"Dylan":[1032,2],"James L":[1031,2],"Jared":[1030,2],"Jeremy":[1017,1],"Connie":[1017,1],"Qian":[1017,1],"Frankie":[1016,3],"Michael W":[1015,1],"Travis":[1015,3],"Leah":[1002,4],"Feibien":[1001,2],"Oliver":[1001,4],"Andy":[1000,4],"Laura":[1000,2],"Dana":[999,2],"Tori":[999,2],"George":[999,2],"Tyler":[998,2],"Sid":[998,4],"John":[995,4],"Katrina":[988,3],"Ryan":[988,3],"Michael S":[987,3],"Christian":[984,1],"Jameson":[984,1],"Andrii":[984,1],"Scarlett":[983,3],"Monique":[983,1],"Eileen":[970,4],"Tung":[969,2],"Harrison":[968,2],"Eric":[967,2],"Ayo":[940,4]},"Love Language: Physical Touch":{"Dana":[1060,4],"Andy":[1060,5],"Jeremy":[1031,2],"Tori":[1031,2],"Dylan":[1031,2],"Michael W":[1031,2],"Neil":[1030,2],"Frankie":[1025,4],"Eileen":[1017,3],"George":[1016,4],"Ryan":[1016,1],"Jameson":[1016,2],"Amanda":[1016,2],"Cassey":[1016,2],"Laura":[1012,3],"Michael S":[1011,5],"Tyler":[1004,4],"Tung":[1003,4],"Connie":[1003,2],"Scarlett":[1002,4],"YB":[1002,2],"Isaac":[1001,2],"Anu":[1000,2],"Harrison":[999,2],"Katrina":[985,1],"Qian":[984,1],"Oliver":[984,1],"Christian":[984,1],"Leah":[983,3],"Monique":[983,3],"Feibien":[971,2],"Andrii":[970,4],"Ayo":[969,4],"Sid":[969,3],"James L":[968,2],"Eric":[967,4],"John":[955,3],"Travis":[953,3],"Jared":[940,4]},"CEO Material":{"Eric":[1057,4],"Tung":[1046,3],"Dylan":[1040,6],"Oliver":[1034,2],"Jameson":[1031,2],"Isaac":[1031,2],"Tyler":[1025,6],"Michael S":[1019,2],"luis g":[1016,1],"Amanda":[1016,1],"Connie":[1016,1],"Harrison":[1016,3],"John":[1013,3],"Jeremy":[1013,3],"James L":[1013,3],"Michael W":[1003,2],"Andrii":[1002,2],"YB":[1002,2],"Feibien":[1001,2],"Laura":[1001,2],"Jared":[1000,4],"Ryan":[1000,2],"Neil":[998,4],"Tori":[990,7],"Katrina":[985,3],"Monique":[984,5],"Qian":[984,1],"George":[983,3],"Frankie":[983,3],"Anu":[971,2],"Eileen":[971,2],"Dana":[970,2],"Cassey":[970,2],"Scarlett":[969,4],"Ayo":[969,2],"Sid":[967,2],"Charley":[958,5],"Leah":[952,3]},"Town drunk":{"Eric":[1048,3],"John":[1046,3],"Amanda":[1033,2],"Scarlett":[1031,2],"Anu":[1031,2],"Cassey":[1030,4],"Andrii":[1029,2],"Harrison":[1028,4],"Andy":[1017,3],"Eileen":[1016,1],"Ryan":[1016,1],"YB":[1015,1],"Michael S":[1015,4],"Michael W":[1015,1],"Ayo":[1013,5],"Tyler":[1002,6],"Charley":[1002,2],"James L":[1001,2],"Monique":[999,2],"George":[999,6],"Jameson":[998,2],"Tung":[997,6],"Isaac":[987,6],"Jeremy":[986,3],"Katrina":[985,1],"Tori":[984,1],"Jared":[984,1],"luis g":[983,1],"Neil":[982,5],"Travis":[970,2],"Qian":[969,2],"Sid":[968,2],"Leah":[955,3],"Frankie":[940,4],"Feibien":[928,7]},"Dairy King/Queen":{"Isaac":[1052,8],"Eric":[1048,5],"Christian":[1046,5],"Scarlett":[1034,4],"Michael W":[1034,2],"James L":[1031,2],"luis g":[1029,4],"Jeremy":[1027,4],"Charley":[1017,1],"John":[1016,1],"Cassey":[1016,5],"Andrii":[1015,1],"George":[1015,3],"Oliver":[1011,5],"Dylan":[1001,2],"Tori":[1001,2],"Andy":[1001,2],"Sid":[999,2],"Feibien":[992,6],"Michael S":[991,5],"Amanda":[990,5],"Katrina":[987,1],"Ayo":[985,1],"Tyler":[985,1],"Jameson":[984,1],"Harrison":[984,1],"Eileen":[984,1],"Frankie":[984,1],"Ryan":[984,3],"Anu":[968,4],"Connie":[968,2],"Qian":[967,2],"Neil":[957,5],"Leah":[956,5],"Jared":[942,4]},"Blademaster":{"Eric":[1058,4],"Amanda":[1054,5],"Frankie":[1046,3],"Andy":[1032,2],"George":[1032,2],"Tori":[1031,2],"Neil":[1031,2],"Ayo":[1030,2],"Cassey":[1016,1],"Feibien":[1016,2],"Michael W":[1015,3],"Michael S":[1014,3],"Charley":[1014,1],"Isaac":[1010,3],"Connie":[1004,4],"Scarlett":[1001,2],"Laura":[1000,2],"Christian":[999,2],"Oliver":[999,2],"Leah":[998,2],"Qian":[997,2],"Tyler":[987,3],"Monique":[986,1],"John":[986,1],"Dylan":[985,1],"James L":[985,2],"Sid":[985,1],"Eileen":[984,1],"YB":[984,1],"luis g":[983,5],"Jameson":[983,1],"Tung":[974,4],"Travis":[971,4],"Jared":[969,2],"Jeremy":[956,3],"Harrison":[946,5],"Andrii":[940,4]},"Best Man/Woman":{"Ryan":[1059,5],"Connie":[1047,3],"Oliver":[1043,5],"George":[1033,4],"Laura":[1032,2],"Katrina":[1032,2],"Neil":[1031,2],"Leah":[1031,2],"Tori":[1017,3],"Dylan":[1017,4],"Ayo":[1016,1],"Anu":[1016,1],"YB":[1016,1],"Harrison":[1016,1],"Christian":[1014,3],"Travis":[1000,3],"John":[998,4],"Isaac":[997,3],"Tung":[988,5],"Tyler":[987,4],"Jared":[985,1],"Cassey":[985,3],"Qian":[985,1],"Charley":[985,1],"Michael S":[985,2],"Eileen":[985,1],"Feibien":[984,1],"James L":[984,1],"Sid":[984,1],"luis g":[984,3],"Dana":[984,1],"Jameson":[983,3],"Andy":[969,2],"Monique":[969,2],"Andrii":[969,4],"Scarlett":[969,2],"Eric":[967,2],"Michael W":[953,3]}};
+      var SUPERLATIVE_RATINGS = {"Best Scorekeeper":{"Scarlett":[1046,3],"Charley":[1046,3],"Ayo":[1046,3],"Ryan":[1031,2],"Jared":[1031,2],"Michael S":[1031,3],"George":[1017,3],"Amanda":[1017,3],"Neil":[1016,1],"Cassey":[1016,1],"Jameson":[1015,1],"luis g":[1015,4],"YB":[1001,2],"Qian":[1001,3],"Dylan":[1001,3],"Andrii":[1001,2],"John":[1001,2],"Jeremy":[1000,1],"Anu":[1000,2],"Tyler":[1000,2],"Dana":[999,4],"Tori":[999,2],"Leah":[999,2],"Eileen":[999,2],"Katrina":[999,2],"Sid":[998,2],"Laura":[998,4],"Andy":[986,2],"Frankie":[984,1],"Connie":[984,1],"Michael W":[983,2],"Oliver":[983,1],"Harrison":[970,2],"Feibien":[970,2],"Isaac":[969,3],"Christian":[969,2],"Eric":[968,4],"Monique":[954,3],"Tung":[953,3]},"Best Commentator":{"Ryan":[1060,4],"Neil":[1059,4],"luis g":[1058,6],"Tyler":[1042,5],"Amanda":[1032,2],"Laura":[1031,2],"Dylan":[1030,2],"Andy":[1029,2],"Tori":[1028,4],"Qian":[1020,5],"James L":[1018,1],"Jameson":[1017,7],"Charley":[1016,1],"Katrina":[1016,1],"Isaac":[1016,3],"Christian":[1015,1],"Michael W":[1001,2],"Dana":[1001,2],"YB":[1000,2],"Feibien":[999,2],"Eric":[999,8],"Cassey":[999,4],"Ayo":[998,4],"Eileen":[998,2],"Frankie":[986,3],"Jeremy":[985,1],"Andrii":[984,1],"Tung":[983,1],"Leah":[971,2],"George":[969,2],"Scarlett":[969,2],"Michael S":[969,2],"Jared":[969,2],"Monique":[969,2],"John":[968,2],"Sid":[968,2],"Travis":[957,3],"Harrison":[940,6],"Connie":[928,5]},"Best on-court fits":{"Cassey":[1060,4],"Connie":[1046,3],"Charley":[1045,5],"Jeremy":[1033,4],"John":[1032,2],"Laura":[1030,2],"Dana":[1030,4],"George":[1028,4],"Leah":[1017,3],"Christian":[1017,1],"Eric":[1016,2],"Travis":[1016,1],"Katrina":[1015,2],"YB":[1014,5],"Harrison":[1013,3],"Frankie":[1012,3],"Andy":[1002,3],"Tori":[1001,2],"Tung":[1001,1],"Tyler":[1000,2],"Qian":[1000,2],"Monique":[999,2],"Michael W":[999,2],"Feibien":[988,4],"Ayo":[987,3],"Ryan":[985,1],"Isaac":[985,5],"Jameson":[984,1],"Anu":[984,2],"Sid":[982,3],"Michael S":[971,3],"Neil":[969,2],"Dylan":[968,2],"Eileen":[967,2],"Oliver":[954,4],"luis g":[954,3],"Jared":[953,3],"Andrii":[942,6]},"Best off-court fits":{"Qian":[1048,3],"Cassey":[1047,4],"Connie":[1045,5],"Anu":[1031,2],"Charley":[1031,2],"Neil":[1031,2],"Oliver":[1028,4],"Michael S":[1017,5],"Scarlett":[1017,3],"Jeremy":[1016,3],"Tori":[1016,1],"Katrina":[1016,3],"luis g":[1015,3],"Harrison":[1015,1],"Dana":[1015,1],"Ryan":[1015,5],"Laura":[1014,3],"Amanda":[1014,3],"Tyler":[1011,5],"Sid":[1001,2],"John":[1001,4],"Leah":[1001,3],"Feibien":[987,3],"Jameson":[987,5],"Travis":[985,3],"Dylan":[985,3],"Ayo":[985,1],"Eric":[985,1],"Tung":[984,1],"Andy":[984,1],"Frankie":[984,1],"YB":[984,1],"James L":[983,1],"Monique":[983,1],"George":[972,4],"Jared":[968,2],"Michael W":[953,5],"Andrii":[953,3],"Isaac":[952,5],"Christian":[942,4]},"Most Polite":{"Ayo":[1045,3],"YB":[1045,3],"Jeremy":[1033,4],"Jameson":[1033,6],"Laura":[1032,4],"Travis":[1031,4],"James L":[1017,3],"luis g":[1017,2],"Tori":[1017,1],"John":[1016,1],"Qian":[1016,1],"Scarlett":[1016,3],"Katrina":[1015,1],"Christian":[1015,3],"Eric":[1014,3],"Anu":[1013,3],"Oliver":[1001,4],"Andrii":[1000,4],"Dylan":[1000,2],"Connie":[999,2],"Michael W":[999,2],"Harrison":[999,3],"Eileen":[998,6],"Charley":[997,2],"Neil":[987,3],"George":[986,5],"Ryan":[984,1],"Isaac":[984,1],"Cassey":[984,1],"Monique":[983,1],"Feibien":[983,3],"Tung":[982,5],"Andy":[982,1],"Amanda":[973,4],"Frankie":[972,4],"Michael S":[971,4],"Jared":[970,2],"Leah":[970,2],"Tyler":[968,2],"Dana":[953,3]},"HIT ME!":{"Laura":[1062,6],"Michael S":[1048,3],"Eric":[1045,3],"Jeremy":[1032,4],"Ayo":[1031,2],"Amanda":[1031,2],"Andy":[1029,2],"Oliver":[1029,4],"Isaac":[1028,4],"Tyler":[1024,6],"Michael W":[1016,1],"Scarlett":[1016,1],"Sid":[1015,3],"Connie":[1003,4],"Dylan":[1001,4],"Cassey":[1001,2],"Neil":[1001,2],"Dana":[1001,2],"Charley":[1000,4],"John":[1000,2],"James L":[999,4],"Jameson":[999,2],"Frankie":[999,2],"Tori":[987,5],"George":[985,7],"Anu":[985,5],"Harrison":[985,1],"Andrii":[984,1],"Tung":[984,1],"Monique":[984,1],"Jared":[982,1],"Katrina":[973,4],"luis g":[972,4],"Christian":[969,4],"YB":[966,4],"Ryan":[954,3],"Eileen":[954,3],"Qian":[926,5]},"Rookie of the Year":{"Tung":[1078,35],"Monique":[989,23],"Jared":[980,28],"Andy":[953,26]},"Most Improved":{"Leah":[1044,5],"Cassey":[1033,3],"Andrii":[1031,2],"Anu":[1030,5],"luis g":[1018,2],"Laura":[1017,1],"Eric":[1017,1],"Neil":[1016,2],"Dylan":[1016,1],"Tung":[1016,1],"Tori":[1016,1],"George":[1014,3],"Amanda":[1014,3],"Michael S":[1010,5],"Andy":[1002,2],"Ayo":[1001,2],"Michael W":[1001,2],"Charley":[1001,2],"Jameson":[1000,3],"Oliver":[1000,2],"Jared":[1000,2],"Eileen":[1000,3],"Harrison":[999,1],"Qian":[985,2],"Sid":[985,1],"Dana":[985,1],"Isaac":[984,2],"Feibien":[984,1],"Tyler":[984,3],"Connie":[984,1],"YB":[984,3],"Travis":[983,1],"Frankie":[969,2],"Scarlett":[969,2],"Christian":[955,3],"Ryan":[954,4]},"Kit-man/woman/person":{"John":[1058,6],"Dylan":[1046,3],"Ayo":[1043,5],"luis g":[1032,2],"Charley":[1030,2],"Amanda":[1030,2],"James L":[1028,2],"Michael S":[1027,4],"Cassey":[1017,1],"Christian":[1016,1],"George":[1016,3],"Neil":[1016,1],"Tori":[1016,1],"Dana":[1015,3],"Ryan":[1015,3],"Jeremy":[1015,3],"Michael W":[1014,3],"Scarlett":[1013,3],"Anu":[1011,5],"Isaac":[1002,2],"Laura":[1002,5],"Harrison":[1001,2],"Leah":[1001,3],"Andy":[1001,2],"Travis":[1001,2],"Eileen":[999,3],"Katrina":[995,2],"Tung":[985,3],"YB":[984,3],"Eric":[983,4],"Feibien":[976,6],"Connie":[970,2],"Andrii":[969,4],"Qian":[966,2],"Sid":[955,3],"Frankie":[955,3],"Oliver":[954,3],"Tyler":[954,3],"Monique":[947,6],"Jared":[944,6]},"Hype Man/Woman/Person":{"Dana":[1047,3],"Scarlett":[1046,5],"YB":[1045,3],"Frankie":[1044,3],"Tyler":[1044,3],"Charley":[1033,6],"Amanda":[1031,2],"Ryan":[1028,4],"Ayo":[1017,1],"Anu":[1017,1],"Jameson":[1016,1],"Tori":[1016,3],"Eileen":[1015,1],"luis g":[1015,3],"Dylan":[1015,2],"Jeremy":[1013,3],"Andy":[1001,2],"Laura":[1001,2],"Harrison":[1001,4],"Michael S":[999,2],"Connie":[999,4],"Michael W":[999,7],"Christian":[997,2],"James L":[997,4],"Feibien":[987,4],"Monique":[985,1],"John":[985,3],"Cassey":[985,1],"Isaac":[985,3],"Leah":[984,3],"Jared":[984,1],"Katrina":[984,1],"Andrii":[983,1],"Travis":[972,3],"Tung":[969,2],"Neil":[968,2],"Sid":[955,3],"George":[954,3],"Oliver":[946,6],"Eric":[940,4]},"Most likely to eat the most pizza":{"Eric":[1067,7],"Sid":[1045,3],"Jeremy":[1044,4],"John":[1032,2],"Michael W":[1031,2],"Qian":[1029,4],"Tyler":[1017,5],"Dylan":[1017,1],"Charley":[1017,3],"Anu":[1017,3],"Harrison":[1016,3],"Ayo":[1016,1],"Travis":[1016,1],"Oliver":[1015,3],"Michael S":[1015,1],"luis g":[1015,1],"Isaac":[1015,3],"Neil":[1011,3],"Leah":[1001,4],"Christian":[1000,2],"Andrii":[988,3],"Ryan":[987,3],"Jameson":[986,3],"George":[985,1],"Monique":[984,1],"Andy":[984,1],"Cassey":[984,3],"Tori":[983,3],"Amanda":[983,3],"Tung":[983,4],"Dana":[982,4],"YB":[972,4],"James L":[969,2],"Scarlett":[969,2],"Laura":[969,4],"Katrina":[956,3],"Jared":[954,3],"Eileen":[945,5]},"Floppiest Fish":{"Jeremy":[1084,6],"Andy":[1053,6],"Frankie":[1046,3],"luis g":[1041,5],"Neil":[1035,4],"Tyler":[1032,5],"Isaac":[1031,2],"Harrison":[1030,4],"Dylan":[1030,2],"Anu":[1016,1],"Andrii":[1016,1],"Travis":[1015,3],"Charley":[1014,1],"Amanda":[1002,3],"Michael S":[1002,2],"Feibien":[1001,2],"Scarlett":[1001,2],"Tori":[1000,4],"Eric":[999,2],"Connie":[999,4],"Jared":[998,2],"George":[998,4],"Cassey":[997,2],"James L":[989,3],"Katrina":[986,4],"Monique":[985,3],"Qian":[971,2],"Laura":[970,4],"Ryan":[956,3],"Oliver":[956,3],"Tung":[955,3],"John":[954,5],"Leah":[951,4],"Sid":[945,6],"Ayo":[942,4]},"Goes for every ball":{"Scarlett":[1072,5],"Qian":[1056,4],"Michael S":[1046,3],"Feibien":[1045,3],"Cassey":[1045,3],"Amanda":[1032,2],"John":[1031,2],"Jeremy":[1029,4],"James L":[1017,3],"Ryan":[1016,3],"Frankie":[1016,2],"Harrison":[1016,3],"George":[1015,3],"Isaac":[1015,3],"Charley":[1015,1],"Katrina":[1015,3],"Eileen":[1014,5],"Tyler":[1001,2],"Eric":[1000,1],"Dana":[999,2],"Tung":[988,3],"Laura":[987,5],"Jameson":[986,3],"Monique":[985,1],"Ayo":[985,1],"Dylan":[985,1],"Andy":[984,5],"Jared":[983,1],"luis g":[983,3],"Travis":[972,4],"Oliver":[971,4],"Michael W":[971,4],"Tori":[971,4],"Christian":[969,2],"Anu":[969,2],"YB":[969,2],"Andrii":[969,2],"Neil":[968,2],"Sid":[956,3],"Leah":[954,5]},"Deepdish":{"Feibien":[1073,5],"Harrison":[1059,4],"Cassey":[1058,4],"Charley":[1046,3],"Ayo":[1045,5],"John":[1044,3],"Eric":[1032,2],"Jameson":[1031,2],"Andy":[1030,4],"Isaac":[1017,1],"Scarlett":[1016,1],"Laura":[1016,1],"Anu":[1015,1],"Dylan":[1015,1],"Oliver":[1015,5],"Tori":[1014,3],"Andrii":[1011,3],"Frankie":[1003,5],"Amanda":[1001,4],"YB":[990,5],"Eileen":[987,3],"luis g":[986,1],"Leah":[985,1],"Christian":[985,2],"Dana":[985,1],"Michael S":[985,3],"Michael W":[984,3],"James L":[984,1],"Connie":[984,1],"Neil":[970,4],"Qian":[970,2],"Tyler":[967,2],"Ryan":[958,7],"Tung":[954,3],"Monique":[953,3],"Jared":[952,3],"Jeremy":[941,6],"Katrina":[940,4]},"Flapjack Finesse":{"Frankie":[1062,4],"Scarlett":[1046,3],"Michael S":[1042,3],"Eileen":[1033,2],"Harrison":[1031,3],"Ryan":[1031,2],"Dana":[1030,2],"Michael W":[1016,1],"Monique":[1016,1],"Eric":[1015,5],"Laura":[1015,3],"Jeremy":[1012,4],"Tyler":[1005,8],"Ayo":[1002,4],"Anu":[1002,4],"Tori":[1001,4],"Amanda":[1001,2],"Feibien":[1000,2],"James L":[998,3],"Leah":[992,7],"John":[985,1],"Isaac":[985,1],"Connie":[984,1],"YB":[983,3],"Andy":[983,1],"Oliver":[982,3],"luis g":[982,1],"Travis":[982,1],"George":[970,4],"Sid":[969,3],"Katrina":[969,2],"Dylan":[969,3],"Andrii":[955,3],"Neil":[953,4]},"Chose the Wrong Sport":{"Sid":[1061,4],"Harrison":[1047,3],"Isaac":[1046,3],"Eric":[1046,3],"John":[1044,3],"Eileen":[1032,2],"Oliver":[1017,3],"Michael W":[1017,7],"Anu":[1017,3],"James L":[1016,1],"Jameson":[1015,3],"Tung":[1015,1],"Amanda":[1014,5],"Scarlett":[1014,4],"Jeremy":[1013,1],"Travis":[1013,3],"Ryan":[1005,4],"Tori":[1002,4],"Cassey":[1001,2],"Dana":[1000,2],"Ayo":[999,2],"Feibien":[999,2],"Frankie":[998,2],"Katrina":[996,4],"Monique":[985,3],"luis g":[985,1],"Michael S":[984,5],"Charley":[984,1],"Dylan":[984,1],"Jared":[984,1],"Leah":[984,3],"Andy":[983,2],"Connie":[981,5],"Tyler":[963,7],"Qian":[956,5],"George":[954,3],"Neil":[954,5],"Laura":[953,3],"Andrii":[938,4]},"I GO I GO":{"Qian":[1060,4],"Scarlett":[1044,7],"Dylan":[1032,2],"Michael S":[1031,2],"Neil":[1031,3],"Frankie":[1030,2],"Ayo":[1030,2],"Oliver":[1018,3],"Jeremy":[1016,2],"John":[1016,1],"Tyler":[1016,1],"Dana":[1016,3],"Harrison":[1015,3],"Jared":[1015,1],"Andrii":[1001,2],"Christian":[1001,2],"Tori":[1001,2],"Monique":[1001,2],"Isaac":[999,2],"Eileen":[999,4],"Anu":[987,4],"Feibien":[985,3],"Amanda":[985,3],"Leah":[985,1],"Jameson":[984,1],"Ryan":[984,2],"Katrina":[984,1],"YB":[984,1],"Eric":[984,1],"James L":[983,2],"Connie":[983,1],"Travis":[970,8],"Laura":[969,2],"Andy":[969,3],"Charley":[968,2],"luis g":[968,2],"Michael W":[955,3]},"Pick-me hitter":{"Amanda":[1094,7],"Anu":[1047,3],"Ryan":[1046,4],"Leah":[1045,5],"Tung":[1045,5],"Charley":[1032,2],"Connie":[1032,3],"Sid":[1016,1],"Frankie":[1016,1],"George":[1015,1],"YB":[1015,1],"Qian":[1015,3],"Ayo":[1015,4],"Eileen":[1014,1],"Neil":[1001,2],"Michael W":[1001,2],"Travis":[1001,2],"Tyler":[1001,2],"Isaac":[1000,2],"Feibien":[1000,2],"Harrison":[999,2],"Monique":[990,3],"Jared":[987,3],"Christian":[987,3],"Michael S":[984,1],"Andy":[984,1],"Dana":[984,1],"Laura":[983,1],"Dylan":[983,1],"Eric":[972,4],"John":[971,4],"Jameson":[970,3],"Scarlett":[968,2],"Andrii":[967,2],"Cassey":[967,2],"luis g":[960,4],"Katrina":[955,5],"James L":[940,5]},"Notice me Senpai":{"Scarlett":[1076,5],"Charley":[1059,4],"Qian":[1049,3],"James L":[1039,5],"Ryan":[1031,2],"Tori":[1030,6],"Dana":[1029,4],"Harrison":[1017,1],"Eileen":[1017,1],"Isaac":[1016,1],"Jameson":[1016,1],"Tyler":[1016,3],"Michael S":[1015,5],"Oliver":[1011,7],"Cassey":[1001,2],"YB":[1001,2],"Dylan":[1001,2],"Monique":[1000,2],"John":[999,4],"George":[999,2],"Michael W":[998,4],"Laura":[992,5],"Frankie":[988,5],"luis g":[987,3],"Jeremy":[986,3],"Leah":[985,1],"Christian":[985,1],"Neil":[984,3],"Anu":[984,3],"Feibien":[984,1],"Andrii":[984,1],"Tung":[984,1],"Connie":[983,3],"Eric":[983,1],"Andy":[983,3],"Amanda":[973,4],"Jared":[973,4],"Ayo":[969,2],"Sid":[969,2],"Katrina":[966,2],"Travis":[939,4]},"Best Smile":{"Eric":[1067,9],"Qian":[1058,4],"Harrison":[1045,5],"Tori":[1044,5],"Travis":[1043,5],"Amanda":[1043,3],"Cassey":[1043,5],"Dana":[1033,2],"Ayo":[1031,2],"Katrina":[1030,2],"Leah":[1029,2],"Frankie":[1017,1],"Feibien":[1016,1],"Oliver":[1016,1],"Charley":[1015,3],"Dylan":[1015,4],"George":[1015,3],"Laura":[1015,1],"Tung":[1014,6],"Ryan":[1000,2],"John":[998,4],"Tyler":[998,2],"luis g":[989,4],"Michael W":[986,3],"Neil":[986,5],"Andy":[986,2],"Monique":[985,1],"Anu":[985,1],"Christian":[984,3],"Sid":[984,1],"Isaac":[983,1],"YB":[983,1],"Michael S":[972,4],"James L":[971,2],"Scarlett":[968,2],"Jeremy":[955,3],"Jared":[954,5],"Connie":[953,3],"Eileen":[945,4],"Andrii":[927,7],"Jameson":[920,8]},"Best Hair":{"Qian":[1070,5],"Tori":[1058,4],"Isaac":[1056,4],"Scarlett":[1047,5],"Amanda":[1046,5],"Frankie":[1034,6],"Cassey":[1031,2],"Harrison":[1028,4],"Connie":[1027,4],"Tyler":[1016,3],"Charley":[1016,1],"Jameson":[1016,1],"Michael S":[1011,3],"Laura":[1002,4],"Tung":[1001,4],"Jared":[1000,4],"Eileen":[1000,2],"Neil":[1000,2],"Leah":[999,2],"John":[988,3],"Travis":[987,3],"Eric":[985,2],"luis g":[984,3],"Dylan":[984,1],"Michael W":[984,3],"Ryan":[983,1],"James L":[983,3],"Sid":[983,1],"Anu":[976,4],"Ayo":[972,4],"YB":[971,7],"Jeremy":[968,2],"Andy":[968,2],"George":[958,3],"Oliver":[956,3],"Monique":[956,3],"Feibien":[956,3]},"Im going to rat":{"Tyler":[1060,4],"Eric":[1047,3],"Isaac":[1045,5],"Anu":[1044,3],"Jameson":[1031,2],"Frankie":[1029,2],"Eileen":[1018,3],"Dylan":[1017,3],"Oliver":[1016,1],"Katrina":[1016,1],"Sid":[1015,1],"YB":[1015,1],"James L":[1015,1],"Michael S":[1015,1],"Scarlett":[1015,3],"Andrii":[1001,2],"Michael W":[1001,2],"Amanda":[1001,2],"George":[1000,2],"Christian":[1000,2],"Andy":[1000,4],"Dana":[999,2],"Harrison":[999,2],"Ryan":[999,2],"luis g":[999,2],"Connie":[998,2],"Tung":[998,2],"Neil":[984,1],"Jared":[984,1],"Ayo":[983,1],"John":[983,1],"Leah":[983,1],"Cassey":[974,4],"Jeremy":[970,2],"Laura":[969,2],"Tori":[954,3],"Monique":[941,4],"Qian":[940,4],"Feibien":[940,4]},"Into the Bleachers":{"Oliver":[1057,6],"Michael S":[1054,4],"Laura":[1033,2],"luis g":[1032,2],"Charley":[1031,2],"Eileen":[1031,2],"Frankie":[1031,2],"Jameson":[1030,2],"Feibien":[1029,4],"John":[1029,4],"Katrina":[1028,3],"Anu":[1027,2],"Jeremy":[1027,4],"Andy":[1017,1],"Connie":[1017,3],"Tung":[1015,5],"Andrii":[1015,1],"Monique":[1010,3],"Cassey":[1002,2],"YB":[1002,2],"Jared":[1001,2],"James L":[1000,2],"Eric":[999,2],"Michael W":[999,2],"George":[998,6],"Harrison":[985,3],"Ryan":[985,3],"Ayo":[985,6],"Tori":[983,3],"Sid":[974,4],"Scarlett":[969,2],"Leah":[968,5],"Neil":[954,3],"Amanda":[952,3],"Dana":[942,5],"Tyler":[942,6],"Christian":[941,4],"Qian":[906,9]},"They Look Like Fun (drugs)":{"Anu":[1045,3],"Michael W":[1033,5],"Tung":[1032,4],"Jeremy":[1031,2],"Cassey":[1031,2],"Frankie":[1030,2],"Eric":[1026,6],"Neil":[1019,3],"Eileen":[1017,3],"Amanda":[1017,2],"Charley":[1016,1],"Ayo":[1016,3],"Tori":[1016,3],"Harrison":[1003,2],"Ryan":[1002,8],"Laura":[1001,2],"Jameson":[1001,2],"Qian":[1000,1],"Isaac":[999,2],"Dana":[999,2],"Leah":[999,2],"YB":[999,3],"Dylan":[998,2],"Travis":[989,5],"Andy":[987,3],"Jared":[984,1],"Oliver":[984,4],"Sid":[984,2],"Scarlett":[984,1],"Katrina":[983,2],"Michael S":[983,1],"Connie":[983,3],"Tyler":[972,3],"Monique":[970,2],"luis g":[969,2],"Andrii":[956,4],"James L":[940,4]},"They Look Like Fun (crime)":{"YB":[1062,6],"Amanda":[1047,3],"Eric":[1046,4],"Oliver":[1045,4],"Tori":[1039,5],"Isaac":[1032,4],"Michael W":[1030,4],"Eileen":[1029,4],"luis g":[1028,4],"Neil":[1019,3],"Scarlett":[1017,1],"Tung":[1016,1],"Dylan":[1016,3],"Laura":[1016,1],"Jameson":[1015,1],"Harrison":[1015,1],"John":[1015,3],"Cassey":[1005,6],"Katrina":[999,2],"Anu":[999,4],"George":[998,2],"Frankie":[997,2],"Connie":[987,3],"James L":[986,3],"Travis":[985,1],"Leah":[985,5],"Charley":[984,1],"Monique":[984,3],"Tyler":[983,1],"Dana":[983,3],"Ryan":[978,3],"Andy":[971,4],"Qian":[971,4],"Jeremy":[970,4],"Michael S":[966,6],"Andrii":[953,3],"Christian":[940,4],"Sid":[888,8]},"Shake my hand":{"Ayo":[1072,7],"Connie":[1044,5],"YB":[1033,4],"Laura":[1031,4],"Jameson":[1030,2],"Qian":[1017,1],"George":[1017,2],"Harrison":[1017,1],"Katrina":[1017,1],"Frankie":[1016,2],"Cassey":[1016,4],"James L":[1015,1],"Oliver":[1015,3],"Dana":[1015,1],"Isaac":[1015,6],"Amanda":[1014,1],"Ryan":[1014,3],"Leah":[1001,4],"Christian":[1001,2],"Tori":[1001,4],"Tyler":[1000,3],"Feibien":[1000,2],"Andrii":[1000,2],"Dylan":[999,2],"Anu":[999,2],"Michael S":[999,2],"Eric":[998,2],"Michael W":[995,6],"Charley":[985,1],"Travis":[984,1],"Andy":[984,1],"Eileen":[983,1],"Jared":[969,4],"Tung":[969,4],"Jeremy":[969,2],"Neil":[967,2],"Monique":[957,5],"luis g":[955,3],"Sid":[955,4],"John":[931,5]},"Im the captain now":{"Anu":[1046,5],"James L":[1045,3],"Neil":[1042,5],"Amanda":[1033,2],"Dylan":[1032,2],"Jared":[1030,2],"Tyler":[1027,4],"Jeremy":[1017,1],"Connie":[1017,1],"Qian":[1017,1],"Frankie":[1016,3],"Feibien":[1016,3],"Michael W":[1015,1],"Dana":[1015,3],"Travis":[1015,3],"Leah":[1002,4],"Oliver":[1001,4],"Andy":[1000,4],"Laura":[1000,2],"Tori":[999,2],"George":[999,2],"Sid":[998,4],"John":[995,4],"Katrina":[988,3],"Ryan":[988,3],"Monique":[986,3],"Christian":[984,1],"Andrii":[984,1],"Michael S":[971,4],"Tung":[969,2],"Jameson":[969,2],"Scarlett":[968,4],"Eric":[967,2],"Eileen":[955,5],"Harrison":[953,3],"Ayo":[940,4]},"Love Language: Physical Touch":{"Dana":[1060,4],"Andy":[1060,5],"Jeremy":[1031,2],"Tori":[1031,2],"Dylan":[1031,2],"Michael W":[1031,2],"Neil":[1030,2],"Amanda":[1030,3],"Michael S":[1028,6],"Frankie":[1025,4],"Eileen":[1017,3],"luis g":[1016,1],"George":[1016,4],"Ryan":[1016,1],"Cassey":[1016,2],"Harrison":[1015,3],"Laura":[1012,3],"Tung":[1003,4],"Connie":[1003,2],"Scarlett":[1002,4],"YB":[1002,2],"Katrina":[1001,2],"Isaac":[1001,2],"Anu":[1000,2],"Christian":[1000,2],"Jameson":[1000,3],"Tyler":[988,5],"Qian":[984,1],"Charley":[983,1],"Oliver":[983,2],"Andrii":[970,4],"Ayo":[969,4],"Sid":[969,3],"Leah":[968,5],"Monique":[968,4],"James L":[968,2],"Eric":[967,4],"Feibien":[957,3],"John":[955,3],"Travis":[953,3],"Jared":[940,4]},"CEO Material":{"Tung":[1061,4],"Dylan":[1040,6],"Eric":[1038,7],"Oliver":[1034,2],"Jameson":[1031,2],"Isaac":[1031,2],"Michael S":[1019,2],"luis g":[1016,1],"Amanda":[1016,1],"Connie":[1016,1],"Harrison":[1016,3],"Andy":[1016,1],"Jared":[1015,5],"John":[1013,3],"Jeremy":[1013,3],"James L":[1013,3],"Tyler":[1009,7],"Michael W":[1003,2],"Andrii":[1002,2],"YB":[1002,2],"Feibien":[1001,2],"Laura":[1001,2],"Neil":[998,4],"Tori":[990,7],"Katrina":[985,3],"Monique":[984,5],"Qian":[984,1],"George":[983,3],"Frankie":[983,3],"Ryan":[982,3],"Cassey":[975,4],"Anu":[971,2],"Eileen":[971,2],"Dana":[970,2],"Leah":[970,4],"Scarlett":[969,4],"Ayo":[969,2],"Charley":[958,5],"Sid":[952,3]},"Town drunk":{"Eric":[1048,3],"John":[1046,3],"Cassey":[1046,5],"Amanda":[1033,2],"Scarlett":[1031,2],"Anu":[1031,2],"Andrii":[1029,2],"Oliver":[1017,1],"Andy":[1017,3],"YB":[1015,1],"Michael S":[1015,4],"Michael W":[1015,1],"Ayo":[1013,5],"Harrison":[1012,5],"Isaac":[1004,7],"Tyler":[1002,6],"Charley":[1002,2],"James L":[1001,2],"Eileen":[999,2],"Monique":[999,2],"George":[999,6],"Jameson":[998,2],"Tung":[997,6],"Sid":[986,3],"Jeremy":[986,3],"Katrina":[985,1],"Tori":[984,1],"Jared":[984,1],"luis g":[983,1],"Neil":[982,5],"Ryan":[981,3],"Travis":[970,2],"Qian":[969,2],"Leah":[955,3],"Frankie":[940,4],"Feibien":[928,7]},"Dairy King/Queen":{"Isaac":[1052,8],"Eric":[1048,5],"Christian":[1046,5],"Scarlett":[1034,4],"Michael W":[1034,2],"James L":[1031,2],"luis g":[1029,4],"Jeremy":[1027,4],"Dylan":[1017,3],"Charley":[1017,1],"John":[1016,1],"Cassey":[1016,5],"Andrii":[1015,1],"George":[1015,3],"Oliver":[1011,5],"Harrison":[1001,2],"Tori":[1001,2],"Andy":[1001,2],"Sid":[999,2],"Feibien":[992,6],"Michael S":[991,5],"Amanda":[990,5],"Katrina":[987,1],"Ayo":[985,1],"Tyler":[985,1],"Travis":[984,1],"Jameson":[984,1],"Eileen":[984,1],"Frankie":[984,1],"Ryan":[984,3],"YB":[983,1],"Anu":[968,4],"Connie":[968,2],"Qian":[967,2],"Neil":[957,5],"Leah":[956,5],"Jared":[942,4]},"Blademaster":{"Eric":[1085,6],"Amanda":[1068,6],"Frankie":[1046,3],"Andy":[1032,2],"George":[1032,2],"Tori":[1031,2],"Cassey":[1031,2],"Neil":[1031,2],"Ayo":[1030,2],"Michael S":[1030,4],"Connie":[1019,5],"Feibien":[1016,2],"Isaac":[1010,3],"Michael W":[1002,4],"Scarlett":[1001,2],"Laura":[1000,2],"Christian":[999,2],"Oliver":[999,2],"Leah":[998,2],"Qian":[997,2],"Tyler":[987,3],"Charley":[986,3],"Monique":[986,1],"John":[986,1],"Dylan":[985,1],"James L":[985,2],"Sid":[985,1],"Katrina":[985,1],"Eileen":[984,1],"YB":[984,1],"luis g":[983,5],"Jameson":[983,1],"Tung":[974,4],"Travis":[971,4],"Anu":[970,2],"Jared":[969,2],"Jeremy":[956,3],"Harrison":[946,5],"Andrii":[940,4]},"Best Man/Woman":{"Ryan":[1059,5],"Connie":[1047,3],"Leah":[1045,3],"George":[1033,4],"Laura":[1032,2],"Katrina":[1032,2],"Neil":[1031,2],"Oliver":[1025,6],"Jeremy":[1018,1],"Tori":[1017,3],"Dylan":[1017,4],"Ayo":[1016,1],"Anu":[1016,1],"YB":[1016,1],"Harrison":[1016,1],"Christian":[1014,3],"Tung":[1003,6],"Cassey":[1001,4],"Travis":[1000,3],"luis g":[999,4],"John":[998,4],"Tyler":[987,4],"Andy":[987,3],"Jared":[985,1],"Qian":[985,1],"Charley":[985,1],"Michael S":[985,2],"Eileen":[985,1],"Feibien":[984,1],"Dana":[984,1],"Jameson":[983,3],"Isaac":[980,4],"James L":[970,2],"Monique":[969,2],"Sid":[968,2],"Eric":[967,2],"Andrii":[954,5],"Scarlett":[954,3],"Michael W":[953,3]}};
+
+      // Decisive superlative wins per category/player, counted
+      // 2026-12-14 from the rankings sheet Matchups tab (rows where
+      // Skill is the category and Winner Name is the player; ties
+      // excluded). SUPERLATIVE_WINS[category][player] = times picked.
+      // A missing entry means no decisive wins yet in that category.
+      var SUPERLATIVE_WINS = {"Best Scorekeeper":{"Ayo":3,"Charley":3,"Scarlett":3,"Amanda":2,"Dana":2,"George":2,"Jared":2,"Laura":2,"Michael S":2,"Ryan":2,"luis g":2,"Andrii":1,"Anu":1,"Cassey":1,"Dylan":1,"Eileen":1,"Eric":1,"Jameson":1,"John":1,"Katrina":1,"Leah":1,"Neil":1,"Qian":1,"Sid":1,"Tori":1,"Tyler":1,"YB":1},"Best Commentator":{"luis g":5,"Eric":4,"Jameson":4,"Neil":4,"Ryan":4,"Tyler":4,"Qian":3,"Tori":3,"Amanda":2,"Andy":2,"Ayo":2,"Cassey":2,"Dylan":2,"Isaac":2,"Laura":2,"Charley":1,"Christian":1,"Dana":1,"Eileen":1,"Feibien":1,"Frankie":1,"Harrison":1,"James L":1,"Katrina":1,"Michael W":1,"YB":1},"Best on-court fits":{"Cassey":4,"Charley":4,"Connie":3,"Dana":3,"George":3,"Jeremy":3,"YB":3,"Frankie":2,"Harrison":2,"Isaac":2,"John":2,"Laura":2,"Leah":2,"Andrii":1,"Andy":1,"Ayo":1,"Christian":1,"Eric":1,"Feibien":1,"Katrina":1,"Michael W":1,"Monique":1,"Qian":1,"Sid":1,"Tori":1,"Travis":1,"Tyler":1},"Best off-court fits":{"Connie":4,"Cassey":3,"Michael S":3,"Oliver":3,"Qian":3,"Ryan":3,"Tyler":3,"Amanda":2,"Anu":2,"Charley":2,"Jameson":2,"Jeremy":2,"John":2,"Katrina":2,"Laura":2,"Neil":2,"Scarlett":2,"luis g":2,"Dana":1,"Dylan":1,"Feibien":1,"George":1,"Harrison":1,"Isaac":1,"Leah":1,"Michael W":1,"Sid":1,"Tori":1,"Travis":1},"Most Polite":{"Jameson":4,"Ayo":3,"Eileen":3,"Jeremy":3,"Laura":3,"Travis":3,"YB":3,"Andrii":2,"Anu":2,"Christian":2,"Eric":2,"George":2,"James L":2,"Oliver":2,"Scarlett":2,"Tung":2,"Amanda":1,"Charley":1,"Connie":1,"Dylan":1,"Feibien":1,"Frankie":1,"Harrison":1,"John":1,"Katrina":1,"Michael S":1,"Michael W":1,"Neil":1,"Qian":1,"Tori":1,"luis g":1},"HIT ME!":{"Laura":5,"Tyler":4,"Eric":3,"George":3,"Isaac":3,"Jeremy":3,"Michael S":3,"Oliver":3,"Amanda":2,"Andy":2,"Anu":2,"Ayo":2,"Charley":2,"Connie":2,"Dylan":2,"James L":2,"Sid":2,"Tori":2,"Cassey":1,"Christian":1,"Dana":1,"Frankie":1,"Jameson":1,"John":1,"Katrina":1,"Michael W":1,"Neil":1,"Scarlett":1,"YB":1,"luis g":1},"Rookie of the Year":{"Tung":20,"Jared":14,"Monique":12,"Andy":10},"Most Improved":{"Leah":4,"Anu":3,"Michael S":3,"Amanda":2,"Andrii":2,"Cassey":2,"George":2,"Andy":1,"Ayo":1,"Charley":1,"Dylan":1,"Eileen":1,"Eric":1,"Jameson":1,"Jared":1,"Laura":1,"Michael W":1,"Neil":1,"Oliver":1,"Tori":1,"Tung":1,"Tyler":1,"YB":1,"luis g":1},"Kit-man/woman/person":{"John":5,"Ayo":4,"Anu":3,"Dylan":3,"Michael S":3,"Amanda":2,"Charley":2,"Dana":2,"Feibien":2,"George":2,"James L":2,"Jeremy":2,"Laura":2,"Michael W":2,"Ryan":2,"Scarlett":2,"luis g":2,"Andrii":1,"Andy":1,"Cassey":1,"Christian":1,"Eileen":1,"Eric":1,"Harrison":1,"Isaac":1,"Jared":1,"Katrina":1,"Leah":1,"Monique":1,"Neil":1,"Tori":1,"Travis":1,"Tung":1,"YB":1},"Hype Man/Woman/Person":{"Charley":4,"Scarlett":4,"Dana":3,"Frankie":3,"Michael W":3,"Ryan":3,"Tyler":3,"YB":3,"Amanda":2,"Connie":2,"Harrison":2,"James L":2,"Jeremy":2,"Tori":2,"luis g":2,"Andy":1,"Anu":1,"Ayo":1,"Christian":1,"Dylan":1,"Eileen":1,"Feibien":1,"Isaac":1,"Jameson":1,"John":1,"Laura":1,"Leah":1,"Michael S":1,"Oliver":1},"Most likely to eat the most pizza":{"Eric":6,"Jeremy":3,"Qian":3,"Sid":3,"Tyler":3,"Anu":2,"Charley":2,"Harrison":2,"Isaac":2,"John":2,"Leah":2,"Michael W":2,"Neil":2,"Oliver":2,"Amanda":1,"Andrii":1,"Ayo":1,"Cassey":1,"Christian":1,"Dana":1,"Dylan":1,"Jameson":1,"Laura":1,"Michael S":1,"Ryan":1,"Tori":1,"Travis":1,"Tung":1,"YB":1,"luis g":1},"Floppiest Fish":{"Jeremy":6,"Andy":5,"luis g":4,"Frankie":3,"Harrison":3,"Neil":3,"Tyler":3,"Connie":2,"Dylan":2,"George":2,"Isaac":2,"Tori":2,"Travis":2,"Amanda":1,"Andrii":1,"Anu":1,"Cassey":1,"Charley":1,"Eric":1,"Feibien":1,"James L":1,"Jared":1,"John":1,"Katrina":1,"Laura":1,"Michael S":1,"Monique":1,"Scarlett":1,"Sid":1},"Goes for every ball":{"Scarlett":5,"Qian":4,"Cassey":3,"Eileen":3,"Feibien":3,"Jeremy":3,"Michael S":3,"Amanda":2,"Andy":2,"George":2,"Harrison":2,"Isaac":2,"James L":2,"John":2,"Katrina":2,"Laura":2,"Ryan":2,"Charley":1,"Dana":1,"Frankie":1,"Jameson":1,"Leah":1,"Michael W":1,"Oliver":1,"Tori":1,"Travis":1,"Tung":1,"Tyler":1,"luis g":1},"Deepdish":{"Feibien":5,"Ayo":4,"Cassey":4,"Harrison":4,"Andy":3,"Charley":3,"John":3,"Oliver":3,"Amanda":2,"Andrii":2,"Eric":2,"Frankie":2,"Jameson":2,"Ryan":2,"Tori":2,"YB":2,"Anu":1,"Dylan":1,"Eileen":1,"Isaac":1,"Jeremy":1,"Laura":1,"Michael S":1,"Michael W":1,"Neil":1,"Scarlett":1},"Flapjack Finesse":{"Frankie":4,"Tyler":4,"Eric":3,"Leah":3,"Michael S":3,"Scarlett":3,"Anu":2,"Ayo":2,"Dana":2,"Eileen":2,"Harrison":2,"Jeremy":2,"Laura":2,"Ryan":2,"Tori":2,"Amanda":1,"Feibien":1,"George":1,"James L":1,"Michael W":1,"Monique":1,"Oliver":1,"YB":1},"Chose the Wrong Sport":{"Michael W":4,"Sid":4,"Amanda":3,"Eric":3,"Harrison":3,"Isaac":3,"John":3,"Anu":2,"Connie":2,"Eileen":2,"Jameson":2,"Katrina":2,"Michael S":2,"Oliver":2,"Ryan":2,"Scarlett":2,"Tori":2,"Travis":2,"Tyler":2,"Ayo":1,"Cassey":1,"Dana":1,"Feibien":1,"Frankie":1,"James L":1,"Jeremy":1,"Leah":1,"Monique":1,"Neil":1,"Qian":1,"Tung":1},"I GO I GO":{"Scarlett":5,"Qian":4,"Ayo":2,"Dana":2,"Dylan":2,"Eileen":2,"Frankie":2,"Harrison":2,"Michael S":2,"Neil":2,"Oliver":2,"Travis":2,"Amanda":1,"Andrii":1,"Anu":1,"Christian":1,"Feibien":1,"Isaac":1,"Jared":1,"Jeremy":1,"John":1,"Monique":1,"Tori":1,"Tyler":1},"Pick-me hitter":{"Amanda":7,"Leah":4,"Tung":4,"Anu":3,"Ryan":3,"Ayo":2,"Charley":2,"Connie":2,"Qian":2,"Christian":1,"Eileen":1,"Eric":1,"Feibien":1,"Frankie":1,"George":1,"Harrison":1,"Isaac":1,"Jared":1,"John":1,"Katrina":1,"Michael W":1,"Monique":1,"Neil":1,"Sid":1,"Travis":1,"Tyler":1,"YB":1},"Notice me Senpai":{"Scarlett":5,"Charley":4,"James L":4,"Oliver":4,"Tori":4,"Dana":3,"Michael S":3,"Qian":3,"Frankie":2,"John":2,"Laura":2,"Michael W":2,"Ryan":2,"Tyler":2,"Amanda":1,"Andy":1,"Anu":1,"Cassey":1,"Connie":1,"Dylan":1,"Eileen":1,"George":1,"Harrison":1,"Isaac":1,"Jameson":1,"Jared":1,"Jeremy":1,"Monique":1,"Neil":1,"YB":1,"luis g":1},"Best Smile":{"Eric":6,"Cassey":4,"Harrison":4,"Qian":4,"Tori":4,"Travis":4,"Amanda":3,"Tung":3,"Ayo":2,"Charley":2,"Dana":2,"Dylan":2,"George":2,"John":2,"Katrina":2,"Leah":2,"Neil":2,"Andrii":1,"Christian":1,"Feibien":1,"Frankie":1,"Jameson":1,"Jared":1,"Laura":1,"Michael S":1,"Michael W":1,"Oliver":1,"Ryan":1,"Tyler":1,"luis g":1},"Best Hair":{"Qian":5,"Amanda":4,"Frankie":4,"Isaac":4,"Scarlett":4,"Tori":4,"Connie":3,"Harrison":3,"Cassey":2,"Jared":2,"Laura":2,"Michael S":2,"Tung":2,"Tyler":2,"YB":2,"Anu":1,"Ayo":1,"Charley":1,"Eileen":1,"James L":1,"Jameson":1,"John":1,"Leah":1,"Michael W":1,"Neil":1,"Travis":1,"luis g":1},"Im going to rat":{"Isaac":4,"Tyler":4,"Anu":3,"Eric":3,"Andy":2,"Dylan":2,"Eileen":2,"Frankie":2,"Jameson":2,"Scarlett":2,"Amanda":1,"Andrii":1,"Cassey":1,"Christian":1,"Connie":1,"Dana":1,"George":1,"Harrison":1,"James L":1,"Katrina":1,"Michael S":1,"Michael W":1,"Oliver":1,"Ryan":1,"Sid":1,"Tung":1,"YB":1,"luis g":1},"Into the Bleachers":{"Oliver":5,"Michael S":4,"Feibien":3,"George":3,"Jeremy":3,"John":3,"Tung":3,"Anu":2,"Ayo":2,"Charley":2,"Connie":2,"Eileen":2,"Frankie":2,"Jameson":2,"Katrina":2,"Laura":2,"Monique":2,"luis g":2,"Andrii":1,"Andy":1,"Cassey":1,"Eric":1,"Harrison":1,"James L":1,"Jared":1,"Leah":1,"Michael W":1,"Qian":1,"Ryan":1,"Sid":1,"Tori":1,"Tyler":1,"YB":1},"They Look Like Fun (drugs)":{"Eric":4,"Ryan":4,"Anu":3,"Michael W":3,"Tung":3,"Ayo":2,"Cassey":2,"Eileen":2,"Frankie":2,"Jeremy":2,"Neil":2,"Tori":2,"Travis":2,"Amanda":1,"Andy":1,"Charley":1,"Connie":1,"Dana":1,"Dylan":1,"Harrison":1,"Isaac":1,"Jameson":1,"Laura":1,"Leah":1,"Oliver":1,"YB":1},"They Look Like Fun (crime)":{"YB":5,"Tori":4,"Amanda":3,"Cassey":3,"Eileen":3,"Eric":3,"Isaac":3,"Michael W":3,"Oliver":3,"luis g":3,"Anu":2,"Dylan":2,"John":2,"Leah":2,"Michael S":2,"Neil":2,"Andy":1,"Connie":1,"Dana":1,"Frankie":1,"George":1,"Harrison":1,"James L":1,"Jameson":1,"Jeremy":1,"Katrina":1,"Laura":1,"Monique":1,"Qian":1,"Ryan":1,"Scarlett":1,"Tung":1},"Shake my hand":{"Ayo":6,"Connie":4,"Isaac":3,"Laura":3,"Michael W":3,"YB":3,"Cassey":2,"Jameson":2,"Leah":2,"Oliver":2,"Ryan":2,"Tori":2,"Amanda":1,"Andrii":1,"Anu":1,"Christian":1,"Dana":1,"Dylan":1,"Eric":1,"Feibien":1,"Frankie":1,"George":1,"Harrison":1,"James L":1,"Jared":1,"Katrina":1,"Michael S":1,"Monique":1,"Qian":1,"Tung":1,"Tyler":1},"Im the captain now":{"Anu":4,"Neil":4,"James L":3,"Tyler":3,"Amanda":2,"Andy":2,"Dana":2,"Dylan":2,"Feibien":2,"Frankie":2,"Jared":2,"John":2,"Leah":2,"Oliver":2,"Sid":2,"Travis":2,"Connie":1,"Eileen":1,"George":1,"Jeremy":1,"Katrina":1,"Laura":1,"Michael S":1,"Michael W":1,"Monique":1,"Qian":1,"Ryan":1,"Scarlett":1,"Tori":1},"Love Language: Physical Touch":{"Andy":4,"Dana":4,"Michael S":4,"Frankie":3,"Amanda":2,"Dylan":2,"Eileen":2,"George":2,"Harrison":2,"Jeremy":2,"Laura":2,"Michael W":2,"Neil":2,"Scarlett":2,"Tori":2,"Tung":2,"Tyler":2,"Andrii":1,"Ayo":1,"Cassey":1,"Christian":1,"Connie":1,"Eric":1,"Isaac":1,"Jameson":1,"Katrina":1,"Leah":1,"Monique":1,"Ryan":1,"YB":1,"luis g":1},"CEO Material":{"Eric":5,"Dylan":4,"Tung":4,"Tyler":4,"Jared":3,"Tori":3,"Harrison":2,"Isaac":2,"James L":2,"Jameson":2,"Jeremy":2,"John":2,"Monique":2,"Neil":2,"Oliver":2,"Amanda":1,"Andrii":1,"Andy":1,"Cassey":1,"Charley":1,"Connie":1,"Feibien":1,"Frankie":1,"George":1,"Katrina":1,"Laura":1,"Leah":1,"Michael S":1,"Michael W":1,"Ryan":1,"Scarlett":1,"YB":1,"luis g":1},"Town drunk":{"Cassey":4,"Ayo":3,"Eric":3,"George":3,"Harrison":3,"Isaac":3,"John":3,"Tung":3,"Amanda":2,"Andrii":2,"Andy":2,"Anu":2,"Michael S":2,"Neil":2,"Scarlett":2,"Tyler":2,"Charley":1,"Eileen":1,"Feibien":1,"James L":1,"Jameson":1,"Jeremy":1,"Michael W":1,"Monique":1,"Oliver":1,"Ryan":1,"Sid":1,"YB":1},"Dairy King/Queen":{"Isaac":6,"Christian":4,"Eric":4,"Cassey":3,"Feibien":3,"Jeremy":3,"Oliver":3,"Scarlett":3,"luis g":3,"Amanda":2,"Dylan":2,"George":2,"James L":2,"Michael S":2,"Michael W":2,"Andrii":1,"Andy":1,"Anu":1,"Charley":1,"Harrison":1,"John":1,"Leah":1,"Neil":1,"Ryan":1,"Sid":1,"Tori":1},"Blademaster":{"Eric":6,"Amanda":5,"Connie":3,"Frankie":3,"Michael S":3,"Andy":2,"Ayo":2,"Cassey":2,"George":2,"Isaac":2,"Michael W":2,"Neil":2,"Tori":2,"luis g":2,"Charley":1,"Christian":1,"Feibien":1,"Laura":1,"Leah":1,"Oliver":1,"Qian":1,"Scarlett":1,"Travis":1,"Tung":1,"Tyler":1},"Best Man/Woman":{"Oliver":4,"Ryan":4,"Connie":3,"George":3,"Leah":3,"Tung":3,"Cassey":2,"Christian":2,"Dylan":2,"John":2,"Katrina":2,"Laura":2,"Neil":2,"Tori":2,"luis g":2,"Andrii":1,"Andy":1,"Anu":1,"Ayo":1,"Harrison":1,"Isaac":1,"Jameson":1,"Jeremy":1,"Travis":1,"Tyler":1,"YB":1}};
 
 
       // Ratings snapshot read from the rankings sheet on 2026-12-13.
@@ -1319,6 +1474,12 @@
       var INFO_SPENT_KEY = "raiderH2HInfoSpent";   // Rating Reveals spent on this device
       var INFO_REVEAL_KEY = "raiderH2HInfoReveal"; // last reveal, kept until dismissed
       var INFO_EVERY = 200; // lifetime ratings per Rating Reveal
+      var MILESTONE_EVERY = 50; // lifetime ratings per milestone fun fact
+      var MILESTONE_CELEBRATED_KEY = "raiderH2HMilestoneCelebrated"; // highest milestone already celebrated
+      var MILESTONE_LAST_CAT_KEY = "raiderH2HMilestoneLastCategory"; // last votes-received category, so it doesn't repeat back-to-back
+      var MILESTONE_LAST_FACTOID_KEY = "raiderH2HMilestoneLastFactoid"; // last influence-factoid kind, so it doesn't repeat back-to-back
+      var STAT_IDENTITY_KEY = "raiderH2HStatIdentity"; // roster name for fun facts only; never sent, doesn't affect anonymous voting
+      var RECENT_PICKS_KEY = "raiderH2HRecentPicks"; // last picks on this device, for influence factoids; never sent
 
       function eloOf(player, skillIdx) {
         var r = RATINGS[player] && RATINGS[player][skillIdx];
@@ -1498,6 +1659,61 @@
         try { localStorage.setItem(COUNT_KEY, String(ratedCount)); } catch (err) {}
       }
 
+      // The voter's most recent picks on this device, kept only so
+      // milestone factoids can say something fuzzy and true about how
+      // their votes have been nudging things. Entries are
+      // [skillOrCategory, winnerName, loserName], with winner/loser
+      // null for a tie. Never sent anywhere; capped at the last 50.
+      var RECENT_PICKS_MAX = 50;
+      function loadRecentPicks() {
+        try {
+          var raw = localStorage.getItem(RECENT_PICKS_KEY);
+          var arr = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(arr)) return [];
+          return arr.filter(function (entry) {
+            return Array.isArray(entry) && entry.length === 3 &&
+              typeof entry[0] === "string" && entry[0] &&
+              ((entry[1] === null && entry[2] === null) ||
+               (poolOfPlayer(entry[1]) && poolOfPlayer(entry[2])));
+          }).slice(-RECENT_PICKS_MAX);
+        } catch (err) { return []; }
+      }
+      var recentPicks = loadRecentPicks();
+
+      function saveRecentPicks() {
+        try { localStorage.setItem(RECENT_PICKS_KEY, JSON.stringify(recentPicks)); } catch (err) {}
+      }
+
+      function recentPickEntry(job) {
+        if (job.winner === "Player A") return [job.skill, job.a, job.b];
+        if (job.winner === "Player B") return [job.skill, job.b, job.a];
+        return [job.skill, null, null]; // tie
+      }
+
+      function recordRecentPick(job) {
+        recentPicks.push(recentPickEntry(job));
+        if (recentPicks.length > RECENT_PICKS_MAX) {
+          recentPicks = recentPicks.slice(-RECENT_PICKS_MAX);
+        }
+        saveRecentPicks();
+      }
+
+      // Undo retracts the pick, so it leaves the recent-picks trail
+      // too — it never went out, so it shouldn't shape a factoid.
+      function removeRecentPick(job) {
+        var entry = recentPickEntry(job);
+        var last = recentPicks[recentPicks.length - 1];
+        if (last && last[0] === entry[0] && last[1] === entry[1] && last[2] === entry[2]) {
+          recentPicks.pop();
+          saveRecentPicks();
+        }
+      }
+
+      function clearRecentPicks() {
+        recentPicks = [];
+        try { localStorage.removeItem(RECENT_PICKS_KEY); } catch (err) {}
+      }
+
       // All valid (skill, a, b) pairs within the eligible pools.
       function allPairs(pools) {
         var out = [];
@@ -1528,9 +1744,10 @@
       // leave-out list instead, which needs no name. Blank or
       // unmatched names recuse nobody. Read fresh on every deal, so
       // editing the name mid-session takes effect from the next deal.
-      function recusedPlayer() {
-        if (anonymous) return null;
-        var raw = (els.raterName.value || "").replace(/\s+/g, " ").trim().toLowerCase();
+      // Match free-typed text to a roster player (case-insensitive,
+      // ignoring extra whitespace), or null when it matches nobody.
+      function rosterNameFor(text) {
+        var raw = (text || "").replace(/\s+/g, " ").trim().toLowerCase();
         if (!raw) return null;
         var names = [];
         Object.keys(POOLS).forEach(function (p) { names = names.concat(POOLS[p]); });
@@ -1538,6 +1755,11 @@
           if (names[i].replace(/\s+/g, " ").trim().toLowerCase() === raw) return names[i];
         }
         return null;
+      }
+
+      function recusedPlayer() {
+        if (anonymous) return null;
+        return rosterNameFor(els.raterName.value);
       }
 
 
@@ -1746,6 +1968,14 @@
         infoRevealTier: document.getElementById("infoRevealTier"),
         infoRevealText: document.getElementById("infoRevealText"),
         infoDismissBtn: document.getElementById("infoDismissBtn"),
+        milestoneCard: document.getElementById("milestoneCard"),
+        milestoneKicker: document.getElementById("milestoneKicker"),
+        milestoneText: document.getElementById("milestoneText"),
+        milestoneSub: document.getElementById("milestoneSub"),
+        milestonePicker: document.getElementById("milestonePicker"),
+        milestonePlayer: document.getElementById("milestonePlayer"),
+        milestoneShowBtn: document.getElementById("milestoneShowBtn"),
+        milestoneDismissBtn: document.getElementById("milestoneDismissBtn"),
         covSkills: document.getElementById("covSkills"),
         covNote: document.getElementById("covNote"),
         sentNote: document.getElementById("sentNote"),
@@ -2048,6 +2278,7 @@
           readyAt: Date.now() + HOLD_MS
         };
         lastJob = job;
+        recordRecentPick(job);
         var label = winner === "About equal"
           ? "about equal at " + job.skill
           : (winner === "Player A" ? job.a : job.b) + " takes " + job.skill;
@@ -2064,6 +2295,7 @@
             : "");
         submitQueue.push(job);
         pumpSubmitQueue();
+        checkMilestone();
       }
 
       function finishSubmit() {
@@ -2285,10 +2517,12 @@
           if (lastJob.superlative && sessionSuperCounts[lastJob.skill]) {
             sessionSuperCounts[lastJob.skill] -= 1;
           }
+          removeRecentPick(lastJob);
           ratedCount = Math.max(0, ratedCount - 1);
           saveCount();
           els.countNum.textContent = ratedCount;
           updateInfoUI();
+          uncelebrateMilestoneIfUndone();
           lastJob = null;
           lastWinner = null;
           refreshLinks();
@@ -2472,19 +2706,26 @@
         els.infoBtn.textContent = "Use a Rating Reveal";
       }
 
-      function buildInfoOptions() {
-        var playerHtml = '<option value="">Choose a player…</option>';
+      // Roster <option>s grouped by pool, alphabetical within each —
+      // shared by the Rating Reveal picker and the milestone identity
+      // picker.
+      function playerOptionsHtml(placeholder) {
+        var html = '<option value="">' + placeholder + "</option>";
         Object.keys(POOLS).forEach(function (pool) {
-          playerHtml += '<optgroup label="' + pool + '">';
+          html += '<optgroup label="' + pool + '">';
           POOLS[pool].slice().sort(function (x, y) {
             var a = x.toLowerCase(), b = y.toLowerCase();
             return a < b ? -1 : a > b ? 1 : 0;
           }).forEach(function (name) {
-            playerHtml += '<option value="' + name + '">' + name + "</option>";
+            html += '<option value="' + name + '">' + name + "</option>";
           });
-          playerHtml += "</optgroup>";
+          html += "</optgroup>";
         });
-        els.infoPlayer.innerHTML = playerHtml;
+        return html;
+      }
+
+      function buildInfoOptions() {
+        els.infoPlayer.innerHTML = playerOptionsHtml("Choose a player…");
         els.infoSkill.innerHTML = '<option value="">Choose a skill…</option>' +
           SKILLS.map(function (name, i) {
             return '<option value="' + i + '">' + name + "</option>";
@@ -2647,6 +2888,503 @@
         }
       } catch (err) {}
 
+      // ---- Milestone fun facts ----
+      // Every MILESTONE_EVERY lifetime ratings on this device (the same
+      // count that earns Rating Reveals), the voter gets a celebratory
+      // card with a gentle factoid, rotating three kinds by milestone:
+      //   50, 200, ... — votes received: how often people have
+      //     picked the voter in a random superlative category, from
+      //     the embedded win-count snapshot;
+      //   100, 250, ... — your influence: a fuzzy note computed from
+      //     the voter's own recent picks on this device (backing
+      //     underdogs, quietly boosting someone);
+      //   150, 300, ... — concurrent ratings: a fuzzy note that
+      //     other Raiders have been rating during this session, from
+      //     a public counter the sync updates hourly (skipped
+      //     silently when nothing new has landed or it can't load).
+      // No ranks, standings, percentiles, or rival gaps about the
+      // voter, ever. Influence factoids are deliberately vague —
+      // buckets only (a few / several / a lot; mostly / often /
+      // rarely), no exact counts or Elo points. Votes-received keeps
+      // an exact count only at 10 or more; below that it's bucketed
+      // the same way. When a kind has nothing to say (no wins yet,
+      // not enough recent picks tracked, or no new ratings landed),
+      // another kind fills in.
+      // The highest celebrated milestone is persisted, so a voter who
+      // was already past a milestone when this shipped (or who rates on
+      // a fresh device) celebrates the latest one once, on their next
+      // pick, instead of replaying every 50 along the way.
+      var milestoneCelebrated = 0;
+      var milestoneLastCategory = null;
+      var milestoneLastFactoid = null;
+      var statIdentity = null;
+      var pendingMilestone = null; // milestone currently on the card, if any
+      try {
+        var savedCelebrated = parseInt(localStorage.getItem(MILESTONE_CELEBRATED_KEY), 10);
+        if (!isNaN(savedCelebrated) && savedCelebrated > 0) milestoneCelebrated = savedCelebrated;
+        milestoneLastCategory = localStorage.getItem(MILESTONE_LAST_CAT_KEY) || null;
+        milestoneLastFactoid = localStorage.getItem(MILESTONE_LAST_FACTOID_KEY) || null;
+        var savedIdentity = localStorage.getItem(STAT_IDENTITY_KEY);
+        if (savedIdentity && poolOfPlayer(savedIdentity)) statIdentity = savedIdentity;
+      } catch (err) {}
+
+      function saveMilestoneCelebrated() {
+        try { localStorage.setItem(MILESTONE_CELEBRATED_KEY, String(milestoneCelebrated)); } catch (err) {}
+      }
+
+      // Who the votes-received fact is about: the named voter's roster name when
+      // they're voting with one, otherwise the identity they picked on
+      // an earlier milestone card. That pick is stored separately and
+      // only ever used here — it doesn't switch anonymous voting off,
+      // doesn't fill the name field, and is never sent with a pick.
+      // A saved-but-hidden name (typed, then switched to anonymous)
+      // doesn't count: anonymous voters get the picker and choose.
+      function statIdentityPlayer() {
+        if (!anonymous) {
+          var named = rosterNameFor(els.raterName.value);
+          if (named) return named;
+        }
+        return statIdentity;
+      }
+
+      // ---- Type A: votes received ----
+      // How often people have picked the voter in one superlative
+      // category (decisive wins only, from SUPERLATIVE_WINS).
+      function superWinsOf(player, category) {
+        var byPlayer = SUPERLATIVE_WINS[category];
+        return byPlayer && byPlayer[player] ? byPlayer[player] : 0;
+      }
+
+      // Pick a random category the voter has actually been picked in
+      // — preferring ones with a few wins behind them — and never the
+      // category shown at the previous milestone. Exact counts only
+      // at 10+; smaller tallies get bucket wording.
+      function votesReceivedFact(player) {
+        var tiers = [3, 1];
+        for (var t = 0; t < tiers.length; t++) {
+          var pool = SUPERLATIVES.filter(function (cat) {
+            return cat.name !== milestoneLastCategory &&
+              superWinsOf(player, cat.name) >= tiers[t];
+          });
+          if (!pool.length) continue;
+          var category = pick(pool).name;
+          var wins = superWinsOf(player, category);
+          var label = category.replace(/!+$/, "");
+          var howOften = wins >= 10 ? wins + " times "
+            : wins >= 5 ? "a bunch of times "
+            : wins >= 3 ? "a few times "
+            : "";
+          return {
+            kind: "votes",
+            category: category,
+            text: "Fun fact: people have picked you " + howOften +
+              "for " + label + " so far.",
+            sub: "From the latest sync — decisive picks only, ties don't count."
+          };
+        }
+        return null;
+      }
+
+      // ---- Type B: your influence ----
+      // A fuzzy note from the voter's own recent picks. The math
+      // underneath (snapshot Elo, expected scores) only decides
+      // which bucket is true; none of it is shown.
+      function pickEloOf(skill, player) {
+        var skillIdx = SKILLS.indexOf(skill);
+        return skillIdx >= 0 ? eloOf(player, skillIdx) : superEloOf(skill, player);
+      }
+
+      function skillPrep(skill) {
+        return SKILLS.indexOf(skill) >= 0 ? "in" : "for";
+      }
+
+      function skillLabel(skill) {
+        return skill.replace(/!+$/, "");
+      }
+
+      function influenceFact() {
+        var decisive = recentPicks.filter(function (entry) {
+          return entry[1] && entry[2];
+        });
+        // Not enough tracked history to say anything true yet (e.g.
+        // the voter was already deep into their count when recent
+        // picks started being kept) — the caller falls back to a
+        // votes-received fact instead.
+        if (recentPicks.length < 20 || decisive.length < 15) return null;
+
+        var variants = [];
+
+        // Underdogs vs. chalk: how often the pick went to the
+        // lower-rated side, ignoring near-coin-flips.
+        var underdogs = 0, favorites = 0;
+        decisive.forEach(function (entry) {
+          var winnerElo = pickEloOf(entry[0], entry[1]);
+          var loserElo = pickEloOf(entry[0], entry[2]);
+          if (winnerElo + 15 < loserElo) underdogs += 1;
+          else if (winnerElo > loserElo + 15) favorites += 1;
+        });
+        if (underdogs + favorites >= 10) {
+          var share = underdogs / (underdogs + favorites);
+          variants.push({
+            kind: "underdogs",
+            text: share >= 0.58
+              ? "You've been backing underdogs a lot lately — the standings feel it."
+              : share >= 0.48
+                ? "Your recent picks are a healthy mix — favorites and underdogs both get your vote."
+                : share >= 0.38
+                  ? "Your last stretch of votes leaned chalk: often the favorite, now and then an underdog."
+                  : "Your last stretch of votes leaned chalk: mostly favorites."
+          });
+        }
+
+        // Quietly boosting someone: the player+skill the voter's
+        // picks have helped most, estimated from expected scores.
+        // The estimate only ranks candidates; it is never shown.
+        var boosts = {};
+        var backing = {};
+        decisive.forEach(function (entry) {
+          var skill = entry[0], winner = entry[1], loser = entry[2];
+          var key = winner + "|" + skill;
+          if (!boosts[key]) {
+            boosts[key] = { player: winner, skill: skill, count: 0, points: 0 };
+          }
+          var expected = 1 / (1 + Math.pow(10,
+            -(pickEloOf(skill, winner) - pickEloOf(skill, loser)) / 400));
+          boosts[key].count += 1;
+          boosts[key].points += 32 * (1 - expected);
+          backing[key] = (backing[key] || 0) + 1;
+        });
+        var bestBoost = null;
+        Object.keys(boosts).forEach(function (key) {
+          var candidate = boosts[key];
+          if (candidate.count >= 3 &&
+              (!bestBoost || candidate.points > bestBoost.points)) {
+            bestBoost = candidate;
+          }
+        });
+        if (bestBoost) {
+          variants.push({
+            kind: "boost",
+            text: pick([
+              "Your recent picks have been quietly boosting " +
+                bestBoost.player + " " + skillPrep(bestBoost.skill) +
+                " " + skillLabel(bestBoost.skill) + ".",
+              bestBoost.player + " has you to thank lately — your picks " +
+                "keep helping " + skillPrep(bestBoost.skill) + " " +
+                skillLabel(bestBoost.skill) + "."
+            ])
+          });
+        }
+
+        // Having someone's back: a player+skill picked again and
+        // again, said with a bucket instead of a count.
+        var bestBacking = null;
+        Object.keys(backing).forEach(function (key) {
+          if (backing[key] >= 3 &&
+              (!bestBacking || backing[key] > bestBacking.count)) {
+            var parts = key.split("|");
+            bestBacking = { player: parts[0], skill: parts[1], count: backing[key] };
+          }
+        });
+        if (bestBacking) {
+          var bucket = bestBacking.count >= 6 ? "a lot"
+            : bestBacking.count >= 4 ? "several times" : "a few times";
+          variants.push({
+            kind: "backing",
+            text: pick([
+              bestBacking.player + " owes you a few — you've picked " +
+                bestBacking.player + " " + bucket + " " +
+                skillPrep(bestBacking.skill) + " " +
+                skillLabel(bestBacking.skill) + " lately.",
+              "You've had " + bestBacking.player + "'s back " + bucket +
+                " " + skillPrep(bestBacking.skill) + " " +
+                skillLabel(bestBacking.skill) + " lately."
+            ])
+          });
+        }
+
+        if (!variants.length) return null;
+        var fresh = variants.filter(function (variant) {
+          return variant.kind !== milestoneLastFactoid;
+        });
+        var chosen = pick(fresh.length ? fresh : variants);
+        return {
+          kind: chosen.kind,
+          text: chosen.text,
+          sub: "Based on your recent picks on this device — deliberately fuzzy, no scorekeeping."
+        };
+      }
+
+      // ---- Type C: concurrent ratings ----
+      // A public counter sheet (count only, updated hourly by the
+      // sync) says how many ratings have landed in total. Fetched
+      // once at session start for a baseline and again at each
+      // milestone; the difference is roughly how many ratings
+      // landed while this voter has been here. Hourly granularity,
+      // so the wording stays bucketed and fuzzy. Session means
+      // since page load — a reload resets the baseline. Any failure
+      // (offline, blocked, unparsable) resolves to null and this
+      // kind is skipped silently.
+      var PUBLIC_COUNTER_URL = "https://docs.google.com/spreadsheets/d/1vDNg2cyrF7T9jyHAEVw76LyZFX-G9oTMmPcuECpz000/gviz/tq?tqx=out:csv&range=A1:B1";
+      function fetchPublicCounter() {
+        if (!window.fetch) return Promise.resolve(null);
+        var request = fetch(PUBLIC_COUNTER_URL + "&t=" + Date.now(), {
+          cache: "no-store"
+        }).then(function (response) {
+          return response.ok ? response.text() : null;
+        }).then(function (csv) {
+          if (!csv) return null;
+          var match = csv.match(/"(\d+)"/) || csv.match(/^(\d+)/);
+          return match ? parseInt(match[1], 10) : null;
+        }).catch(function () { return null; });
+        // Never let a slow counter hold a milestone card hostage.
+        var timeout = new Promise(function (resolve) {
+          setTimeout(function () { resolve(null); }, 4000);
+        });
+        return Promise.race([request, timeout]);
+      }
+      var sessionCounterBaseline = null;
+      var sessionCounterBaselineAt = null;
+      var sessionCounterBaselinePromise = fetchPublicCounter().then(function (value) {
+        if (value !== null) {
+          sessionCounterBaseline = value;
+          sessionCounterBaselineAt = Date.now();
+        }
+        return value;
+      });
+      // Ratings landed since page load, or null when either end of
+      // the comparison couldn't be read.
+      function fetchSessionCounterDiff() {
+        return Promise.all([sessionCounterBaselinePromise, fetchPublicCounter()])
+          .then(function (values) {
+            if (values[0] === null || values[1] === null) return null;
+            return Math.max(0, values[1] - values[0]);
+          }).catch(function () { return null; });
+      }
+
+      function concurrentFact(diff) {
+        if (!diff || diff <= 0) return null;
+        return {
+          kind: "concurrent",
+          text: diff >= 500
+            ? "Hundreds and hundreds of ratings have landed while you've been voting."
+            : diff >= 200
+              ? "A few hundred ratings have landed while you've been voting."
+              : diff >= 100
+                ? "A hundred-plus ratings have landed while you've been voting."
+                : diff >= 20
+                  ? "Dozens of ratings have landed while you've been voting — you're in good company."
+                  : "You're not alone — other Raiders are rating right now too.",
+          sub: "The league counter refreshes hourly, so that's a fuzzy tally."
+        };
+      }
+
+      // Rotate kinds by milestone: 50 = votes received, 100 = your
+      // influence, 150 = concurrent ratings, 200 = votes received,
+      // and so on. Each kind falls back to another when it has
+      // nothing to say. Returns {needsIdentity: true} when a
+      // votes-received fact is due (or is the fallback) but we don't
+      // know who the voter is yet. The concurrent kind needs a
+      // fetch, so showMilestone handles it before falling back here.
+      function milestoneDueKind(milestone) {
+        var kinds = ["votes", "influence", "concurrent"];
+        return kinds[(Math.round(milestone / MILESTONE_EVERY) - 1) % kinds.length];
+      }
+
+      function buildMilestoneFact(player, milestone) {
+        var due = milestoneDueKind(milestone);
+        if (due === "votes") {
+          if (!player) return { needsIdentity: true };
+          return votesReceivedFact(player) || influenceFact() ||
+            genericMilestoneFact();
+        }
+        // Influence due, or concurrent due but nothing new landed:
+        // influence first (it needs no identity), then votes.
+        var influence = influenceFact();
+        if (influence) return influence;
+        if (!player) return { needsIdentity: true };
+        return votesReceivedFact(player) || genericMilestoneFact();
+      }
+
+      function genericMilestoneFact() {
+        return {
+          kind: "generic",
+          text: "That's a lot of opinions. Keep them coming!",
+          sub: null
+        };
+      }
+
+      function spawnMilestoneConfetti() {
+        if (window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var old = els.milestoneCard.querySelectorAll(".milestone-confetti");
+        old.forEach(function (dot) { dot.remove(); });
+        var colors = ["var(--gold)", "var(--accent)", "#ffffff"];
+        for (var i = 0; i < 18; i++) {
+          var dot = document.createElement("span");
+          dot.className = "milestone-confetti";
+          dot.setAttribute("aria-hidden", "true");
+          dot.style.left = (4 + Math.random() * 92) + "%";
+          dot.style.background = colors[i % colors.length];
+          dot.style.animationDelay = (Math.random() * 0.25) + "s";
+          dot.style.setProperty("--drift", Math.round(Math.random() * 80 - 40) + "px");
+          if (i % 3 === 0) dot.style.borderRadius = "50%";
+          els.milestoneCard.appendChild(dot);
+        }
+        setTimeout(function () {
+          els.milestoneCard.querySelectorAll(".milestone-confetti")
+            .forEach(function (dot) { dot.remove(); });
+        }, 1800);
+      }
+
+      // Bring the card up (restarting its pop even if the previous
+      // milestone's card was still showing), with the masthead wave.
+      function revealMilestoneCard() {
+        els.milestoneCard.hidden = true;
+        void els.milestoneCard.offsetWidth;
+        els.milestoneCard.hidden = false;
+        spawnMilestoneConfetti();
+        mastheadVictoryWave();
+      }
+
+      function renderMilestoneFact(milestone, fact) {
+        els.milestoneKicker.textContent = "🎉 " + milestone + " ratings!";
+        els.milestonePicker.hidden = true;
+        els.milestoneDismissBtn.textContent = "Keep rating";
+        if (fact.category) {
+          milestoneLastCategory = fact.category;
+          try { localStorage.setItem(MILESTONE_LAST_CAT_KEY, milestoneLastCategory); } catch (err) {}
+        }
+        if (fact.kind && fact.kind !== "votes" && fact.kind !== "generic") {
+          milestoneLastFactoid = fact.kind;
+          try { localStorage.setItem(MILESTONE_LAST_FACTOID_KEY, milestoneLastFactoid); } catch (err) {}
+        }
+        els.milestoneText.textContent = fact.text;
+        if (fact.sub) {
+          els.milestoneSub.textContent = fact.sub;
+          els.milestoneSub.hidden = false;
+        } else {
+          els.milestoneSub.hidden = true;
+        }
+        revealMilestoneCard();
+      }
+
+      function showMilestoneStat(player, milestone) {
+        renderMilestoneFact(milestone, buildMilestoneFact(player, milestone));
+      }
+
+      function presentMilestoneFact(milestone, fact) {
+        if (!fact.needsIdentity) {
+          renderMilestoneFact(milestone, fact);
+          return;
+        }
+        // A votes-received fact is due but no identity is known:
+        // tease it and offer the picker. Picking a name here sets
+        // the stat identity only — anonymous voting stays exactly
+        // as it was.
+        els.milestoneKicker.textContent = "🎉 " + milestone + " ratings!";
+        els.milestoneText.textContent =
+          "Want a fun fact about votes you've received? Pick yourself below and we'll share one.";
+        els.milestoneSub.hidden = true;
+        els.milestonePlayer.value = "";
+        els.milestoneShowBtn.disabled = true;
+        els.milestonePicker.hidden = false;
+        els.milestoneDismissBtn.textContent = "Not now";
+        revealMilestoneCard();
+      }
+
+      function showMilestone(milestone) {
+        pendingMilestone = milestone;
+        // The public counter is re-read at every milestone. Only
+        // the concurrent kind (and fallbacks that would otherwise
+        // have nothing to say) wait on it; votes-received and
+        // influence cards go up immediately.
+        var diffPromise = fetchSessionCounterDiff();
+        var due = milestoneDueKind(milestone);
+        var player = statIdentityPlayer();
+        if (due === "concurrent") {
+          diffPromise.then(function (diff) {
+            // Undone, reset, or superseded by a later milestone
+            // while the counter was loading — stay quiet.
+            if (pendingMilestone !== milestone) return;
+            var fact = concurrentFact(diff);
+            presentMilestoneFact(milestone,
+              fact || buildMilestoneFact(player, milestone));
+          });
+          return;
+        }
+        var fact = buildMilestoneFact(player, milestone);
+        var influenceUnavailable = due === "influence" &&
+          fact.kind !== "underdogs" && fact.kind !== "boost" &&
+          fact.kind !== "backing";
+        if (influenceUnavailable || fact.kind === "generic") {
+          // Nothing (or only the generic line) to say yet — give
+          // the concurrent kind a chance to fill in before falling
+          // back to votes-received or the identity picker.
+          diffPromise.then(function (diff) {
+            if (pendingMilestone !== milestone) return;
+            var concurrent = concurrentFact(diff);
+            presentMilestoneFact(milestone, concurrent || fact);
+          });
+          return;
+        }
+        presentMilestoneFact(milestone, fact);
+      }
+
+      // Called after every pick: celebrate when the lifetime count
+      // reaches a milestone that hasn't been celebrated yet. Marking
+      // it celebrated as the card goes up (even if the picker is
+      // waved off) keeps it to once per milestone.
+      function checkMilestone() {
+        var milestone = Math.floor(ratedCount / MILESTONE_EVERY) * MILESTONE_EVERY;
+        if (milestone > 0 && milestone > milestoneCelebrated) {
+          milestoneCelebrated = milestone;
+          saveMilestoneCelebrated();
+          showMilestone(milestone);
+        }
+      }
+
+      // Undoing the very pick that crossed the milestone un-celebrates
+      // it: the card comes down and re-crossing the milestone earns
+      // the celebration again.
+      function uncelebrateMilestoneIfUndone() {
+        if (pendingMilestone && ratedCount < pendingMilestone &&
+            milestoneCelebrated === pendingMilestone) {
+          milestoneCelebrated = pendingMilestone - MILESTONE_EVERY;
+          saveMilestoneCelebrated();
+          pendingMilestone = null;
+          els.milestoneCard.hidden = true;
+        }
+      }
+
+      // "Start over" clears the counter, so milestones and the
+      // recent-picks trail start fresh too (the stat identity and
+      // last category/factoid carry over, so nothing repeats).
+      function resetMilestones() {
+        milestoneCelebrated = 0;
+        saveMilestoneCelebrated();
+        pendingMilestone = null;
+        els.milestoneCard.hidden = true;
+        clearRecentPicks();
+      }
+
+      els.milestonePlayer.innerHTML = playerOptionsHtml("Choose your name…");
+      els.milestonePlayer.addEventListener("change", function () {
+        els.milestoneShowBtn.disabled = !els.milestonePlayer.value;
+      });
+      els.milestoneShowBtn.addEventListener("click", function () {
+        var player = els.milestonePlayer.value;
+        if (!player || !poolOfPlayer(player)) return;
+        statIdentity = player;
+        try { localStorage.setItem(STAT_IDENTITY_KEY, statIdentity); } catch (err) {}
+        showMilestoneStat(player,
+          pendingMilestone || milestoneCelebrated ||
+          Math.floor(ratedCount / MILESTONE_EVERY) * MILESTONE_EVERY);
+      });
+      els.milestoneDismissBtn.addEventListener("click", function () {
+        els.milestoneCard.hidden = true;
+      });
+
       // Restore the rater's name, vote mode, leave-out list, and
       // lifetime count from this browser, so self-recusal and omissions
       // work without retyping and the counter picks up where the last
@@ -2716,6 +3454,7 @@
         lastWinner = null;
         els.countNum.textContent = "0";
         updateInfoUI();
+        resetMilestones();
         current = null;
         els.matchWrap.hidden = true;
         els.noticeCard.hidden = true;
