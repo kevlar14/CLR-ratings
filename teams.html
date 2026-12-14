@@ -251,6 +251,60 @@
   .strength-even{color:var(--orange-2)}
   .strength-below{color:#ffb27a}
   .strength-weakest{color:var(--red)}
+  .scores-card{
+    margin-top:14px;background:linear-gradient(180deg,rgba(94,224,138,.07),rgba(10,26,45,.92));
+    border:1px solid rgba(94,224,138,.38);border-radius:var(--radius);overflow:hidden;
+  }
+  .scores-head{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    min-height:50px;padding:12px 16px;border:0;background:transparent;color:var(--ink);
+    font-size:16.5px;font-weight:950;text-align:left;
+  }
+  .scores-head:hover{background:rgba(255,255,255,.035)}
+  .scores-count{color:var(--green);font-size:13px;font-weight:900;white-space:nowrap}
+  .scores-chevron{color:var(--green);font-size:18px;transition:transform .18s}
+  .scores-head[aria-expanded="false"] .scores-chevron{transform:rotate(-90deg)}
+  .scores-body{padding:0 16px 15px}
+  .scores-help{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.5}
+  .scores-help strong{color:var(--ink)}
+  .scores-reporter{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .scores-reporter label{color:var(--faint);font-size:11.5px;font-weight:850;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap}
+  .scores-reporter input{
+    flex:1;min-width:0;max-width:280px;min-height:42px;border:1px solid var(--line);border-radius:10px;
+    background:#07182b;color:var(--ink);padding:8px 11px;font-size:15px;
+  }
+  .scores-reporter input::placeholder{color:var(--faint)}
+  .score-round{margin-top:14px}
+  .score-round:first-of-type{margin-top:0}
+  .score-round-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+  .score-round-head h4{margin:0;font-size:14px;font-weight:950;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .score-bye{display:inline-flex;align-items:center;gap:6px;color:var(--faint);font-size:13px;font-weight:800}
+  .score-match{padding:9px 10px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(6,20,35,.5)}
+  .score-match + .score-match{margin-top:7px}
+  .score-match.is-reported{border-color:rgba(94,224,138,.5)}
+  .score-row{display:grid;grid-template-columns:minmax(0,1fr) 54px 14px 54px minmax(0,1fr) auto;align-items:center;gap:7px}
+  .score-team{display:inline-flex;align-items:center;gap:7px;font-weight:900;font-size:15px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .score-team.away{justify-content:flex-end;text-align:right}
+  .score-dot{width:13px;height:13px;border-radius:50%;border:1px solid rgba(255,255,255,.65);flex:0 0 auto}
+  .score-input{
+    width:54px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:#07182b;
+    color:var(--ink);padding:8px 4px;font-size:18px;font-weight:950;text-align:center;font-variant-numeric:tabular-nums;
+    -moz-appearance:textfield;appearance:textfield;
+  }
+  .score-input::-webkit-outer-spin-button,.score-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .score-dash{text-align:center;color:var(--faint);font-weight:900}
+  .score-report-btn{
+    min-height:46px;border:1px solid rgba(94,224,138,.65);border-radius:11px;padding:9px 13px;
+    background:rgba(94,224,138,.14);color:#d9f7e3;font-weight:950;white-space:nowrap;
+  }
+  .score-report-btn:hover:not(:disabled){background:rgba(94,224,138,.24)}
+  .score-report-btn:disabled{opacity:.55;cursor:wait}
+  .score-report-btn.confirm{border-color:rgba(255,160,77,.8);background:rgba(255,122,26,.2);color:#ffd9bd}
+  .score-msg{margin:8px 0 0;font-size:13.5px;line-height:1.45}
+  .score-msg.reported{color:var(--green);font-weight:850}
+  .score-msg.warn{color:#ffd9bd}
+  .score-msg.error{color:#ffb3aa}
+  .score-msg a{color:var(--cyan);font-weight:850}
   .how-card{
     margin-top:22px;border:1px solid var(--line-soft);border-radius:var(--radius);
     background:rgba(10,26,45,.68);overflow:hidden;
@@ -441,6 +495,13 @@
     .teams-head h2,.pool-head h2{font-size:23px}
     .teams-actions{justify-content:flex-start}
     .copy-btn,.share-btn{padding:9px 12px}
+    .scores-body{padding:0 11px 13px}
+    .score-row{grid-template-columns:minmax(0,1fr) 48px 11px 48px minmax(0,1fr) auto;gap:5px}
+    .score-input{width:48px;font-size:17px}
+    .score-team{font-size:13.5px;gap:5px}
+    .score-dot{width:11px;height:11px}
+    .score-report-btn{padding:9px 9px;font-size:13.5px}
+    .scores-reporter{flex-wrap:wrap}
     .share-row{flex-direction:column}
     .share-row button{width:100%}
     .balance-top{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
@@ -460,7 +521,7 @@
   }
   @media print{
     body{background:#fff;color:#111}
-    .control-deck,.view-tabs,.copy-btn,.share-btn,.import-btn,.share-panel,.shared-banner,.toast,.lock-btn,.pool-tools,.pool-actions,.back-link,.how-card,.dropin-panel,.dropin-note{display:none!important}
+    .control-deck,.view-tabs,.copy-btn,.share-btn,.import-btn,.share-panel,.shared-banner,.toast,.lock-btn,.pool-tools,.pool-actions,.back-link,.how-card,.dropin-panel,.dropin-note,.scores-card{display:none!important}
     .team-card,.balance-card{break-inside:avoid;box-shadow:none}
   }
 </style>
@@ -548,6 +609,7 @@
       <div class="stale-bar" id="stale-bar">Player pool changed — re-roll to rebuild these teams.</div>
       <div class="selection-bar" id="selection-bar" aria-live="polite"></div>
       <div class="team-grid" id="team-grid"></div>
+      <div id="scores-panel"></div>
     </section>
 
     <section class="panel" id="panel-pool" role="tabpanel" aria-labelledby="tab-pool" hidden>
@@ -619,6 +681,7 @@
         <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 14) for Dec 14 and Dec 21, with subs on the bench to fill up to 30. Jeff, Son, and Alanna (EXT) are in by default on Dec 14 and out on Dec 21, and Dana dropped out for Dec 14, so Dec 14 starts at 26 in (23 rated + 3 EXT) and pulling the 4 bench subs makes a perfect 30. Tap players in or out for late changes, then re-roll.</li>
         <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once. Copy teams stays clean for WhatsApp; sharing a comp is the separate Share teams button.</li>
         <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, EXT/drop-in rating overrides and pins, and the drop-in subs themselves — into the link itself. Importing replaces this device’s drop-ins with the shared set; a matched rostered player travels as themselves, not a duplicate. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you, and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, average unpinned EXTs, and no drop-ins.</li>
+        <li><strong>Reporting scores:</strong> “Report scores” under the teams lists the 5 round-robin rounds (bye team shown each round) with a score box per side — games are first to 21, so it warns if neither side has 21 or the score is tied, but a capped/deuce score can still be sent by tapping “Confirm”. Reporting logs the session date, round, team colors, score, both rosters, and your reporter name (optional, remembered on this device) to the Raider Rater match log. It is <strong>data only — scores do not affect Elo ratings or standings</strong>. Reported scores are remembered on this device for these exact teams, so a reload keeps the ✓s; re-rolling starts a fresh score sheet for the new comp while already-reported scores stay in the log. Fixing a score appends a correction row rather than editing the old one.</li>
         <li><strong>The insight notes</strong> recompute live when you swap players — including the random-draw baseline, which is simulated from the same pool and team sizes.</li>
       </ul>
     </div>
@@ -1564,6 +1627,27 @@ function unregisterDropIn(name){
 }
 const SHARE_BASE_URL = "https://kevlar14.github.io/CLR-ratings/teams.html";
 const STORAGE_KEY = "raider-matchmaker:v1";
+// Match score reporting: first to 21, logged to the Raider Rater match
+// log (Google Form -> rankings sheet "Match Scores" tab via the hourly
+// sync). Data only — scores never feed Elo ratings or standings.
+const SCORE_FORM_ID = "1FAIpQLSc-y34CdioAEvnaYrq2WbQBDuxQZQu5YsdKi_oOABtU8aphOg";
+const SCORE_FORM_POST_URL = "https://docs.google.com/forms/d/e/" + SCORE_FORM_ID + "/formResponse";
+const SCORE_FORM_VIEW_URL = "https://docs.google.com/forms/d/e/" + SCORE_FORM_ID + "/viewform";
+const SCORE_FIELDS = {
+  session: "entry.1253195292",
+  round: "entry.1695521255",
+  teamA: "entry.1316605175",
+  teamB: "entry.1223476155",
+  scoreA: "entry.915058056",
+  scoreB: "entry.650189026",
+  rosterA: "entry.600442819",
+  rosterB: "entry.1279671814",
+  reporter: "entry.1168485422"
+};
+// Reported scores persist per session + teams fingerprint, separate
+// from the comp store, so a re-roll starts a fresh score sheet while
+// earlier comps keep their ✓s if those exact teams come back.
+const SCORE_STORAGE_KEY = "raider-matchmaker:scores:v1";
 // Bump when the embedded attendance snapshot changes: saved session pools
 // from an older snapshot are discarded so the new sheet defaults apply,
 // while role tags, EXT overrides/pins, and still-valid locks are preserved.
@@ -1592,6 +1676,7 @@ const els = {
   staleBar: document.getElementById("stale-bar"),
   selectionBar: document.getElementById("selection-bar"),
   teamGrid: document.getElementById("team-grid"),
+  scoresPanel: document.getElementById("scores-panel"),
   poolSections: document.getElementById("pool-sections"),
   poolSearch: document.getElementById("pool-search"),
   addDropInBtn: document.getElementById("add-dropin-btn"),
@@ -1692,6 +1777,39 @@ let dropInFormPool = "Men";
 let dropInFormPin = null;
 let dropInFormRatingDirty = false;
 let dropInFormPinDirty = false;
+// Score reporting state. Drafts/confirm/errors are per comp fingerprint
+// and reset when the teams change; reported scores live in the score
+// store (loadScoreStore below) keyed by session + fingerprint.
+let scoresOpen = true;
+let scoreDrafts = {};
+let scoreDraftKey = null;
+let scoreConfirm = {};
+let scoreSending = {};
+let scoreMessages = {};
+let scoreStore = loadScoreStore();
+let scoreReporter = scoreStore.reporter || "";
+
+function loadScoreStore(){
+  try{
+    const raw = window.localStorage.getItem(SCORE_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if(parsed && typeof parsed === "object" && !Array.isArray(parsed)){
+      return {
+        reporter: typeof parsed.reporter === "string" ? parsed.reporter : "",
+        comps: parsed.comps && typeof parsed.comps === "object" && !Array.isArray(parsed.comps)
+          ? parsed.comps : {}
+      };
+    }
+  }catch(error){ /* storage unavailable: reporting still works this visit */ }
+  return {reporter:"", comps:{}};
+}
+
+function saveScoreStore(){
+  try{
+    scoreStore.reporter = scoreReporter;
+    window.localStorage.setItem(SCORE_STORAGE_KEY, JSON.stringify(scoreStore));
+  }catch(error){ /* see loadScoreStore */ }
+}
 
 function normalizeTags(saved){
   const normalized = {};
@@ -2424,6 +2542,7 @@ function renderTeams(){
     els.teamGrid.innerHTML = '<div class="empty-state">No teams yet. Pick the session pool, then generate.</div>';
     renderInsight();
     renderBalance();
+    renderScores();
     renderControls();
     return;
   }
@@ -2474,6 +2593,7 @@ function renderTeams(){
 
   renderInsight();
   renderBalance();
+  renderScores();
   renderControls();
 }
 
@@ -2999,6 +3119,261 @@ function copyTeams(){
   }else{
     announce("Copy failed. Your browser blocked clipboard access.");
   }
+}
+
+// ---- Match score reporting (first to 21, data only) ----
+// The fingerprint is the session plus every team's roster (plain names,
+// sorted), hashed — so reported ✓s stick to these exact teams and a
+// re-roll/swap starts a fresh sheet. The raw roster string is stored
+// alongside and checked, so a hash collision can't resurrect wrong ✓s.
+function teamsFingerprintRaw(){
+  return teams.map(function(team){
+    return team.slice().sort(function(a,b){ return a.localeCompare(b); }).join(",");
+  }).join("|");
+}
+
+function teamsFingerprint(){
+  const raw = teamsFingerprintRaw();
+  let hash = 0x811c9dc5;
+  for(let i = 0; i < raw.length; i++){
+    hash ^= raw.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16) + "-" + raw.length;
+}
+
+function scoreCompKey(){
+  return currentSession + "::" + teamsFingerprint();
+}
+
+function reportedScores(){
+  const comp = scoreStore.comps[scoreCompKey()];
+  if(!comp || comp.raw !== teamsFingerprintRaw()) return {};
+  return comp.matches && typeof comp.matches === "object" ? comp.matches : {};
+}
+
+function scoreMatchId(roundIndex, matchIndex){
+  return "r" + (roundIndex + 1) + "-m" + matchIndex;
+}
+
+function rosterText(teamIndex){
+  return teams[teamIndex].slice()
+    .sort(function(a,b){ return a.localeCompare(b); }).join(", ");
+}
+
+// Entry-id -> value map for the match log form. Rosters are plain
+// names (no EXT/drop-in labels), comma-separated, like the copy text.
+function buildScorePayload(roundIndex, pair, scoreA, scoreB){
+  const payload = {};
+  payload[SCORE_FIELDS.session] = currentSession;
+  payload[SCORE_FIELDS.round] = String(roundIndex + 1);
+  payload[SCORE_FIELDS.teamA] = TEAM_DEFS[pair[0]].name;
+  payload[SCORE_FIELDS.teamB] = TEAM_DEFS[pair[1]].name;
+  payload[SCORE_FIELDS.scoreA] = String(scoreA);
+  payload[SCORE_FIELDS.scoreB] = String(scoreB);
+  payload[SCORE_FIELDS.rosterA] = rosterText(pair[0]);
+  payload[SCORE_FIELDS.rosterB] = rosterText(pair[1]);
+  payload[SCORE_FIELDS.reporter] = scoreReporter.trim();
+  return payload;
+}
+
+function scoreParams(payload){
+  const params = new URLSearchParams();
+  Object.keys(payload).forEach(function(key){ params.append(key, payload[key]); });
+  return params;
+}
+
+function scorePrefillUrl(payload){
+  return SCORE_FORM_VIEW_URL + "?usp=pp_url&" + scoreParams(payload).toString();
+}
+
+function parseScoreInput(raw){
+  const text = String(raw == null ? "" : raw).trim();
+  if(!/^\d+$/.test(text)) return null;
+  const value = Number(text);
+  return value >= 0 && value <= 30 ? value : null;
+}
+
+function renderScores(){
+  const key = teams.length ? scoreCompKey() : null;
+  if(scoreDraftKey !== key){
+    scoreDraftKey = key;
+    scoreDrafts = {};
+    scoreConfirm = {};
+    scoreMessages = {};
+  }
+  const schedule = teams.length ? matchSchedule(teams.length) : [];
+  const reported = teams.length ? reportedScores() : {};
+  const totalMatches = schedule.reduce(function(sum, round){ return sum + round.matches.length; }, 0);
+  const reportedCount = Object.keys(reported).filter(function(id){
+    return reported[id] && Number.isInteger(reported[id].a) && Number.isInteger(reported[id].b);
+  }).length;
+
+  let body = "";
+  if(!teams.length){
+    body = '<p class="scores-help">Generate teams first — the 5 round-robin rounds will show up here for score reporting.</p>';
+  }else{
+    body =
+      '<p class="scores-help">Games are <strong>first to 21</strong>. Reporting logs the score, both rosters, and the round to the Raider Rater match log — <strong>data only: it does not affect Elo ratings or standings</strong>. ' +
+      'Re-reporting a match appends a correction row. Re-rolling starts a fresh score sheet for the new comp; scores already reported stay in the log.</p>' +
+      '<div class="scores-reporter">' +
+        '<label for="score-reporter">Reporter</label>' +
+        '<input id="score-reporter" type="text" maxlength="40" placeholder="Your name (optional)" autocomplete="off" spellcheck="false" value="' + escapeHtml(scoreReporter) + '" data-score-reporter aria-label="Reporter name (optional, remembered on this device)">' +
+      '</div>' +
+      schedule.map(function(round, roundIndex){
+        const byeText = round.byes.length
+          ? '<span class="score-bye">Bye: ' + round.byes.map(function(teamIndex){
+              return '<span class="score-dot" style="background:' + TEAM_DEFS[teamIndex].color + '" aria-hidden="true"></span>' +
+                escapeHtml(TEAM_DEFS[teamIndex].name);
+            }).join(", ") + '</span>'
+          : "";
+        const matches = round.matches.map(function(pair, matchIndex){
+          const id = scoreMatchId(roundIndex, matchIndex);
+          const defA = TEAM_DEFS[pair[0]];
+          const defB = TEAM_DEFS[pair[1]];
+          const saved = reported[id];
+          const draft = scoreDrafts[id] || {};
+          const valueA = draft.a != null ? draft.a : (saved ? String(saved.a) : "");
+          const valueB = draft.b != null ? draft.b : (saved ? String(saved.b) : "");
+          const edited = Boolean(saved) && (valueA !== String(saved.a) || valueB !== String(saved.b));
+          const armed = scoreConfirm[id] != null && scoreConfirm[id] === valueA.trim() + "-" + valueB.trim();
+          const sending = Boolean(scoreSending[id]);
+          const buttonText = sending ? "Sending…"
+            : armed ? "Confirm"
+            : saved ? (edited ? "Correct" : "Re-report")
+            : "Report";
+          const message = scoreMessages[id];
+          let status = "";
+          if(message){
+            status = '<p class="score-msg ' + message.kind + '" role="' +
+              (message.kind === "error" ? "alert" : "status") + '">' + escapeHtml(message.text) +
+              (message.fallbackUrl
+                ? ' <a href="' + escapeHtml(message.fallbackUrl) + '" target="_blank" rel="noopener noreferrer">Open the prefilled form</a> to send it by hand.'
+                : "") + '</p>';
+          }else if(saved){
+            status = '<p class="score-msg reported">Reported ✓ ' + saved.a + "–" + saved.b +
+              (edited ? ' · edited above, not yet re-reported' : "") + '</p>';
+          }
+          return '<div class="score-match' + (saved ? ' is-reported' : '') + '" data-score-match="' + id + '">' +
+            '<div class="score-row">' +
+              '<span class="score-team"><span class="score-dot" style="background:' + defA.color + '" aria-hidden="true"></span>' + escapeHtml(defA.name) + '</span>' +
+              '<input class="score-input" type="number" min="0" max="30" step="1" inputmode="numeric" value="' + escapeHtml(valueA) +
+                '" data-score-input data-match="' + id + '" data-side="a" aria-label="' + escapeHtml(defA.name) + ' score, round ' + (roundIndex + 1) + ' vs ' + escapeHtml(defB.name) + '">' +
+              '<span class="score-dash" aria-hidden="true">–</span>' +
+              '<input class="score-input" type="number" min="0" max="30" step="1" inputmode="numeric" value="' + escapeHtml(valueB) +
+                '" data-score-input data-match="' + id + '" data-side="b" aria-label="' + escapeHtml(defB.name) + ' score, round ' + (roundIndex + 1) + ' vs ' + escapeHtml(defA.name) + '">' +
+              '<span class="score-team away">' + escapeHtml(defB.name) + '<span class="score-dot" style="background:' + defB.color + '" aria-hidden="true"></span></span>' +
+              '<button type="button" class="score-report-btn' + (armed ? ' confirm' : '') + '" data-action="report-score" data-round="' + roundIndex +
+                '" data-match-index="' + matchIndex + '" data-team-a="' + pair[0] + '" data-team-b="' + pair[1] + '"' +
+                (sending ? ' disabled' : '') +
+                ' aria-label="Report round ' + (roundIndex + 1) + ' score, ' + escapeHtml(defA.name) + ' vs ' + escapeHtml(defB.name) + '">' +
+                buttonText + '</button>' +
+            '</div>' + status +
+          '</div>';
+        }).join("");
+        return '<div class="score-round">' +
+          '<div class="score-round-head"><h4>Round ' + (roundIndex + 1) + '</h4>' + byeText + '</div>' +
+          matches +
+        '</div>';
+      }).join("");
+  }
+
+  els.scoresPanel.innerHTML =
+    '<section class="scores-card" aria-label="Report scores">' +
+      '<button type="button" class="scores-head" data-action="toggle-scores" aria-expanded="' + String(scoresOpen) + '">' +
+        '<span>🏐 Report scores <span class="scores-count">' +
+          (totalMatches ? reportedCount + "/" + totalMatches + " reported" : "first to 21") + '</span></span>' +
+        '<span class="scores-chevron" aria-hidden="true">▾</span>' +
+      '</button>' +
+      '<div class="scores-body"' + (scoresOpen ? "" : " hidden") + '>' + body + '</div>' +
+    '</section>';
+}
+
+function reportScore(roundIndex, matchIndex, pair){
+  const id = scoreMatchId(roundIndex, matchIndex);
+  if(scoreSending[id]) return;
+  // Read the live inputs (drafts mirror them, but autofill/paste can
+  // outrun the input event), falling back to the draft values.
+  const row = els.scoresPanel.querySelector('[data-score-match="' + id + '"]');
+  const inputA = row ? row.querySelector('[data-side="a"]') : null;
+  const inputB = row ? row.querySelector('[data-side="b"]') : null;
+  const draft = scoreDrafts[id] || {};
+  const rawA = inputA ? inputA.value : (draft.a || "");
+  const rawB = inputB ? inputB.value : (draft.b || "");
+  scoreDrafts[id] = {a:String(rawA), b:String(rawB)};
+  const scoreA = parseScoreInput(rawA);
+  const scoreB = parseScoreInput(rawB);
+  const defA = TEAM_DEFS[pair[0]];
+  const defB = TEAM_DEFS[pair[1]];
+
+  if(scoreA == null || scoreB == null){
+    delete scoreConfirm[id];
+    scoreMessages[id] = {
+      kind:"error",
+      text:"Enter both scores (whole numbers, 0–30) for " + defA.name + " vs " + defB.name + "."
+    };
+    renderScores();
+    announce(scoreMessages[id].text);
+    return;
+  }
+
+  // Soft warning: first to 21, so a tie or a winner short of / past 21
+  // (capped or deuce game) needs a deliberate second tap.
+  const unusual = scoreA === scoreB || Math.max(scoreA, scoreB) !== 21;
+  if(unusual && scoreConfirm[id] !== scoreA + "-" + scoreB){
+    scoreConfirm[id] = scoreA + "-" + scoreB;
+    scoreMessages[id] = {
+      kind:"warn",
+      text:(scoreA === scoreB
+        ? scoreA + "–" + scoreB + " is a tie"
+        : "Neither side has exactly 21 (" + scoreA + "–" + scoreB + ")") +
+        " — games are first to 21. Tap “Confirm” if this capped/deuce score is right."
+    };
+    renderScores();
+    announce(scoreMessages[id].text);
+    return;
+  }
+
+  const payload = buildScorePayload(roundIndex, pair, scoreA, scoreB);
+  scoreSending[id] = true;
+  delete scoreMessages[id];
+  renderScores();
+
+  // Background POST, no-cors like the dealer votes: the response is
+  // opaque, so a resolved fetch means "sent"; a rejected one (offline,
+  // blocked) falls back to the prefilled form link.
+  fetch(SCORE_FORM_POST_URL, {
+    method:"POST",
+    mode:"no-cors",
+    body:scoreParams(payload)
+  }).then(function(){
+    const compKey = scoreCompKey();
+    if(!scoreStore.comps[compKey] || scoreStore.comps[compKey].raw !== teamsFingerprintRaw()){
+      scoreStore.comps[compKey] = {
+        session:currentSession, fingerprint:teamsFingerprint(),
+        raw:teamsFingerprintRaw(), matches:{}
+      };
+    }
+    scoreStore.comps[compKey].matches[id] = {
+      a:scoreA, b:scoreB, round:roundIndex + 1,
+      teamA:defA.name, teamB:defB.name, at:new Date().toISOString()
+    };
+    saveScoreStore();
+    delete scoreConfirm[id];
+    delete scoreMessages[id];
+    showToast("Reported ✓ " + defA.name + " " + scoreA + "–" + scoreB + " " + defB.name +
+      " — logged, no Elo/standings change.");
+  }).catch(function(){
+    scoreMessages[id] = {
+      kind:"error",
+      text:"Couldn’t send that score from here (offline or blocked) — it hasn’t been logged yet.",
+      fallbackUrl:scorePrefillUrl(payload)
+    };
+    announce(scoreMessages[id].text);
+  }).then(function(){
+    delete scoreSending[id];
+    renderScores();
+  });
 }
 
 // ---- Share / import team comps (URL hash state, no backend) ----
@@ -3681,6 +4056,18 @@ document.addEventListener("click", function(event){
 
   if(action === "copy") copyTeams();
 
+  if(action === "toggle-scores"){
+    scoresOpen = !scoresOpen;
+    target.setAttribute("aria-expanded", String(scoresOpen));
+    const body = els.scoresPanel.querySelector(".scores-body");
+    if(body) body.hidden = !scoresOpen;
+  }
+
+  if(action === "report-score"){
+    reportScore(Number(target.dataset.round), Number(target.dataset.matchIndex),
+      [Number(target.dataset.teamA), Number(target.dataset.teamB)]);
+  }
+
   if(action === "share") shareTeams();
 
   if(action === "import-toggle"){
@@ -3919,6 +4306,33 @@ function syncExtRow(name, source){
 }
 
 document.addEventListener("input", function(event){
+  // Score drafts mirror the inputs without re-rendering (which would
+  // steal focus mid-typing); editing disarms a soft-warning confirm.
+  const scoreInput = event.target.closest ? event.target.closest("[data-score-input]") : null;
+  if(scoreInput){
+    const id = scoreInput.dataset.match;
+    if(!scoreDrafts[id]) scoreDrafts[id] = {};
+    scoreDrafts[id][scoreInput.dataset.side] = scoreInput.value;
+    if(scoreConfirm[id] != null){
+      delete scoreConfirm[id];
+      delete scoreMessages[id];
+      const row = els.scoresPanel.querySelector('[data-score-match="' + id + '"]');
+      const button = row ? row.querySelector('[data-action="report-score"]') : null;
+      if(button){
+        button.classList.remove("confirm");
+        button.textContent = reportedScores()[id] ? "Correct" : "Report";
+      }
+      const msg = row ? row.querySelector(".score-msg.warn") : null;
+      if(msg) msg.remove();
+    }
+    return;
+  }
+  const reporterInput = event.target.closest ? event.target.closest("[data-score-reporter]") : null;
+  if(reporterInput){
+    scoreReporter = reporterInput.value;
+    saveScoreStore();
+    return;
+  }
   const slider = event.target.closest ? event.target.closest("[data-ext-rating]") : null;
   const number = event.target.closest ? event.target.closest("[data-ext-rating-num]") : null;
   const control = slider || number;
@@ -3975,6 +4389,16 @@ els.dropInRatingNum.addEventListener("change", function(){
 els.poolSearch.addEventListener("input", function(){
   poolFilter = els.poolSearch.value;
   renderPool();
+});
+
+document.addEventListener("keydown", function(event){
+  if(event.key !== "Enter") return;
+  const scoreInput = event.target.closest ? event.target.closest("[data-score-input]") : null;
+  if(!scoreInput) return;
+  event.preventDefault();
+  const row = els.scoresPanel.querySelector('[data-score-match="' + scoreInput.dataset.match + '"]');
+  const button = row ? row.querySelector('[data-action="report-score"]') : null;
+  if(button && !button.disabled) button.click();
 });
 
 els.importText.addEventListener("keydown", function(event){
