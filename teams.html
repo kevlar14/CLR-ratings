@@ -255,6 +255,7 @@
   }
   .player-main:hover{background:rgba(255,255,255,.045)}
   .team-player.selected .player-main{background:rgba(255,122,26,.18);box-shadow:inset 0 0 0 2px var(--orange)}
+  .ext-tag{color:var(--cyan);font-size:.82em;font-weight:950;letter-spacing:.02em}
   .player-name{flex:1;min-width:0;font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .player-adj{font-variant-numeric:tabular-nums;font-weight:900;font-size:14px;min-width:43px;text-align:right}
   .adj-pos{color:var(--green)}
@@ -386,7 +387,7 @@
       <div>
         <span class="control-label" id="counter-label">Participants · 5 teams of 6</span>
         <div class="counter is-under" id="participant-counter" role="status" aria-live="polite" aria-labelledby="counter-label">
-          <span class="counter-main" id="counter-main">24 <span class="counter-target">/ 30 in</span></span>
+          <span class="counter-main" id="counter-main">26 <span class="counter-target">/ 30 in</span></span>
           <span class="counter-note" id="counter-note"></span>
         </div>
       </div>
@@ -394,7 +395,7 @@
     </div>
     <div class="control-meta">
       <span><strong>5 teams</strong> for <span id="session-name">Mon Dec 14</span></span>
-      <span id="ext-note">Sheet: 28 rated (24 in + 4 bench) + 2 EXT (Jeff, Son) = 30 tonight — EXT are unrated, so they&rsquo;re not in the pool.</span>
+      <span id="ext-note">Tonight: 24 rated in + Jeff &amp; Son (EXT, unrated, counted at average 0) = 26 in — pull the 4 bench subs to reach 30.</span>
       <span class="role-summary" id="role-summary" aria-label="Selected role tag counts"></span>
     </div>
     <div class="warning-box" id="warning-box" role="status" aria-live="polite"></div>
@@ -446,10 +447,10 @@
     <div class="how-body">
       <ul>
         <li><strong>The format is fixed:</strong> 5 teams, 30 participants, 6 per team. The counter up top tracks X / 30 in — short of 30 it names the bench subs to pull in, over 30 it says how many to move out. Generate still works if real life intervenes (a late drop, a surprise +1), but the teams won’t be 6 each and the “Why these teams?” notes will flag it.</li>
-        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools.</li>
+        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. Jeff and Son are EXT placeholders for Dec 14 — unrated, so they sit at exactly average (1000 overall, shown as 0) with no role tags.</li>
         <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
         <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
-        <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 14) for Dec 14 and Dec 21, with subs on the bench to fill up to 30. Tap players in or out for late changes, then re-roll.</li>
+        <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 14) for Dec 14 and Dec 21, with subs on the bench to fill up to 30. Jeff and Son (EXT) are in by default on Dec 14 and out on Dec 21, so Dec 14 starts at 26 in and pulling the 4 bench subs makes a perfect 30. Tap players in or out for late changes, then re-roll.</li>
         <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once.</li>
         <li><strong>The insight notes</strong> recompute live when you swap players — including the random-draw baseline, which is simulated from the same pool and team sizes.</li>
       </ul>
@@ -1083,6 +1084,38 @@ const SNAPSHOT = {
    },
    "overall": 798.0,
    "adj": -202
+  },
+  "Jeff": {
+   "pool": "Men",
+   "ext": true,
+   "skills": {
+    "Serving": 1000.0,
+    "Passing": 1000.0,
+    "Setting": 1000.0,
+    "Hitting": 1000.0,
+    "Blocking": 1000.0,
+    "Digging": 1000.0,
+    "Communication": 1000.0,
+    "Energy": 1000.0
+   },
+   "overall": 1000.0,
+   "adj": 0
+  },
+  "Son": {
+   "pool": "Men",
+   "ext": true,
+   "skills": {
+    "Serving": 1000.0,
+    "Passing": 1000.0,
+    "Setting": 1000.0,
+    "Hitting": 1000.0,
+    "Blocking": 1000.0,
+    "Digging": 1000.0,
+    "Communication": 1000.0,
+    "Energy": 1000.0
+   },
+   "overall": 1000.0,
+   "adj": 0
   }
  },
  "sessions": {
@@ -1111,7 +1144,9 @@ const SNAPSHOT = {
     "Eileen",
     "Tung",
     "Michael S",
-    "Oliver"
+    "Oliver",
+    "Jeff",
+    "Son"
    ],
    "subs": [
     "Amanda",
@@ -1180,7 +1215,9 @@ const SNAPSHOT = {
     "Neil",
     "Jared",
     "Anu",
-    "Oliver"
+    "Oliver",
+    "Jeff",
+    "Son"
    ]
   }
  },
@@ -1220,7 +1257,7 @@ const STORAGE_KEY = "raider-matchmaker:v1";
 // Bump when the embedded attendance snapshot changes: saved session pools
 // from an older snapshot are discarded so the new sheet defaults apply,
 // while role tags and other prefs in the same store are preserved.
-const POOL_SNAPSHOT_VERSION = "2026-12-14-sheet";
+const POOL_SNAPSHOT_VERSION = "2026-12-14-sheet-ext";
 
 const els = {
   generateBtn: document.getElementById("generate-btn"),
@@ -1295,6 +1332,7 @@ function defaultTags(){
   Object.keys(SNAPSHOT.players).forEach(function(name){ result[name] = []; });
   ROLES.forEach(function(role){
     Object.keys(SNAPSHOT.players)
+      .filter(function(name){ return !SNAPSHOT.players[name].ext; })
       .sort(function(a,b){
         const av = SNAPSHOT.players[a].skills[role.skill];
         const bv = SNAPSHOT.players[b].skills[role.skill];
@@ -1327,6 +1365,20 @@ function escapeHtml(value){
   return String(value).replace(/[&<>"']/g, function(char){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char];
   });
+}
+
+function isExt(name){
+  return Boolean(SNAPSHOT.players[name] && SNAPSHOT.players[name].ext);
+}
+
+// EXT placeholders are labelled everywhere on screen so nobody mistakes
+// them for rated players; copyText() deliberately uses the plain name.
+function displayName(name){
+  return isExt(name) ? name + " (EXT)" : name;
+}
+
+function displayNameHtml(name){
+  return escapeHtml(name) + (isExt(name) ? ' <span class="ext-tag">(EXT)</span>' : "");
 }
 
 function formatAdj(value, decimals){
@@ -1597,24 +1649,24 @@ function teamNoteHtml(team, index, averages){
   if(!weakest || weakest === top){
     cover = "";
   }else if(SNAPSHOT.players[weakest].adj >= 0){
-    cover = " · no weak link (floor: <strong>" + escapeHtml(weakest) + "</strong> " + formatAdj(SNAPSHOT.players[weakest].adj) + ")";
+    cover = " · no weak link (floor: <strong>" + displayNameHtml(weakest) + "</strong> " + formatAdj(SNAPSHOT.players[weakest].adj) + ")";
   }else if(setter && setter !== weakest){
-    cover = " · <strong>" + escapeHtml(weakest) + "</strong> " + formatAdj(SNAPSHOT.players[weakest].adj) +
-      " sheltered by <strong>" + escapeHtml(setter) + "</strong>’s setting";
+    cover = " · <strong>" + displayNameHtml(weakest) + "</strong> " + formatAdj(SNAPSHOT.players[weakest].adj) +
+      " sheltered by <strong>" + displayNameHtml(setter) + "</strong>’s setting";
   }else if(setter === weakest){
-    cover = " · <strong>" + escapeHtml(weakest) + "</strong> " + formatAdj(SNAPSHOT.players[weakest].adj) +
+    cover = " · <strong>" + displayNameHtml(weakest) + "</strong> " + formatAdj(SNAPSHOT.players[weakest].adj) +
       " is the floor but runs the offense (" + formatAdj(skillAdj(weakest, "Setting")) + " Setting)";
   }else{
-    cover = " · <strong>" + escapeHtml(weakest) + "</strong> " + formatAdj(SNAPSHOT.players[weakest].adj) +
+    cover = " · <strong>" + displayNameHtml(weakest) + "</strong> " + formatAdj(SNAPSHOT.players[weakest].adj) +
       " has no tagged setter to lean on";
   }
   const setterText = setter
-    ? (counts.S > 1 ? "Setters" : "Setter") + ": <strong>" + escapeHtml(setter) + "</strong> (" +
+    ? (counts.S > 1 ? "Setters" : "Setter") + ": <strong>" + displayNameHtml(setter) + "</strong> (" +
       formatAdj(skillAdj(setter, "Setting")) + " Setting)" + (counts.S > 1 ? " +" + (counts.S - 1) + " more" : "")
     : "Setter: <strong>none</strong>";
   return '<div class="team-note">' +
     '<span class="note-line"><span class="strength ' + strength.cls + '">' + strength.text + '</span>' +
-    (top ? ' · Top: <strong>' + escapeHtml(top) + '</strong> ' + formatAdj(SNAPSHOT.players[top].adj) : "") + cover + '</span>' +
+    (top ? ' · Top: <strong>' + displayNameHtml(top) + '</strong> ' + formatAdj(SNAPSHOT.players[top].adj) : "") + cover + '</span>' +
     '<span class="note-line">' + setterText + ' · MB: ' + counts.MB + ' · Libero: ' + counts.L + '</span>' +
   '</div>';
 }
@@ -1634,7 +1686,7 @@ function roleCoverageClause(role, flat){
       " no " + label + " — only " + taggedInPool + " tagged in this pool for " + teams.length +
       " teams, so someone had to miss out.";
     if(bench.length){
-      clause += " <strong>" + escapeHtml(bench[0]) + "</strong> (" + formatAdj(skillAdj(bench[0], role.skill)) +
+      clause += " <strong>" + displayNameHtml(bench[0]) + "</strong> (" + formatAdj(skillAdj(bench[0], role.skill)) +
         " " + role.skill + ") is tagged and on the bench — add them in Player pool to fix it.";
     }else{
       clause += " Tag another " + label + " in Player pool to fix it.";
@@ -1664,6 +1716,17 @@ function renderInsight(){
 
   if(poolStale){
     bullets.push("Pool changed since this roll — these notes describe the teams below. Re-roll to rebuild around the new pool.");
+  }
+
+  const extInPool = flat.filter(isExt);
+  if(extInPool.length){
+    bullets.push(joinNames(extInPool.map(function(name){
+      return "<strong>" + displayNameHtml(name) + "</strong>";
+    })) + (extInPool.length === 1 ? " is an" : " are") +
+      " unrated placeholder" + (extInPool.length === 1 ? "" : "s") +
+      " counted at exactly average (0), with no role tags — if you know " +
+      (extInPool.length === 1 ? "they play" : "either plays") +
+      " well above or below average, swap accordingly after round 1.");
   }
 
   const sizeParity = sizes.every(function(size){ return size === TEAM_SIZE; });
@@ -1745,7 +1808,7 @@ function renderInsight(){
       supportText = "paired with the " + ordinal(supportRank + 1) + "-strongest supporting cast (teammates avg " +
         formatAdj(supports[starIndex],1) + ")";
     }
-    let bullet = "Every team has a tagged setter. Strongest setter <strong>" + escapeHtml(star) + "</strong> (" +
+    let bullet = "Every team has a tagged setter. Strongest setter <strong>" + displayNameHtml(star) + "</strong> (" +
       formatAdj(setterSkills[starIndex]) + " Setting, " + TEAM_DEFS[starIndex].name + ") is " + supportText + ".";
     const skillSpread = Math.max.apply(null, setterSkills) - Math.min.apply(null, setterSkills);
     if(skillSpread >= 80){
@@ -1790,16 +1853,16 @@ function renderInsight(){
     const bottomTeam = teamOf(bottomPlayer);
     let bullet;
     if(topTeam === bottomTeam){
-      bullet = "Star and anchor share " + TEAM_DEFS[topTeam].name + ": <strong>" + escapeHtml(topPlayer) +
+      bullet = "Star and anchor share " + TEAM_DEFS[topTeam].name + ": <strong>" + displayNameHtml(topPlayer) +
         "</strong> " + formatAdj(SNAPSHOT.players[topPlayer].adj) + " carries <strong>" +
-        escapeHtml(bottomPlayer) + "</strong> " + formatAdj(SNAPSHOT.players[bottomPlayer].adj) + ".";
+        displayNameHtml(bottomPlayer) + "</strong> " + formatAdj(SNAPSHOT.players[bottomPlayer].adj) + ".";
     }else{
       const bottomSetter = bestTagged(teams[bottomTeam], "S");
-      bullet = "Top-rated <strong>" + escapeHtml(topPlayer) + "</strong> " +
+      bullet = "Top-rated <strong>" + displayNameHtml(topPlayer) + "</strong> " +
         formatAdj(SNAPSHOT.players[topPlayer].adj) + " (" + TEAM_DEFS[topTeam].name +
-        ") and lowest-rated <strong>" + escapeHtml(bottomPlayer) + "</strong> " +
+        ") and lowest-rated <strong>" + displayNameHtml(bottomPlayer) + "</strong> " +
         formatAdj(SNAPSHOT.players[bottomPlayer].adj) + " (" + TEAM_DEFS[bottomTeam].name +
-        (bottomSetter && bottomSetter !== bottomPlayer ? ", sheltered by " + escapeHtml(bottomSetter) + "’s setting" : "") +
+        (bottomSetter && bottomSetter !== bottomPlayer ? ", sheltered by " + displayNameHtml(bottomSetter) + "’s setting" : "") +
         ") are split across teams, not stacked.";
     }
     const topFive = byAdj.slice(0, 5);
@@ -1822,7 +1885,7 @@ function renderInsight(){
   if(activeLocks.length){
     bullets.push(activeLocks.length + " lock" + (activeLocks.length === 1 ? "" : "s") + " honored: " +
       activeLocks.slice(0,4).map(function(name){
-        return "<strong>" + escapeHtml(name) + "</strong> → " + TEAM_DEFS[locks[name]].name;
+        return "<strong>" + displayNameHtml(name) + "</strong> → " + TEAM_DEFS[locks[name]].name;
       }).join(", ") + (activeLocks.length > 4 ? ", …" : "") + ". Everything else balanced around them.");
   }
 
@@ -1841,7 +1904,7 @@ function renderInsight(){
 function renderTeams(){
   els.staleBar.classList.toggle("show", poolStale && teams.length > 0);
   if(selectedSwap){
-    els.selectionBar.innerHTML = '<span><strong>' + escapeHtml(selectedSwap) + '</strong> selected — tap another player to swap, or tap an eligible team header to move.</span>' +
+    els.selectionBar.innerHTML = '<span><strong>' + displayNameHtml(selectedSwap) + '</strong> selected — tap another player to swap, or tap an eligible team header to move.</span>' +
       '<button type="button" class="clear-selection" data-action="clear-selection">Cancel</button>';
     els.selectionBar.classList.add("show");
   }else{
@@ -1870,7 +1933,7 @@ function renderTeams(){
       const locked = locks[name] === index;
       return '<li class="team-player' + (selectedSwap === name ? ' selected' : '') + '">' +
         '<button type="button" class="player-main" data-action="team-player" data-name="' + escapeHtml(name) + '" aria-pressed="' + String(selectedSwap === name) + '" aria-label="' + (selectedSwap && selectedSwap !== name ? 'Swap ' + escapeHtml(selectedSwap) + ' with ' + escapeHtml(name) : 'Select ' + escapeHtml(name) + ' to swap') + '">' +
-          '<span class="player-name">' + escapeHtml(name) + '</span>' + badgesHtml(name) +
+          '<span class="player-name">' + displayNameHtml(name) + '</span>' + badgesHtml(name) +
           '<span class="player-adj ' + adjClass(player.adj) + '">' + formatAdj(player.adj) + '</span>' +
         '</button>' +
         '<button type="button" class="lock-btn" data-action="lock" data-name="' + escapeHtml(name) + '" data-team="' + index + '" aria-pressed="' + String(locked) + '" aria-label="' + (locked ? 'Unlock ' : 'Lock ') + escapeHtml(name) + ' on ' + def.name + '" title="' + (locked ? 'Locked to ' + def.name : 'Lock to ' + def.name) + '">' + lockIcon(locked) + '</button>' +
@@ -1890,7 +1953,7 @@ function renderTeams(){
           '<span class="meta-chip' + (counts.L === 0 ? ' zero' : '') + '">L × ' + counts.L + '</span>' +
           '<span class="meta-chip">' + women + (women === 1 ? ' Woman' : ' Women') + ' · ' + (team.length - women) + ((team.length - women) === 1 ? ' Man' : ' Men') + '</span>' +
         '</span>' +
-        '<span class="move-hint">Tap header to move ' + escapeHtml(selectedSwap || "") + ' here</span>' +
+        '<span class="move-hint">Tap header to move ' + (selectedSwap ? displayNameHtml(selectedSwap) : "") + ' here</span>' +
       '</' + headerTag + '>' +
       teamNoteHtml(team, index, allAverages) +
       '<ul class="team-players">' + players + '</ul>' +
@@ -1909,11 +1972,11 @@ function poolRowHtml(name, category){
     const active = hasTag(name, role.key);
     return '<button type="button" class="tag-chip tag-' + role.key + '" data-action="tag" data-name="' + escapeHtml(name) + '" data-role="' + role.key + '" aria-pressed="' + String(active) + '" aria-label="' + (active ? 'Remove ' : 'Add ') + role.label + ' tag for ' + escapeHtml(name) + '" title="' + role.label + '">' + role.key + '</button>';
   }).join("");
-  return '<div class="pool-row' + (included ? ' included' : '') + '" data-search-name="' + escapeHtml(name.toLowerCase()) + '">' +
+  return '<div class="pool-row' + (included ? ' included' : '') + '" data-search-name="' + escapeHtml(displayName(name).toLowerCase()) + '">' +
     '<button type="button" class="toggle-player" data-action="toggle-player" data-name="' + escapeHtml(name) + '" aria-pressed="' + String(included) + '" aria-label="' + (included ? 'Remove ' : 'Add ') + escapeHtml(name) + (included ? ' from' : ' to') + ' the pool">✓</button>' +
     '<div class="pool-identity" data-action="toggle-player" data-name="' + escapeHtml(name) + '">' +
-      '<span class="pool-name">' + escapeHtml(name) + '</span>' +
-      '<span class="pool-sub">' + player.pool + ' · ' + category + '</span>' +
+      '<span class="pool-name">' + displayNameHtml(name) + '</span>' +
+      '<span class="pool-sub">' + (player.ext ? 'EXT · unrated · average 0' : player.pool) + ' · ' + category + '</span>' +
     '</div>' +
     '<span class="pool-adj ' + adjClass(player.adj) + '">' + formatAdj(player.adj) + '</span>' +
     '<span class="tag-chips" aria-label="Role tags for ' + escapeHtml(name) + '">' + chips + '</span>' +
@@ -1929,7 +1992,7 @@ function sortedByAdj(names){
 function filtered(names){
   const query = poolFilter.trim().toLowerCase();
   if(!query) return names;
-  return names.filter(function(name){ return name.toLowerCase().indexOf(query) !== -1; });
+  return names.filter(function(name){ return displayName(name).toLowerCase().indexOf(query) !== -1; });
 }
 
 function renderPool(){
@@ -2229,6 +2292,7 @@ function matchSchedule(teamTotal){
 
 function copyText(){
   // WhatsApp copy: names only — no ratings, averages, or role tags.
+  // EXT placeholders appear as plain "Jeff" / "Son" here, no (EXT) label.
   // Names are alphabetical so list order does not leak the ranking.
   const lines = ["♥ Raider Rater Matchmaker ♥ — " + SESSION_LABELS[currentSession], ""];
   teams.forEach(function(team,index){
