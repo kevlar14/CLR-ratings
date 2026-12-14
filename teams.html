@@ -379,6 +379,43 @@
   .ext-chip .chip-dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.65);flex:0 0 auto}
   .ext-chip.pin-chip[aria-pressed="true"]{background:rgba(56,214,232,.16);border-color:var(--cyan);color:#d8f7fc}
   .ext-hint{margin:0;color:var(--faint);font-size:12.5px;line-height:1.4}
+  .ext-chip.danger-chip{border-color:rgba(255,93,93,.55);color:#ffb3aa}
+  .ext-chip.danger-chip:hover{border-color:var(--danger);color:#ffd7d2;background:rgba(255,93,93,.12)}
+  .add-dropin-btn{
+    min-height:48px;border:1px solid rgba(56,214,232,.65);border-radius:12px;padding:10px 14px;
+    background:rgba(56,214,232,.13);color:#d8f7fc;font-weight:900;white-space:nowrap;
+  }
+  .add-dropin-btn:hover{background:rgba(56,214,232,.22)}
+  .dropin-panel{
+    margin:0 0 14px;padding:15px 16px;background:linear-gradient(180deg,rgba(16,42,71,.92),rgba(10,26,45,.92));
+    border:1px solid rgba(56,214,232,.42);border-radius:var(--radius);
+  }
+  .dropin-panel[hidden]{display:none}
+  .dropin-panel h3{margin:0;font-size:18px}
+  .dropin-help{margin:7px 0 4px;color:var(--muted);font-size:14px;line-height:1.5}
+  .dropin-help strong{color:var(--ink)}
+  .dropin-name{
+    width:100%;min-height:48px;border:1px solid var(--line);border-radius:11px;background:#07182b;
+    color:var(--ink);padding:11px 13px;font-size:16px;
+  }
+  .dropin-name::placeholder{color:var(--faint)}
+  .dropin-match-note{margin:8px 0 0;color:#8deaf5;font-size:13.5px;line-height:1.45}
+  .dropin-match-note[hidden]{display:none}
+  .dropin-error{margin:9px 0 0;color:#ffb3aa;font-size:14px;line-height:1.4}
+  .dropin-error[hidden]{display:none}
+  .dropin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .dropin-submit{
+    min-height:46px;border:0;border-radius:11px;padding:10px 18px;
+    background:linear-gradient(180deg,var(--orange-2),var(--orange));color:var(--orange-ink);
+    font-weight:950;
+  }
+  .dropin-note{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin:0 0 14px;padding:11px 13px;border:1px solid rgba(94,224,138,.55);
+    background:rgba(94,224,138,.1);border-radius:12px;color:#d9f7e3;font-size:14.5px;line-height:1.45;
+  }
+  .dropin-note[hidden]{display:none}
+  .dropin-note button{flex:0 0 auto}
   .pool-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
   .save-note{margin:12px 0 0;color:var(--faint);font-size:13.5px;line-height:1.45}
   footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line-soft);color:var(--faint);font-size:13.5px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -408,8 +445,10 @@
     .share-row button{width:100%}
     .balance-top{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
     .balance-note{text-align:left;margin-top:3px}
-    .pool-tools{align-items:stretch}
+    .pool-tools{align-items:stretch;flex-wrap:wrap}
+    .pool-tools .search{flex:1 1 100%}
     .pool-tools .small-btn{display:none}
+    .add-dropin-btn{flex:1}
     .pool-row{gap:6px;padding-right:6px}
     .toggle-player{width:40px;height:40px}
     .tag-chip{min-width:36px;height:38px;padding:5px 5px}
@@ -421,7 +460,7 @@
   }
   @media print{
     body{background:#fff;color:#111}
-    .control-deck,.view-tabs,.copy-btn,.share-btn,.import-btn,.share-panel,.shared-banner,.toast,.lock-btn,.pool-tools,.pool-actions,.back-link,.how-card{display:none!important}
+    .control-deck,.view-tabs,.copy-btn,.share-btn,.import-btn,.share-panel,.shared-banner,.toast,.lock-btn,.pool-tools,.pool-actions,.back-link,.how-card,.dropin-panel,.dropin-note{display:none!important}
     .team-card,.balance-card{break-inside:avoid;box-shadow:none}
   }
 </style>
@@ -491,7 +530,7 @@
           <h3>Share / import comp</h3>
           <button type="button" class="small-btn" data-action="close-share-panel">Close</button>
         </div>
-        <p class="share-help">Anyone opening your link sees <strong>these exact teams</strong> — session, pool, locks, role tags, and EXT ratings/pins included. They can swap, re-roll, or edit the pool, then <strong>Share again</strong> to send their version back. No live sync: the link <em>is</em> the comp.</p>
+        <p class="share-help">Anyone opening your link sees <strong>these exact teams</strong> — session, pool, locks, role tags, EXT/drop-in ratings and pins, and any drop-in subs included. They can swap, re-roll, or edit the pool, then <strong>Share again</strong> to send their version back. No live sync: the link <em>is</em> the comp.</p>
         <label class="share-label" for="share-link">Share link</label>
         <div class="share-row">
           <input id="share-link" type="text" readonly autocomplete="off" spellcheck="false" aria-label="Share link — tap to select, Share teams copies it">
@@ -514,19 +553,57 @@
     <section class="panel" id="panel-pool" role="tabpanel" aria-labelledby="tab-pool" hidden>
       <div class="pool-head">
         <h2>Player pool</h2>
-        <p>Check players in or out for this session — 30 in makes five teams of six. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag. EXT rows also carry a rating slider and a team pin, so an unrated guest can be placed by hand.</p>
+        <p>Check players in or out for this session — 30 in makes five teams of six. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag. EXT and drop-in rows also carry a rating slider and a team pin, so an unrated guest can be placed by hand.</p>
       </div>
       <div class="pool-tools">
         <label class="sr-only" for="pool-search">Search players</label>
         <input class="search" id="pool-search" type="search" placeholder="Search players…" autocomplete="off">
+        <button type="button" class="add-dropin-btn" id="add-dropin-btn" data-action="add-dropin-open" aria-expanded="false" aria-controls="dropin-panel">+ Add drop-in sub</button>
         <button type="button" class="small-btn" data-action="reset-pool" id="reset-pool-btn">Reset pool</button>
       </div>
+      <div class="dropin-note" id="dropin-note" role="status" hidden>
+        <span id="dropin-note-text"></span>
+        <button type="button" class="small-btn" data-action="dismiss-dropin-note" aria-label="Dismiss drop-in note">×</button>
+      </div>
+      <form class="dropin-panel" id="dropin-panel" aria-label="Add a drop-in sub" hidden>
+        <div class="share-panel-head">
+          <h3>Add drop-in sub</h3>
+          <button type="button" class="small-btn" data-action="add-dropin-close">Close</button>
+        </div>
+        <p class="dropin-help">A new name becomes an unrated <strong>(drop-in)</strong> slot with the rating and pin below. If the name matches a rostered player, no duplicate is made — they’re set In with <strong>their real ratings</strong>, and the slider/pin become optional overrides.</p>
+        <label class="share-label" for="dropin-name">Name</label>
+        <input class="dropin-name" id="dropin-name" type="text" list="roster-names" maxlength="30" placeholder="e.g. Test Sub" autocomplete="off" spellcheck="false">
+        <datalist id="roster-names"></datalist>
+        <p class="dropin-match-note" id="dropin-match-note" aria-live="polite" hidden></p>
+        <span class="share-label" id="dropin-pool-label">Pool</span>
+        <div class="ext-chip-row" role="group" aria-labelledby="dropin-pool-label">
+          <button type="button" class="ext-chip" data-action="dropin-form-pool" data-pool="Men" aria-pressed="true">Men</button>
+          <button type="button" class="ext-chip" data-action="dropin-form-pool" data-pool="Women" aria-pressed="false">Women</button>
+        </div>
+        <label class="share-label" for="dropin-rating">Rating · 0 = league average</label>
+        <div class="ext-rating-row">
+          <input type="range" id="dropin-rating" min="-300" max="300" step="10" value="0" aria-label="Drop-in rating slider" aria-valuetext="0">
+          <input type="number" class="ext-rating-num" id="dropin-rating-num" min="-300" max="300" step="10" value="0" aria-label="Drop-in rating value">
+        </div>
+        <div class="ext-chip-row">
+          <button type="button" class="ext-chip" data-action="dropin-form-preset" data-value="-150" aria-pressed="false">Weak −150</button>
+          <button type="button" class="ext-chip" data-action="dropin-form-preset" data-value="0" aria-pressed="true">Average 0</button>
+          <button type="button" class="ext-chip" data-action="dropin-form-preset" data-value="150" aria-pressed="false">Strong +150</button>
+        </div>
+        <span class="share-label" id="dropin-pin-label">Team placement</span>
+        <div class="ext-chip-row" id="dropin-pin-row" role="group" aria-labelledby="dropin-pin-label"></div>
+        <p class="dropin-error" id="dropin-error" role="alert" hidden></p>
+        <div class="dropin-actions">
+          <button type="submit" class="dropin-submit" id="dropin-submit">Add drop-in</button>
+          <button type="button" class="small-btn" data-action="add-dropin-close">Cancel</button>
+        </div>
+      </form>
       <div id="pool-sections"></div>
       <div class="pool-actions">
         <button type="button" class="small-btn" data-action="reset-pool" id="reset-pool-btn-2">Reset this session’s pool</button>
         <button type="button" class="small-btn" data-action="reset-tags" id="reset-tags-btn">Reset role tags to rating defaults</button>
       </div>
-      <p class="save-note">Pool choices, role tags, EXT rating overrides, EXT team pins, and the current teams save on this device. First-run tags come from the top eight Setting, Blocking, and Digging ratings.</p>
+      <p class="save-note">Pool choices, role tags, EXT/drop-in rating overrides and team pins, drop-in subs, and the current teams save on this device. First-run tags come from the top eight Setting, Blocking, and Digging ratings.</p>
     </section>
   </main>
 
@@ -536,11 +613,12 @@
       <ul>
         <li><strong>The format is fixed:</strong> 5 teams, 30 participants, 6 per team. The counter up top tracks X / 30 in — short of 30 it names the bench subs to pull in, over 30 it says how many to move out. Generate still works if real life intervenes (a late drop, a surprise +1), but the teams won’t be 6 each and the “Why these teams?” notes will flag it.</li>
         <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. Jeff, Son, and Alanna are EXT placeholders — unrated, so they default to exactly average (0), but in Player pool you can override each EXT rating from −300 to +300 (Weak −150 / Average 0 / Strong +150 presets) and pin them to a team color or leave them on Auto for the optimizer. Overrides feed team averages, the balance meter, and the notes live, and both settings are remembered on this device.</li>
+        <li><strong>Drop-in subs:</strong> “Add drop-in sub” in Player pool creates an unrated (drop-in) slot — name, Men/Women pool, rating slider (−300 to +300), and team pin, exactly like an EXT slot. It starts In for the current session and Out for the other; its row can move it between In / Bench / Out per session, and Remove deletes it. Drop-ins save on this device and travel in share links. If the name you type matches a rostered player (or an existing EXT/drop-in), no duplicate is created: that player is set In using their real ratings and tags, and their row gains the slider/pin as optional overrides (“Use real rating” clears an override, “Unlink drop-in” removes the controls).</li>
         <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
         <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
         <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 14) for Dec 14 and Dec 21, with subs on the bench to fill up to 30. Jeff, Son, and Alanna (EXT) are in by default on Dec 14 and out on Dec 21, and Dana dropped out for Dec 14, so Dec 14 starts at 26 in (23 rated + 3 EXT) and pulling the 4 bench subs makes a perfect 30. Tap players in or out for late changes, then re-roll.</li>
         <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once. Copy teams stays clean for WhatsApp; sharing a comp is the separate Share teams button.</li>
-        <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, and EXT rating overrides/pins — into the link itself. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you, and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, and average, unpinned EXTs.</li>
+        <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, EXT/drop-in rating overrides and pins, and the drop-in subs themselves — into the link itself. Importing replaces this device’s drop-ins with the shared set; a matched rostered player travels as themselves, not a duplicate. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you, and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, average unpinned EXTs, and no drop-ins.</li>
         <li><strong>The insight notes</strong> recompute live when you swap players — including the random-draw baseline, which is simulated from the same pool and team sizes.</li>
       </ul>
     </div>
@@ -1370,9 +1448,120 @@ const ROLE_BITS = {S:1, MB:2, L:4};
 // referenced by snapshot index so the URL stays reasonable. Share links
 // point at the public Matchmaker page so recipients land on the same tool.
 const SESSION_DATES = Object.keys(SNAPSHOT.sessions);
-const PLAYER_ORDER = Object.keys(SNAPSHOT.players);
-const PLAYER_INDEX = {};
+// Drop-in subs are user-created EXT slots merged into SNAPSHOT.players
+// (ext + dropIn flags), appended after the rostered players so every
+// existing path — optimizer, averages, copy, share indices — treats
+// them exactly like Jeff/Son/Alanna. PLAYER_ORDER/INDEX are rebuilt
+// whenever the drop-in set changes; share links carry the drop-in
+// definitions so indices line up on the recipient's device.
+const BASE_PLAYER_ORDER = Object.keys(SNAPSHOT.players);
+let PLAYER_ORDER = BASE_PLAYER_ORDER.slice();
+let PLAYER_INDEX = {};
 PLAYER_ORDER.forEach(function(name,index){ PLAYER_INDEX[name] = index; });
+function rebuildPlayerOrder(){
+  PLAYER_ORDER = BASE_PLAYER_ORDER.concat(dropIns.map(function(def){ return def.name; }));
+  PLAYER_INDEX = {};
+  PLAYER_ORDER.forEach(function(name,index){ PLAYER_INDEX[name] = index; });
+}
+// Real ratings, captured before any override is applied, so a matched
+// rostered player's override can always be cleared back to the truth
+// and default role tags never read overridden skills.
+const BASE_RATINGS = {};
+BASE_PLAYER_ORDER.forEach(function(name){
+  const player = SNAPSHOT.players[name];
+  BASE_RATINGS[name] = {adj:player.adj, overall:player.overall, skills:Object.assign({}, player.skills)};
+});
+const DROPIN_NAME_MAX = 30;
+const DROPIN_MAX = 20;
+const DROPIN_CATEGORIES = ["in","sub","out"];
+// Known aliases for rostered players (normalized key -> roster name).
+const PLAYER_ALIASES = {
+  "yingbing cao": "YB",
+  "yingbing": "YB"
+};
+function normalizeNameKey(value){
+  return String(value == null ? "" : value).trim().replace(/\s+/g, " ")
+    .replace(/\./g, "").toLowerCase();
+}
+// Exact (case/space-insensitive) roster/EXT/drop-in match, or null.
+function findPlayerMatch(value){
+  const key = normalizeNameKey(value);
+  if(!key) return null;
+  if(PLAYER_ALIASES[key] && SNAPSHOT.players[PLAYER_ALIASES[key]]){
+    return PLAYER_ALIASES[key];
+  }
+  for(let i = 0; i < PLAYER_ORDER.length; i++){
+    if(normalizeNameKey(PLAYER_ORDER[i]) === key) return PLAYER_ORDER[i];
+  }
+  return null;
+}
+function isDropIn(name){
+  return Boolean(SNAPSHOT.players[name] && SNAPSHOT.players[name].dropIn);
+}
+function dropInDef(name){
+  return dropIns.filter(function(def){ return def.name === name; })[0] || null;
+}
+// Defensive validation for stored/imported drop-in definitions.
+function sanitizeDropInDef(raw, takenKeys){
+  if(!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  if(typeof raw.name !== "string") return null;
+  const name = raw.name.trim().replace(/\s+/g, " ");
+  if(!name || name.length > DROPIN_NAME_MAX) return null;
+  if(!/^[\p{L}\p{N}][\p{L}\p{N} .'-]*$/u.test(name)) return null;
+  const key = normalizeNameKey(name);
+  if(takenKeys.has(key)) return null;
+  const match = findPlayerMatch(name);
+  if(match && !isDropIn(match)) return null; // rostered/EXT names never duplicate
+  takenKeys.add(key);
+  const cats = SESSION_DATES.map(function(date,index){
+    const value = Array.isArray(raw.cats) ? raw.cats[index]
+      : (raw.cats && typeof raw.cats === "object" ? raw.cats[date] : null);
+    return DROPIN_CATEGORIES.indexOf(value) !== -1 ? value : "out";
+  });
+  return {name:name, pool:raw.pool === "Women" ? "Women" : "Men", cats:cats};
+}
+function sanitizeDropInList(raw){
+  const defs = [];
+  if(!Array.isArray(raw)) return defs;
+  const taken = new Set();
+  raw.slice(0, DROPIN_MAX).forEach(function(entry){
+    const def = sanitizeDropInDef(entry, taken);
+    if(def) defs.push(def);
+  });
+  return defs;
+}
+// Merges a drop-in into the player table + session lists. Selection,
+// tags, overrides, and pins are the caller's job (init order differs).
+function registerDropIn(def){
+  const skills = {};
+  SNAPSHOT.skills.forEach(function(skill){ skills[skill] = 1000; });
+  SNAPSHOT.players[def.name] = {
+    pool:def.pool, ext:true, dropIn:true, skills:skills, overall:1000, adj:0
+  };
+  dropIns.push(def);
+  SESSION_DATES.forEach(function(date,index){
+    placeInSessionList(def.name, date, def.cats[index]);
+  });
+  rebuildPlayerOrder();
+}
+function placeInSessionList(name, date, category){
+  const session = SNAPSHOT.sessions[date];
+  ["in","subs","out"].forEach(function(list){
+    session[list] = session[list].filter(function(other){ return other !== name; });
+  });
+  session[category === "sub" ? "subs" : category].push(name);
+}
+function unregisterDropIn(name){
+  delete SNAPSHOT.players[name];
+  dropIns = dropIns.filter(function(def){ return def.name !== name; });
+  SESSION_DATES.forEach(function(date){
+    const session = SNAPSHOT.sessions[date];
+    ["in","subs","out"].forEach(function(list){
+      session[list] = session[list].filter(function(other){ return other !== name; });
+    });
+  });
+  rebuildPlayerOrder();
+}
 const SHARE_BASE_URL = "https://kevlar14.github.io/CLR-ratings/teams.html";
 const STORAGE_KEY = "raider-matchmaker:v1";
 // Bump when the embedded attendance snapshot changes: saved session pools
@@ -1405,6 +1594,17 @@ const els = {
   teamGrid: document.getElementById("team-grid"),
   poolSections: document.getElementById("pool-sections"),
   poolSearch: document.getElementById("pool-search"),
+  addDropInBtn: document.getElementById("add-dropin-btn"),
+  dropInPanel: document.getElementById("dropin-panel"),
+  dropInName: document.getElementById("dropin-name"),
+  rosterNames: document.getElementById("roster-names"),
+  dropInMatchNote: document.getElementById("dropin-match-note"),
+  dropInRating: document.getElementById("dropin-rating"),
+  dropInRatingNum: document.getElementById("dropin-rating-num"),
+  dropInPinRow: document.getElementById("dropin-pin-row"),
+  dropInError: document.getElementById("dropin-error"),
+  dropInNote: document.getElementById("dropin-note"),
+  dropInNoteText: document.getElementById("dropin-note-text"),
   liveRegion: document.getElementById("live-region")
 };
 
@@ -1418,6 +1618,16 @@ function loadStore(){
 }
 
 const store = loadStore();
+// Drop-ins persist across reloads and pool-snapshot updates alike.
+let dropIns = [];
+sanitizeDropInList(store.dropIns).forEach(registerDropIn);
+// Rostered players matched by name in the drop-in form: they keep
+// their real ratings/tags and gain slider/pin override controls.
+let linkedDropIns = new Set(
+  (Array.isArray(store.linkedDropIns) ? store.linkedDropIns : []).filter(function(name){
+    return BASE_PLAYER_ORDER.indexOf(name) !== -1 && !SNAPSHOT.players[name].ext;
+  })
+);
 let currentSession = "2026-12-14";
 let currentView = "teams";
 // Always 5 teams now; a teamCount saved by an older version is ignored
@@ -1437,11 +1647,15 @@ Object.keys(SNAPSHOT.sessions).forEach(function(date){
 // persist per session (null/absent = Auto, optimizer decides).
 let extOverrides = {};
 let extPins = {};
-Object.keys(SNAPSHOT.players).forEach(function(name){
-  if(!SNAPSHOT.players[name].ext) return;
+PLAYER_ORDER.forEach(function(name){
   const saved = store.extOverrides && store.extOverrides[name];
-  extOverrides[name] = clampExtRating(saved == null ? 0 : saved);
-  applyExtOverride(name);
+  if(SNAPSHOT.players[name].ext){
+    extOverrides[name] = clampExtRating(saved == null ? 0 : saved);
+    applyExtOverride(name);
+  }else if(linkedDropIns.has(name) && saved != null){
+    extOverrides[name] = clampRatingOverride(name, saved);
+    applyExtOverride(name);
+  }
 });
 Object.keys(SNAPSHOT.sessions).forEach(function(date){
   extPins[date] = {};
@@ -1449,7 +1663,7 @@ Object.keys(SNAPSHOT.sessions).forEach(function(date){
   if(savedPins && typeof savedPins === "object"){
     Object.keys(savedPins).forEach(function(name){
       const index = savedPins[name];
-      if(SNAPSHOT.players[name] && SNAPSHOT.players[name].ext &&
+      if(hasManualControls(name) &&
          Number.isInteger(index) && index >= 0 && index < TEAM_COUNT){
         extPins[date][name] = index;
       }
@@ -1470,10 +1684,18 @@ let insightOpen = true;
 let sharedComp = false;
 let sharePanelOpen = false;
 let toastTimer = null;
+// Add-drop-in form state. Rating/pin "dirty" flags matter for matched
+// names: an untouched slider must not wipe a real rating or an
+// existing EXT override, so only deliberate form values are applied.
+let dropInFormOpen = false;
+let dropInFormPool = "Men";
+let dropInFormPin = null;
+let dropInFormRatingDirty = false;
+let dropInFormPinDirty = false;
 
 function normalizeTags(saved){
   const normalized = {};
-  Object.keys(SNAPSHOT.players).forEach(function(name){
+  PLAYER_ORDER.forEach(function(name){
     const values = Array.isArray(saved[name]) ? saved[name] : [];
     normalized[name] = ROLES.map(function(role){ return role.key; }).filter(function(key){
       return values.indexOf(key) !== -1;
@@ -1484,13 +1706,13 @@ function normalizeTags(saved){
 
 function defaultTags(){
   const result = {};
-  Object.keys(SNAPSHOT.players).forEach(function(name){ result[name] = []; });
+  PLAYER_ORDER.forEach(function(name){ result[name] = []; });
   ROLES.forEach(function(role){
-    Object.keys(SNAPSHOT.players)
+    BASE_PLAYER_ORDER
       .filter(function(name){ return !SNAPSHOT.players[name].ext; })
       .sort(function(a,b){
-        const av = SNAPSHOT.players[a].skills[role.skill];
-        const bv = SNAPSHOT.players[b].skills[role.skill];
+        const av = BASE_RATINGS[a].skills[role.skill];
+        const bv = BASE_RATINGS[b].skills[role.skill];
         return (bv == null ? -Infinity : bv) - (av == null ? -Infinity : av) || a.localeCompare(b);
       })
       .slice(0,8)
@@ -1512,6 +1734,8 @@ function saveStore(){
       teamCount: teamCount,
       extOverrides: extOverrides,
       extPins: extPins,
+      dropIns: dropIns,
+      linkedDropIns: Array.from(linkedDropIns),
       // The current comp persists too, so an imported share link (hash
       // cleared after import) survives a reload on this device.
       session: currentSession,
@@ -1547,28 +1771,69 @@ function clampExtRating(value){
   return Math.max(EXT_RATING_MIN, Math.min(EXT_RATING_MAX, stepped));
 }
 
+// EXT/drop-in sliders step by 10; a matched rostered player's override
+// steps by 1 so it can sit exactly on (or near) their real adj.
+function clampRatingOverride(name, value){
+  if(isExt(name)) return clampExtRating(value);
+  const number = Number(value);
+  if(!Number.isFinite(number)) return 0;
+  return Math.max(EXT_RATING_MIN, Math.min(EXT_RATING_MAX, Math.round(number)));
+}
+
 function extOverride(name){
   return extOverrides[name] || 0;
 }
 
-// The override is written onto the EXT player's adj/overall/skills, so the
+function hasRatingOverride(name){
+  return Object.prototype.hasOwnProperty.call(extOverrides, name) &&
+    (isExt(name) ? extOverrides[name] !== 0 : true);
+}
+
+// Slider position: the override when one is set, else the real adj
+// for a matched rostered player (0/average for EXT slots).
+function manualRatingValue(name){
+  if(Object.prototype.hasOwnProperty.call(extOverrides, name)) return extOverrides[name];
+  return isExt(name) ? 0 : BASE_RATINGS[name].adj;
+}
+
+// EXT slots and matched rostered players carry slider/pin controls.
+function hasManualControls(name){
+  return isExt(name) || linkedDropIns.has(name);
+}
+
+// The override is written onto the player's adj/overall/skills, so the
 // optimizer, team averages, balance meter, and notes all read it through
-// the same paths as a rated player — no parallel rating math.
+// the same paths as a rated player — no parallel rating math. With no
+// override, a matched rostered player is restored to their real values.
 function applyExtOverride(name){
   const player = SNAPSHOT.players[name];
-  if(!player || !player.ext) return;
-  const value = extOverride(name);
-  player.adj = value;
-  player.overall = 1000 + value;
-  Object.keys(player.skills).forEach(function(skill){
-    player.skills[skill] = 1000 + value;
-  });
+  if(!player) return;
+  if(Object.prototype.hasOwnProperty.call(extOverrides, name)){
+    const value = extOverrides[name];
+    player.adj = value;
+    player.overall = 1000 + value;
+    Object.keys(player.skills).forEach(function(skill){
+      player.skills[skill] = 1000 + value;
+    });
+  }else if(BASE_RATINGS[name]){
+    player.adj = BASE_RATINGS[name].adj;
+    player.overall = BASE_RATINGS[name].overall;
+    Object.keys(player.skills).forEach(function(skill){
+      player.skills[skill] = BASE_RATINGS[name].skills[skill];
+    });
+  }
 }
 
 function setExtOverride(name, value){
-  extOverrides[name] = clampExtRating(value);
+  extOverrides[name] = clampRatingOverride(name, value);
   applyExtOverride(name);
   return extOverrides[name];
+}
+
+function clearRatingOverride(name){
+  if(isExt(name)) extOverrides[name] = 0;
+  else delete extOverrides[name];
+  applyExtOverride(name);
 }
 
 // Pinned team index for this session, or null for Auto.
@@ -1584,19 +1849,25 @@ function setExtPin(name, teamIndex){
   else extPins[currentSession][name] = teamIndex;
 }
 
-// EXT placeholders are labelled everywhere on screen so nobody mistakes
-// them for rated players; copyText() deliberately uses the plain name.
-// An overridden rating rides along in the label: "Jeff (EXT +80)".
+// EXT/drop-in placeholders are labelled everywhere on screen so nobody
+// mistakes them for rated players; copyText() deliberately uses the
+// plain name. An overridden rating rides along in the label:
+// "Jeff (EXT +80)", "Test Sub (drop-in +100)". A matched rostered
+// player keeps their plain name — they are themselves.
+function extLabel(name){
+  return isDropIn(name) ? "drop-in" : "EXT";
+}
+
 function displayName(name){
   if(!isExt(name)) return name;
   const value = extOverride(name);
-  return name + " (EXT" + (value !== 0 ? " " + formatAdj(value) : "") + ")";
+  return name + " (" + extLabel(name) + (value !== 0 ? " " + formatAdj(value) : "") + ")";
 }
 
 function displayNameHtml(name){
   if(!isExt(name)) return escapeHtml(name);
   const value = extOverride(name);
-  return escapeHtml(name) + ' <span class="ext-tag">(EXT' +
+  return escapeHtml(name) + ' <span class="ext-tag">(' + extLabel(name) +
     (value !== 0 ? " " + formatAdj(value) : "") + ")</span>";
 }
 
@@ -1946,18 +2217,24 @@ function renderInsight(){
     bullets.push("Pool changed since this roll — these notes describe the teams below. Re-roll to rebuild around the new pool.");
   }
 
-  const extInPool = flat.filter(isExt);
-  if(extInPool.length){
-    bullets.push(extInPool.map(function(name){
-      const value = extOverride(name);
+  const manualInPool = flat.filter(hasManualControls);
+  if(manualInPool.length){
+    bullets.push(manualInPool.map(function(name){
       const pin = extPin(name);
       const teamIndex = teams.findIndex(function(team){ return team.indexOf(name) !== -1; });
-      return "<strong>" + displayNameHtml(name) + "</strong> is unrated, counted at " +
-        (value === 0 ? "exactly average (0)" : "your " + formatAdj(value) + " override") +
-        (pin == null
-          ? ", placed by the optimizer"
-          : ", pinned to " + TEAM_DEFS[pin].name + (teamIndex === pin ? "" : " (currently on " + TEAM_DEFS[teamIndex].name + " — re-roll to apply the pin)"));
-    }).join("; ") + ". Adjust EXT ratings or pins in Player pool, then re-roll.");
+      const pinText = pin == null
+        ? ", placed by the optimizer"
+        : ", pinned to " + TEAM_DEFS[pin].name + (teamIndex === pin ? "" : " (currently on " + TEAM_DEFS[teamIndex].name + " — re-roll to apply the pin)");
+      if(isExt(name)){
+        const value = extOverride(name);
+        return "<strong>" + displayNameHtml(name) + "</strong> is unrated, counted at " +
+          (value === 0 ? "exactly average (0)" : "your " + formatAdj(value) + " override") + pinText;
+      }
+      return "<strong>" + displayNameHtml(name) + "</strong> matched a rostered player, counted at " +
+        (hasRatingOverride(name)
+          ? "your " + formatAdj(extOverride(name)) + " override (real " + formatAdj(BASE_RATINGS[name].adj) + ")"
+          : "their real " + formatAdj(BASE_RATINGS[name].adj) + " rating") + pinText;
+    }).join("; ") + ". Adjust ratings or pins in Player pool, then re-roll.");
   }
 
   const sizeParity = sizes.every(function(size){ return size === TEAM_SIZE; });
@@ -2161,9 +2438,9 @@ function renderTeams(){
     const headerAttrs = move ? ' type="button" data-action="move-team" data-team="' + index + '" aria-label="Move ' + escapeHtml(selectedSwap) + ' to ' + def.name + '"' : "";
     const players = sortTeam(team).map(function(name){
       const player = SNAPSHOT.players[name];
-      const pinnedHere = isExt(name) && extPin(name) === index;
+      const pinnedHere = hasManualControls(name) && extPin(name) === index;
       const locked = locks[name] === index || pinnedHere;
-      const lockLabel = isExt(name)
+      const lockLabel = hasManualControls(name)
         ? (pinnedHere ? 'Unpin ' + name + ' from ' + def.name + ' (back to Auto)' : 'Pin ' + name + ' to ' + def.name)
         : ((locked ? 'Unlock ' : 'Lock ') + name + ' on ' + def.name);
       return '<li class="team-player' + (selectedSwap === name ? ' selected' : '') + '">' +
@@ -2201,18 +2478,28 @@ function renderTeams(){
 }
 
 function extSubText(name, category){
-  const value = extOverride(name);
   const pin = extPin(name);
-  return 'EXT · unrated · ' +
-    (value === 0 ? 'average 0' : 'rating ' + formatAdj(value)) + ' · ' +
-    (pin == null ? 'Auto placement' : 'pinned ' + TEAM_DEFS[pin].name) +
-    ' · ' + category;
+  const pinText = pin == null ? 'Auto placement' : 'pinned ' + TEAM_DEFS[pin].name;
+  if(isExt(name)){
+    const value = extOverride(name);
+    return (isDropIn(name) ? 'Drop-in' : 'EXT') + ' · unrated · ' +
+      (value === 0 ? 'average 0' : 'rating ' + formatAdj(value)) + ' · ' +
+      pinText + ' · ' + category;
+  }
+  // Matched rostered player: real pool/rating, override called out.
+  return SNAPSHOT.players[name].pool + ' · ' + category + ' · matched drop-in · ' +
+    (hasRatingOverride(name)
+      ? 'rating override ' + formatAdj(extOverride(name)) + ' (real ' + formatAdj(BASE_RATINGS[name].adj) + ')'
+      : 'real rating ' + formatAdj(BASE_RATINGS[name].adj)) +
+    ' · ' + pinText;
 }
 
 function extControlsHtml(name){
-  const value = extOverride(name);
+  const value = manualRatingValue(name);
   const pin = extPin(name);
-  const sliderId = 'ext-rating-' + name;
+  const ext = isExt(name);
+  const sliderId = 'ext-rating-' + PLAYER_INDEX[name];
+  const step = ext ? EXT_RATING_STEP : 1;
   const presets = [
     {label:'Weak −150', value:-150},
     {label:'Average 0', value:0},
@@ -2220,8 +2507,13 @@ function extControlsHtml(name){
   ].map(function(preset){
     return '<button type="button" class="ext-chip" data-action="ext-preset" data-name="' + escapeHtml(name) +
       '" data-value="' + preset.value + '" aria-pressed="' + String(value === preset.value) +
-      '" aria-label="Set ' + escapeHtml(name) + ' EXT rating to ' + preset.value + '">' + preset.label + '</button>';
+      '" aria-label="Set ' + escapeHtml(name) + ' rating to ' + preset.value + '">' + preset.label + '</button>';
   }).join("");
+  const realChip = !ext && hasRatingOverride(name)
+    ? '<button type="button" class="ext-chip" data-action="clear-override" data-name="' + escapeHtml(name) +
+      '" aria-label="Clear the rating override for ' + escapeHtml(name) + ' and use their real rating">Use real rating ' +
+      formatAdj(BASE_RATINGS[name].adj) + '</button>'
+    : "";
   const pinChips = '<button type="button" class="ext-chip pin-chip" data-action="ext-pin" data-name="' + escapeHtml(name) +
       '" data-team="auto" aria-pressed="' + String(pin == null) +
       '" aria-label="Let the optimizer place ' + escapeHtml(name) + ' (Auto)">Auto</button>' +
@@ -2231,44 +2523,79 @@ function extControlsHtml(name){
         '" aria-label="Pin ' + escapeHtml(name) + ' to ' + def.name + '">' +
         '<span class="chip-dot" style="background:' + def.color + '" aria-hidden="true"></span>' + def.name + '</button>';
     }).join("");
+  let statusBlock = "";
+  if(isDropIn(name)){
+    const def = dropInDef(name);
+    const currentCat = def ? def.cats[SESSION_DATES.indexOf(currentSession)] : "in";
+    const statusChips = [
+      {key:"in", label:"In"},
+      {key:"sub", label:"Bench"},
+      {key:"out", label:"Out"}
+    ].map(function(status){
+      return '<button type="button" class="ext-chip pin-chip" data-action="dropin-status" data-name="' + escapeHtml(name) +
+        '" data-status="' + status.key + '" aria-pressed="' + String(currentCat === status.key) +
+        '" aria-label="Set ' + escapeHtml(name) + ' to ' + status.label + ' for ' + SESSION_LABELS[currentSession] + '">' +
+        status.label + '</button>';
+    }).join("");
+    statusBlock = '<div>' +
+      '<span class="ext-control-label" id="dropin-status-label-' + PLAYER_INDEX[name] + '">Session status · ' +
+        SESSION_LABELS[currentSession] + '</span>' +
+      '<div class="ext-chip-row" role="group" aria-labelledby="dropin-status-label-' + PLAYER_INDEX[name] + '">' +
+        statusChips + '</div>' +
+    '</div>';
+  }
+  const removeBlock = isDropIn(name)
+    ? '<div class="ext-chip-row"><button type="button" class="ext-chip danger-chip" data-action="remove-dropin" data-name="' +
+        escapeHtml(name) + '" aria-label="Remove drop-in ' + escapeHtml(name) + '">× Remove drop-in</button></div>'
+    : (!ext
+      ? '<div class="ext-chip-row"><button type="button" class="ext-chip danger-chip" data-action="unlink-dropin" data-name="' +
+          escapeHtml(name) + '" aria-label="Unlink drop-in controls from ' + escapeHtml(name) + '">× Unlink drop-in</button></div>'
+      : "");
   return '<div class="ext-controls">' +
     '<div>' +
-      '<label class="ext-control-label" for="' + sliderId + '">EXT rating override · ' + escapeHtml(name) + '</label>' +
+      '<label class="ext-control-label" for="' + sliderId + '">' +
+        (ext ? (isDropIn(name) ? 'Drop-in' : 'EXT') + ' rating override' : 'Rating override (real ' + formatAdj(BASE_RATINGS[name].adj) + ')') +
+        ' · ' + escapeHtml(name) + '</label>' +
       '<div class="ext-rating-row">' +
         '<input type="range" id="' + sliderId + '" data-ext-rating="' + escapeHtml(name) + '" min="' + EXT_RATING_MIN +
-          '" max="' + EXT_RATING_MAX + '" step="' + EXT_RATING_STEP + '" value="' + value +
-          '" aria-label="' + escapeHtml(name) + ' EXT rating slider" aria-valuetext="' + formatAdj(value) + '">' +
+          '" max="' + EXT_RATING_MAX + '" step="' + step + '" value="' + value +
+          '" aria-label="' + escapeHtml(name) + ' rating slider" aria-valuetext="' + formatAdj(value) + '">' +
         '<input type="number" class="ext-rating-num" data-ext-rating-num="' + escapeHtml(name) + '" min="' + EXT_RATING_MIN +
-          '" max="' + EXT_RATING_MAX + '" step="' + EXT_RATING_STEP + '" value="' + value +
-          '" aria-label="' + escapeHtml(name) + ' EXT rating value">' +
+          '" max="' + EXT_RATING_MAX + '" step="' + step + '" value="' + value +
+          '" aria-label="' + escapeHtml(name) + ' rating value">' +
       '</div>' +
-      '<div class="ext-chip-row">' + presets + '</div>' +
+      '<div class="ext-chip-row">' + presets + realChip + '</div>' +
     '</div>' +
     '<div>' +
-      '<span class="ext-control-label" id="ext-pin-label-' + escapeHtml(name) + '">Team placement · ' + escapeHtml(name) + '</span>' +
-      '<div class="ext-chip-row" role="group" aria-labelledby="ext-pin-label-' + escapeHtml(name) + '">' + pinChips + '</div>' +
+      '<span class="ext-control-label" id="ext-pin-label-' + PLAYER_INDEX[name] + '">Team placement · ' + escapeHtml(name) + '</span>' +
+      '<div class="ext-chip-row" role="group" aria-labelledby="ext-pin-label-' + PLAYER_INDEX[name] + '">' + pinChips + '</div>' +
     '</div>' +
-    '<p class="ext-hint">0 = league average. A pinned team is honored on Generate / re-roll; Auto lets the optimizer decide. Tap-to-swap still works after generating.</p>' +
+    statusBlock +
+    '<p class="ext-hint">' + (ext
+      ? '0 = league average. A pinned team is honored on Generate / re-roll; Auto lets the optimizer decide. Tap-to-swap still works after generating.'
+      : 'Matched rostered player — real ratings and tags apply until you move this slider. A pinned team is honored on Generate / re-roll; Auto lets the optimizer decide.') + '</p>' +
+    removeBlock +
   '</div>';
 }
 
 function poolRowHtml(name, category){
   const player = SNAPSHOT.players[name];
   const included = selectedBySession[currentSession].has(name);
+  const manual = hasManualControls(name);
   const chips = ROLES.map(function(role){
     const active = hasTag(name, role.key);
     return '<button type="button" class="tag-chip tag-' + role.key + '" data-action="tag" data-name="' + escapeHtml(name) + '" data-role="' + role.key + '" aria-pressed="' + String(active) + '" aria-label="' + (active ? 'Remove ' : 'Add ') + role.label + ' tag for ' + escapeHtml(name) + '" title="' + role.label + '">' + role.key + '</button>';
   }).join("");
-  return '<div class="pool-row' + (included ? ' included' : '') + (player.ext ? ' ext-row' : '') +
+  return '<div class="pool-row' + (included ? ' included' : '') + (manual ? ' ext-row' : '') +
       '" data-pool-row="' + escapeHtml(name) + '" data-category="' + escapeHtml(category) + '" data-search-name="' + escapeHtml(displayName(name).toLowerCase()) + '">' +
     '<button type="button" class="toggle-player" data-action="toggle-player" data-name="' + escapeHtml(name) + '" aria-pressed="' + String(included) + '" aria-label="' + (included ? 'Remove ' : 'Add ') + escapeHtml(name) + (included ? ' from' : ' to') + ' the pool">✓</button>' +
     '<div class="pool-identity" data-action="toggle-player" data-name="' + escapeHtml(name) + '">' +
       '<span class="pool-name">' + displayNameHtml(name) + '</span>' +
-      '<span class="pool-sub">' + (player.ext ? extSubText(name, category) : player.pool + ' · ' + category) + '</span>' +
+      '<span class="pool-sub">' + (manual ? extSubText(name, category) : player.pool + ' · ' + category) + '</span>' +
     '</div>' +
     '<span class="pool-adj ' + adjClass(player.adj) + '">' + formatAdj(player.adj) + '</span>' +
     '<span class="tag-chips" aria-label="Role tags for ' + escapeHtml(name) + '">' + chips + '</span>' +
-    (player.ext ? extControlsHtml(name) : '') +
+    (manual ? extControlsHtml(name) : '') +
   '</div>';
 }
 
@@ -2285,15 +2612,24 @@ function filtered(names){
 }
 
 function renderPool(){
+  renderRosterNameOptions();
   const session = SNAPSHOT.sessions[currentSession];
-  const inNames = filtered(sortedByAdj(session.in));
+  // A matched rostered player who was sheet-Out renders in Session in,
+  // so their slider/pin controls aren't buried in the collapsed Out
+  // section. Rendering only — sheet lists and selection are untouched.
+  const linkedFromOut = session.out.filter(function(name){
+    return linkedDropIns.has(name) && selectedBySession[currentSession].has(name);
+  });
+  const inList = session.in.concat(linkedFromOut);
+  const outList = session.out.filter(function(name){ return linkedFromOut.indexOf(name) === -1; });
+  const inNames = filtered(sortedByAdj(inList));
   const subs = filtered(sortedByAdj(session.subs));
-  const out = filtered(sortedByAdj(session.out));
+  const out = filtered(sortedByAdj(outList));
   const selected = selectedNames().length;
   let html = "";
 
   html += '<section class="pool-section" aria-labelledby="pool-in-heading">' +
-    '<div class="section-head"><h3 id="pool-in-heading">Session in</h3><span>' + session.in.length + ' listed · ' + selected + '/' + TARGET_PLAYERS + ' in total</span></div>' +
+    '<div class="section-head"><h3 id="pool-in-heading">Session in</h3><span>' + inList.length + ' listed · ' + selected + '/' + TARGET_PLAYERS + ' in total</span></div>' +
     '<div class="pool-list">' + (inNames.length ? inNames.map(function(name){ return poolRowHtml(name, "In"); }).join("") : '<div class="empty-state">No matching players.</div>') + '</div>' +
   '</section>';
 
@@ -2303,7 +2639,7 @@ function renderPool(){
   '</section>';
 
   html += '<details class="pool-section" ' + (poolFilter ? 'open' : '') + '>' +
-    '<summary><span>Out</span><span>' + session.out.length + ' players · tap to add</span></summary>' +
+    '<summary><span>Out</span><span>' + outList.length + ' players · tap to add</span></summary>' +
     '<div class="pool-list">' + (out.length ? out.map(function(name){ return poolRowHtml(name, "Out"); }).join("") : '<div class="empty-state">No matching players.</div>') + '</div>' +
   '</details>';
 
@@ -2458,10 +2794,11 @@ function generateTeams(){
       lockedByTeam[index].push(name);
     }
   });
-  // EXT team pins are honored exactly like locks (both EXT pinned to the
-  // same team included); a pin wins over any stale lock for that player.
+  // EXT/drop-in/matched team pins are honored exactly like locks
+  // (several pinned to the same team included); a pin wins over any
+  // stale lock for that player.
   selected.forEach(function(name){
-    if(!isExt(name)) return;
+    if(!hasManualControls(name)) return;
     const pin = extPin(name);
     if(pin == null) return;
     for(let i = 0; i < teamCount; i++){
@@ -2474,10 +2811,10 @@ function generateTeams(){
   const lockedNames = new Set();
   let ignoredLocks = 0;
   lockedByTeam.forEach(function(team,index){
-    // Pinned EXT slots survive trimming ahead of ordinary locks.
+    // Pinned manual slots survive trimming ahead of ordinary locks.
     team.sort(function(a,b){
-      const aPinned = isExt(a) && extPin(a) === index ? 1 : 0;
-      const bPinned = isExt(b) && extPin(b) === index ? 1 : 0;
+      const aPinned = hasManualControls(a) && extPin(a) === index ? 1 : 0;
+      const bPinned = hasManualControls(b) && extPin(b) === index ? 1 : 0;
       return bPinned - aPinned || SNAPSHOT.players[b].adj - SNAPSHOT.players[a].adj;
     });
     if(team.length > sizes[index]){
@@ -2597,7 +2934,7 @@ function matchSchedule(teamTotal){
 
 function copyText(){
   // WhatsApp copy: names only — no ratings, averages, or role tags.
-  // EXT placeholders appear as plain "Jeff" / "Son" here, no (EXT) label.
+  // EXT/drop-in placeholders appear as plain names here, no label.
   // Names are alphabetical so list order does not leak the ranking.
   const lines = ["♥ Raider Rater Matchmaker ♥ — " + SESSION_LABELS[currentSession], ""];
   teams.forEach(function(team,index){
@@ -2668,10 +3005,16 @@ function copyTeams(){
 // Payload v1, players by snapshot index, base64url(JSON):
 //   s  session date            p  selected pool indices per session
 //   t  team rosters (indices)  l  locks [[player, team], ...]
-//   x  EXT overrides [[player, adj], ...] (all EXTs, even 0, so an
-//      import fully overrides the recipient's previous EXT settings)
-//   xp EXT pins per session [[[player, team], ...], ...]
+//   x  rating overrides [[player, adj], ...] (all EXT/drop-ins, even
+//      0, plus matched rostered players with an override, so an import
+//      fully overrides the recipient's previous settings)
+//   xp pins per session [[[player, team], ...], ...]
 //   g  role-tag bitmask per player (S=1, MB=2, L=4)
+//   d  drop-in definitions [{name, pool, cats:[per-session in/sub/out]}]
+//      — registered first on import so player indices line up; the
+//      import replaces the recipient's drop-ins with this set
+//   m  matched rostered player indices (normal index, no duplicate
+//      drop-in record; their override/pin ride in x/xp)
 // Bench/out for non-selected players comes from the session snapshot.
 function base64UrlEncode(text){
   return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -2698,9 +3041,15 @@ function encodeComp(){
     l: Object.keys(locks).map(function(name){
       return [PLAYER_INDEX[name], locks[name]];
     }),
-    x: PLAYER_ORDER.filter(isExt).map(function(name){
+    x: PLAYER_ORDER.filter(function(name){
+      return isExt(name) || (linkedDropIns.has(name) && hasRatingOverride(name));
+    }).map(function(name){
       return [PLAYER_INDEX[name], extOverride(name)];
     }),
+    d: dropIns.map(function(def){
+      return {name:def.name, pool:def.pool, cats:def.cats.slice()};
+    }),
+    m: Array.from(linkedDropIns).map(function(name){ return PLAYER_INDEX[name]; }),
     xp: SESSION_DATES.map(function(date){
       return Object.keys(extPins[date] || {}).map(function(name){
         return [PLAYER_INDEX[name], extPins[date][name]];
@@ -2795,7 +3144,7 @@ function computePoolStale(){
   if(flat.some(function(name){ return !selected.has(name); })) return true;
   // A pin that disagrees with the current roster needs a re-roll.
   return flat.some(function(name){
-    if(!isExt(name)) return false;
+    if(!hasManualControls(name)) return false;
     const pin = extPin(name);
     if(pin == null) return false;
     return teams.findIndex(function(team){ return team.indexOf(name) !== -1; }) !== pin;
@@ -2807,6 +3156,23 @@ function computePoolStale(){
 function applyComp(payload){
   if(SESSION_DATES.indexOf(payload.s) !== -1) currentSession = payload.s;
 
+  // Drop-ins first: importing replaces this device's drop-in set with
+  // the shared one, and every index below refers to roster + these.
+  const sharedDropIns = sanitizeDropInList(payload.d);
+  dropIns.map(function(def){ return def.name; }).forEach(unregisterDropIn);
+  sharedDropIns.forEach(registerDropIn);
+  linkedDropIns = new Set(
+    (Array.isArray(payload.m) ? payload.m : [])
+      .filter(function(index){
+        return Number.isInteger(index) && index >= 0 && index < BASE_PLAYER_ORDER.length &&
+          !SNAPSHOT.players[BASE_PLAYER_ORDER[index]].ext;
+      })
+      .map(function(index){ return BASE_PLAYER_ORDER[index]; })
+  );
+
+  SESSION_DATES.forEach(function(date){
+    selectedBySession[date] = new Set(SNAPSHOT.sessions[date].in);
+  });
   if(Array.isArray(payload.p)){
     SESSION_DATES.forEach(function(date,index){
       const names = sanitizeIndexList(payload.p[index], new Set());
@@ -2814,6 +3180,8 @@ function applyComp(payload){
     });
   }
 
+  tags = defaultTags();
+  tagsTouched = false;
   if(Array.isArray(payload.g)){
     tagsTouched = true;
     PLAYER_ORDER.forEach(function(name,index){
@@ -2826,24 +3194,28 @@ function applyComp(payload){
     });
   }
 
+  extOverrides = {};
+  PLAYER_ORDER.forEach(function(name){
+    if(isExt(name)) extOverrides[name] = 0;
+    applyExtOverride(name);
+  });
   if(Array.isArray(payload.x)){
-    PLAYER_ORDER.filter(isExt).forEach(function(name){ setExtOverride(name, 0); });
     payload.x.forEach(function(entry){
       if(!Array.isArray(entry) || !validPlayerIndex(entry[0])) return;
       const name = PLAYER_ORDER[entry[0]];
-      if(isExt(name)) setExtOverride(name, entry[1]);
+      if(hasManualControls(name)) setExtOverride(name, entry[1]);
     });
   }
 
+  SESSION_DATES.forEach(function(date){ extPins[date] = {}; });
   if(Array.isArray(payload.xp)){
     SESSION_DATES.forEach(function(date,index){
-      extPins[date] = {};
       if(!Array.isArray(payload.xp[index])) return;
       payload.xp[index].forEach(function(entry){
         if(!Array.isArray(entry) || !validPlayerIndex(entry[0])) return;
         const name = PLAYER_ORDER[entry[0]];
         const teamIndex = entry[1];
-        if(isExt(name) && Number.isInteger(teamIndex) &&
+        if(hasManualControls(name) && Number.isInteger(teamIndex) &&
            teamIndex >= 0 && teamIndex < TEAM_COUNT){
           extPins[date][name] = teamIndex;
         }
@@ -3009,13 +3381,20 @@ function importCompFromText(){
 }
 
 function resetToSheetDefaults(){
+  dropIns.map(function(def){ return def.name; }).forEach(unregisterDropIn);
+  linkedDropIns = new Set();
+  extOverrides = {};
+  PLAYER_ORDER.forEach(function(name){
+    if(isExt(name)) extOverrides[name] = 0;
+    applyExtOverride(name);
+  });
   SESSION_DATES.forEach(function(date){
     selectedBySession[date] = new Set(SNAPSHOT.sessions[date].in);
     extPins[date] = {};
   });
   tags = defaultTags();
   tagsTouched = false;
-  PLAYER_ORDER.filter(isExt).forEach(function(name){ setExtOverride(name, 0); });
+  els.dropInNote.hidden = true;
   locks = {};
   selectedSwap = null;
   sharedComp = false;
@@ -3044,8 +3423,8 @@ function swapPlayers(first, second){
   // A pinned EXT slot follows a manual swap, so a re-roll keeps the
   // placement the user just chose instead of snapping back.
   let pinChanged = false;
-  if(isExt(first) && extPin(first) != null){ setExtPin(first, secondTeam); pinChanged = true; }
-  if(isExt(second) && extPin(second) != null){ setExtPin(second, firstTeam); pinChanged = true; }
+  if(hasManualControls(first) && extPin(first) != null){ setExtPin(first, secondTeam); pinChanged = true; }
+  if(hasManualControls(second) && extPin(second) != null){ setExtPin(second, firstTeam); pinChanged = true; }
   if(pinChanged) saveStore();
   teams = teams.map(sortTeam);
   selectedSwap = null;
@@ -3060,17 +3439,218 @@ function moveSelectedTo(teamIndex){
   teams[sourceIndex] = teams[sourceIndex].filter(function(name){ return name !== selectedSwap; });
   teams[teamIndex].push(selectedSwap);
   if(Object.prototype.hasOwnProperty.call(locks, selectedSwap)) locks[selectedSwap] = teamIndex;
-  if(isExt(selectedSwap) && extPin(selectedSwap) != null){
+  if(hasManualControls(selectedSwap) && extPin(selectedSwap) != null){
     setExtPin(selectedSwap, teamIndex);
     saveStore();
   }
   const moved = selectedSwap;
-  const pinFollowed = isExt(moved) && extPin(moved) === teamIndex;
+  const pinFollowed = hasManualControls(moved) && extPin(moved) === teamIndex;
   selectedSwap = null;
   teams = teams.map(sortTeam);
   renderTeams();
   if(pinFollowed) renderPool();
   announce(moved + " moved to " + TEAM_DEFS[teamIndex].name + ".");
+}
+
+// ---- Drop-in subs: create / match / remove ----
+function renderRosterNameOptions(){
+  const options = PLAYER_ORDER.map(function(name){
+    return '<option value="' + escapeHtml(name) + '"></option>';
+  });
+  Object.keys(PLAYER_ALIASES).forEach(function(alias){
+    const label = alias.replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+    options.push('<option value="' + escapeHtml(label) + '" label="' +
+      escapeHtml(PLAYER_ALIASES[alias]) + '"></option>');
+  });
+  els.rosterNames.innerHTML = options.join("");
+}
+
+function showDropInNote(message){
+  els.dropInNoteText.textContent = message;
+  els.dropInNote.hidden = false;
+  showToast(message);
+}
+
+function renderDropInForm(){
+  document.querySelectorAll('[data-action="dropin-form-pool"]').forEach(function(chip){
+    chip.setAttribute("aria-pressed", String(chip.dataset.pool === dropInFormPool));
+  });
+  const value = clampExtRating(els.dropInRating.value);
+  document.querySelectorAll('[data-action="dropin-form-preset"]').forEach(function(chip){
+    chip.setAttribute("aria-pressed", String(Number(chip.dataset.value) === value));
+  });
+  els.dropInPinRow.innerHTML =
+    '<button type="button" class="ext-chip pin-chip" data-action="dropin-form-pin" data-team="auto" aria-pressed="' +
+      String(dropInFormPin == null) + '">Auto</button>' +
+    TEAM_DEFS.map(function(def,index){
+      return '<button type="button" class="ext-chip pin-chip" data-action="dropin-form-pin" data-team="' + index +
+        '" aria-pressed="' + String(dropInFormPin === index) + '">' +
+        '<span class="chip-dot" style="background:' + def.color + '" aria-hidden="true"></span>' + def.name + '</button>';
+    }).join("");
+}
+
+function updateDropInMatchNote(){
+  const match = findPlayerMatch(els.dropInName.value);
+  if(!match){
+    els.dropInMatchNote.hidden = true;
+    els.dropInMatchNote.textContent = "";
+    return;
+  }
+  els.dropInMatchNote.hidden = false;
+  els.dropInMatchNote.textContent = isExt(match)
+    ? match + " is already in the pool as " + (isDropIn(match) ? "a drop-in" : "an EXT") +
+      " — adding reuses that slot and sets them In for " + SESSION_LABELS[currentSession] + "."
+    : "Matched rostered player " + match + " — using their ratings (" +
+      formatAdj(BASE_RATINGS[match].adj) + ", " + SNAPSHOT.players[match].pool +
+      "). They'll be set In for " + SESSION_LABELS[currentSession] +
+      "; slider/pin only apply if you change them.";
+}
+
+function openDropInForm(){
+  dropInFormOpen = true;
+  dropInFormPool = "Men";
+  dropInFormPin = null;
+  dropInFormRatingDirty = false;
+  dropInFormPinDirty = false;
+  els.dropInName.value = "";
+  els.dropInRating.value = 0;
+  els.dropInRatingNum.value = 0;
+  els.dropInRating.setAttribute("aria-valuetext", "0");
+  els.dropInError.hidden = true;
+  els.dropInPanel.hidden = false;
+  els.addDropInBtn.setAttribute("aria-expanded", "true");
+  renderDropInForm();
+  updateDropInMatchNote();
+  els.dropInName.focus();
+}
+
+function closeDropInForm(){
+  dropInFormOpen = false;
+  els.dropInPanel.hidden = true;
+  els.addDropInBtn.setAttribute("aria-expanded", "false");
+}
+
+function setDropInStatus(name, status){
+  const def = dropInDef(name);
+  if(!def || DROPIN_CATEGORIES.indexOf(status) === -1) return;
+  const index = SESSION_DATES.indexOf(currentSession);
+  def.cats[index] = status;
+  placeInSessionList(name, currentSession, status);
+  if(status === "in") selectedBySession[currentSession].add(name);
+  else{
+    selectedBySession[currentSession].delete(name);
+    delete locks[name];
+    if(selectedSwap === name) selectedSwap = null;
+  }
+  poolStale = computePoolStale();
+  saveStore();
+  renderAll();
+  announce(name + " set to " + (status === "sub" ? "Bench" : status === "in" ? "In" : "Out") +
+    " for " + SESSION_LABELS[currentSession] + ".");
+}
+
+function removeDropIn(name){
+  if(!isDropIn(name)) return;
+  teams = teams.map(function(team){
+    return team.filter(function(other){ return other !== name; });
+  });
+  if(!teams.flat().length) teams = [];
+  delete locks[name];
+  if(selectedSwap === name) selectedSwap = null;
+  SESSION_DATES.forEach(function(date){
+    selectedBySession[date].delete(name);
+    if(extPins[date]) delete extPins[date][name];
+  });
+  delete tags[name];
+  delete extOverrides[name];
+  unregisterDropIn(name);
+  poolStale = computePoolStale();
+  saveStore();
+  renderAll();
+  showDropInNote("Removed drop-in " + name + ".");
+}
+
+function unlinkDropIn(name){
+  if(!linkedDropIns.has(name)) return;
+  linkedDropIns.delete(name);
+  clearRatingOverride(name);
+  SESSION_DATES.forEach(function(date){
+    if(extPins[date]) delete extPins[date][name];
+  });
+  poolStale = computePoolStale();
+  saveStore();
+  renderAll();
+  showDropInNote("Unlinked " + name + " — back to their real rating (" +
+    formatAdj(BASE_RATINGS[name].adj) + "), no pin.");
+}
+
+function submitDropIn(){
+  const rawName = els.dropInName.value.trim().replace(/\s+/g, " ");
+  const fail = function(message){
+    els.dropInError.textContent = message;
+    els.dropInError.hidden = false;
+    announce(message);
+    els.dropInName.focus();
+  };
+  if(!rawName) return fail("Give the drop-in a name first.");
+  if(rawName.length > DROPIN_NAME_MAX){
+    return fail("Names cap at " + DROPIN_NAME_MAX + " characters.");
+  }
+  const formRating = clampExtRating(els.dropInRating.value);
+  const match = findPlayerMatch(rawName);
+  let note;
+
+  if(match && isExt(match)){
+    // Existing EXT/drop-in: reuse the slot, never duplicate it.
+    if(isDropIn(match)){
+      const def = dropInDef(match);
+      def.cats[SESSION_DATES.indexOf(currentSession)] = "in";
+      placeInSessionList(match, currentSession, "in");
+    }
+    selectedBySession[currentSession].add(match);
+    if(dropInFormRatingDirty) setExtOverride(match, formRating);
+    if(dropInFormPinDirty) setExtPin(match, dropInFormPin);
+    note = match + " is already " + (isDropIn(match) ? "a drop-in" : "an EXT") +
+      " — reused that slot and set them In for " + SESSION_LABELS[currentSession] + ".";
+  }else if(match){
+    // Rostered player: link, don't duplicate. Real adj/skills/pool/tags
+    // apply; the form slider/pin only override if deliberately set.
+    linkedDropIns.add(match);
+    if(!tags[match]) tags[match] = [];
+    selectedBySession[currentSession].add(match);
+    if(dropInFormRatingDirty) setExtOverride(match, formRating);
+    if(dropInFormPinDirty) setExtPin(match, dropInFormPin);
+    note = "Matched rostered player " + match + " — using their ratings" +
+      (hasRatingOverride(match)
+        ? " with your " + formatAdj(extOverride(match)) + " override (real " +
+          formatAdj(BASE_RATINGS[match].adj) + ")"
+        : " (" + formatAdj(BASE_RATINGS[match].adj) + ")") +
+      ". Set In for " + SESSION_LABELS[currentSession] + ".";
+  }else{
+    if(!/^[\p{L}\p{N}][\p{L}\p{N} .'-]*$/u.test(rawName)){
+      return fail("Use letters, numbers, spaces, hyphens, or apostrophes in the name.");
+    }
+    if(dropIns.length >= DROPIN_MAX){
+      return fail("That's " + DROPIN_MAX + " drop-ins already — remove one first.");
+    }
+    const cats = SESSION_DATES.map(function(date){
+      return date === currentSession ? "in" : "out";
+    });
+    registerDropIn({name:rawName, pool:dropInFormPool, cats:cats});
+    tags[rawName] = [];
+    setExtOverride(rawName, formRating);
+    if(dropInFormPin != null) setExtPin(rawName, dropInFormPin);
+    selectedBySession[currentSession].add(rawName);
+    note = "Added drop-in " + rawName + " (" + dropInFormPool + ", " +
+      formatAdj(formRating) + (dropInFormPin != null ? ", pinned " + TEAM_DEFS[dropInFormPin].name : "") +
+      ") — In for " + SESSION_LABELS[currentSession] + ".";
+  }
+
+  poolStale = computePoolStale();
+  closeDropInForm();
+  saveStore();
+  renderAll();
+  showDropInNote(note);
 }
 
 document.addEventListener("click", function(event){
@@ -3125,6 +3705,49 @@ document.addEventListener("click", function(event){
     target.setAttribute("aria-expanded", String(insightOpen));
     const body = els.insightPanel.querySelector(".insight-body");
     if(body) body.hidden = !insightOpen;
+  }
+
+  if(action === "add-dropin-open"){
+    if(dropInFormOpen) closeDropInForm();
+    else openDropInForm();
+  }
+
+  if(action === "add-dropin-close") closeDropInForm();
+
+  if(action === "dismiss-dropin-note") els.dropInNote.hidden = true;
+
+  if(action === "dropin-form-pool"){
+    dropInFormPool = target.dataset.pool === "Women" ? "Women" : "Men";
+    renderDropInForm();
+  }
+
+  if(action === "dropin-form-preset"){
+    const value = clampExtRating(Number(target.dataset.value));
+    els.dropInRating.value = value;
+    els.dropInRatingNum.value = value;
+    els.dropInRating.setAttribute("aria-valuetext", formatAdj(value));
+    dropInFormRatingDirty = true;
+    renderDropInForm();
+  }
+
+  if(action === "dropin-form-pin"){
+    dropInFormPin = target.dataset.team === "auto" ? null : Number(target.dataset.team);
+    dropInFormPinDirty = true;
+    renderDropInForm();
+  }
+
+  if(action === "dropin-status") setDropInStatus(target.dataset.name, target.dataset.status);
+
+  if(action === "remove-dropin") removeDropIn(target.dataset.name);
+
+  if(action === "unlink-dropin") unlinkDropIn(target.dataset.name);
+
+  if(action === "clear-override"){
+    const name = target.dataset.name;
+    clearRatingOverride(name);
+    saveStore();
+    renderAll();
+    announce(name + " back to their real rating " + formatAdj(BASE_RATINGS[name].adj) + ".");
   }
 
   if(action === "toggle-player"){
@@ -3236,8 +3859,8 @@ document.addEventListener("click", function(event){
   if(action === "lock"){
     const name = target.dataset.name;
     const teamIndex = Number(target.dataset.team);
-    if(isExt(name)){
-      // For an EXT slot the lock button is the pin: lock = pin to this
+    if(hasManualControls(name)){
+      // For a manual slot the lock button is the pin: lock = pin to this
       // team (persisted for the session), unlock = back to Auto.
       const unpin = extPin(name) === teamIndex;
       setExtPin(name, unpin ? null : teamIndex);
@@ -3268,8 +3891,9 @@ document.addEventListener("click", function(event){
 // (re-rendering it would kill the drag and steal focus), while team
 // averages, the balance meter, and the Why panel recompute live.
 function syncExtRow(name, source){
-  const value = extOverride(name);
-  const row = els.poolSections.querySelector('[data-pool-row="' + name + '"]');
+  const value = manualRatingValue(name);
+  const row = Array.from(els.poolSections.querySelectorAll("[data-pool-row]"))
+    .filter(function(el){ return el.dataset.poolRow === name; })[0];
   if(row){
     const slider = row.querySelector("[data-ext-rating]");
     const number = row.querySelector("[data-ext-rating-num]");
@@ -3318,7 +3942,34 @@ document.addEventListener("change", function(event){
   syncExtRow(name, null);
   renderControls();
   renderTeams();
-  announce(displayName(name) + " rating set to " + formatAdj(extOverride(name)) + ".");
+  announce(displayName(name) + " rating set to " + formatAdj(manualRatingValue(name)) + ".");
+});
+
+els.dropInPanel.addEventListener("submit", function(event){
+  event.preventDefault();
+  submitDropIn();
+});
+
+els.dropInName.addEventListener("input", function(){
+  els.dropInError.hidden = true;
+  updateDropInMatchNote();
+});
+
+function syncDropInFormRating(source){
+  const raw = String(source.value).trim();
+  if(raw === "" || raw === "-" || raw === "+") return;
+  const value = clampExtRating(Number(raw));
+  if(source !== els.dropInRating) els.dropInRating.value = value;
+  if(source !== els.dropInRatingNum) els.dropInRatingNum.value = value;
+  els.dropInRating.setAttribute("aria-valuetext", formatAdj(value));
+  dropInFormRatingDirty = true;
+  renderDropInForm();
+}
+els.dropInRating.addEventListener("input", function(){ syncDropInFormRating(els.dropInRating); });
+els.dropInRatingNum.addEventListener("input", function(){ syncDropInFormRating(els.dropInRatingNum); });
+els.dropInRatingNum.addEventListener("change", function(){
+  els.dropInRatingNum.value = clampExtRating(Number(els.dropInRatingNum.value));
+  syncDropInFormRating(els.dropInRatingNum);
 });
 
 els.poolSearch.addEventListener("input", function(){
