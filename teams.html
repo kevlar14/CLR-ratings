@@ -151,6 +151,49 @@
   }
   .copy-btn:hover:not(:disabled){background:rgba(255,122,26,.22)}
   .copy-btn:disabled{opacity:.42;cursor:not-allowed}
+  .teams-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+  .share-btn{
+    min-height:46px;border:1px solid rgba(56,214,232,.65);border-radius:12px;padding:10px 16px;
+    background:rgba(56,214,232,.13);color:#d8f7fc;font-weight:900;white-space:nowrap;
+  }
+  .share-btn:hover{background:rgba(56,214,232,.22)}
+  .import-btn{min-height:46px}
+  .shared-banner{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    margin-bottom:14px;padding:12px 14px;border:1px solid rgba(56,214,232,.5);
+    background:rgba(56,214,232,.1);border-radius:14px;color:#d8f7fc;font-size:14.5px;line-height:1.45;
+  }
+  .shared-banner[hidden]{display:none}
+  .shared-banner strong{color:#fff}
+  .shared-banner-sub{color:var(--muted)}
+  .shared-banner-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .share-panel{
+    margin-bottom:14px;padding:15px 16px;background:linear-gradient(180deg,rgba(16,42,71,.92),rgba(10,26,45,.92));
+    border:1px solid rgba(56,214,232,.42);border-radius:var(--radius);
+  }
+  .share-panel[hidden]{display:none}
+  .share-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .share-panel-head h3{margin:0;font-size:18px}
+  .share-help{margin:7px 0 13px;color:var(--muted);font-size:14px;line-height:1.5}
+  .share-help strong{color:var(--ink)}
+  .share-label{display:block;margin:11px 0 6px;color:var(--faint);font-size:11.5px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
+  .share-row{display:flex;gap:8px;align-items:stretch}
+  .share-row input,.share-row textarea{
+    flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;background:#07182b;color:var(--ink);
+    padding:10px 12px;font-size:14px;
+  }
+  .share-row textarea{resize:vertical;min-height:46px;font-family:inherit}
+  .share-row textarea::placeholder{color:var(--faint)}
+  .share-row button{flex:0 0 auto}
+  .import-error{margin:9px 0 0;color:#ffb3aa;font-size:14px;line-height:1.4}
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);z-index:60;max-width:min(92vw,480px);padding:12px 18px;
+    border:1px solid rgba(94,224,138,.6);border-radius:999px;background:rgba(8,27,46,.97);
+    color:var(--ink);font-weight:850;font-size:14.5px;text-align:center;box-shadow:var(--shadow);
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
   .balance-card{
     margin-bottom:14px;padding:15px 16px 13px;background:linear-gradient(180deg,rgba(16,42,71,.92),rgba(10,26,45,.92));
     border:1px solid var(--line);border-radius:var(--radius);
@@ -357,9 +400,12 @@
     .controls-grid{grid-template-columns:1fr;gap:10px}
     .counter-main{font-size:24px}
     .segmented button{padding:7px 5px;font-size:14px}
-    .teams-head{align-items:flex-start}
+    .teams-head{align-items:flex-start;flex-wrap:wrap}
     .teams-head h2,.pool-head h2{font-size:23px}
-    .copy-btn{padding:9px 12px}
+    .teams-actions{justify-content:flex-start}
+    .copy-btn,.share-btn{padding:9px 12px}
+    .share-row{flex-direction:column}
+    .share-row button{width:100%}
     .balance-top{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
     .balance-note{text-align:left;margin-top:3px}
     .pool-tools{align-items:stretch}
@@ -375,7 +421,7 @@
   }
   @media print{
     body{background:#fff;color:#111}
-    .control-deck,.view-tabs,.copy-btn,.lock-btn,.pool-tools,.pool-actions,.back-link,.how-card{display:none!important}
+    .control-deck,.view-tabs,.copy-btn,.share-btn,.import-btn,.share-panel,.shared-banner,.toast,.lock-btn,.pool-tools,.pool-actions,.back-link,.how-card{display:none!important}
     .team-card,.balance-card{break-inside:avoid;box-shadow:none}
   }
 </style>
@@ -427,13 +473,44 @@
 
   <main>
     <section class="panel" id="panel-teams" role="tabpanel" aria-labelledby="tab-teams">
+      <div class="shared-banner" id="shared-banner" role="status" hidden>
+        <div><strong>Viewing a shared comp</strong> — edits are yours; Share again to send your version.
+          <span class="shared-banner-sub">Collaboration is link ping-pong: tweak or re-roll, hit Share teams, send the new link back.</span></div>
+        <div class="shared-banner-actions">
+          <button type="button" class="small-btn" data-action="reset-defaults">Reset to sheet defaults</button>
+          <button type="button" class="small-btn" data-action="dismiss-shared">Dismiss</button>
+        </div>
+      </div>
+
       <div class="teams-head">
         <div>
           <h2 id="teams-title">Monday teams</h2>
           <p>Tap a player, then another player to swap. Lock anyone who needs to stay put on a re-roll.</p>
         </div>
-        <button type="button" class="copy-btn" id="copy-btn" data-action="copy">Copy teams</button>
+        <div class="teams-actions">
+          <button type="button" class="share-btn" id="share-btn" data-action="share" aria-expanded="false" aria-controls="share-panel">Share teams</button>
+          <button type="button" class="copy-btn" id="copy-btn" data-action="copy">Copy teams</button>
+          <button type="button" class="small-btn import-btn" id="import-btn" data-action="import-toggle" aria-expanded="false" aria-controls="share-panel">Import</button>
+        </div>
       </div>
+
+      <section class="share-panel" id="share-panel" aria-label="Share or import a team comp" hidden>
+        <div class="share-panel-head">
+          <h3>Share / import comp</h3>
+          <button type="button" class="small-btn" data-action="close-share-panel">Close</button>
+        </div>
+        <p class="share-help">Anyone opening your link sees <strong>these exact teams</strong> — session, pool, locks, role tags, and EXT ratings/pins included. They can swap, re-roll, or edit the pool, then <strong>Share again</strong> to send their version back. No live sync: the link <em>is</em> the comp.</p>
+        <label class="share-label" for="share-link">Share link</label>
+        <div class="share-row">
+          <input id="share-link" type="text" readonly autocomplete="off" spellcheck="false" aria-label="Share link — tap to select, Share teams copies it">
+        </div>
+        <label class="share-label" for="import-text">Import a comp</label>
+        <div class="share-row">
+          <textarea id="import-text" rows="2" placeholder="Paste a share link (or just its code)…" autocomplete="off" spellcheck="false"></textarea>
+          <button type="button" class="copy-btn" data-action="import-comp">Import comp</button>
+        </div>
+        <p class="import-error" id="import-error" role="alert" hidden>That link/code didn’t parse — check you pasted the whole thing, then try again.</p>
+      </section>
 
       <div class="balance-card" id="balance-card" aria-live="polite"></div>
       <div id="insight-panel"></div>
@@ -457,7 +534,7 @@
         <button type="button" class="small-btn" data-action="reset-pool" id="reset-pool-btn-2">Reset this session’s pool</button>
         <button type="button" class="small-btn" data-action="reset-tags" id="reset-tags-btn">Reset role tags to rating defaults</button>
       </div>
-      <p class="save-note">Pool choices, role tags, EXT rating overrides, and EXT team pins save on this device. First-run tags come from the top eight Setting, Blocking, and Digging ratings.</p>
+      <p class="save-note">Pool choices, role tags, EXT rating overrides, EXT team pins, and the current teams save on this device. First-run tags come from the top eight Setting, Blocking, and Digging ratings.</p>
     </section>
   </main>
 
@@ -470,7 +547,8 @@
         <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
         <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
         <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 14) for Dec 14 and Dec 21, with subs on the bench to fill up to 30. Jeff and Son (EXT) are in by default on Dec 14 and out on Dec 21, so Dec 14 starts at 26 in and pulling the 4 bench subs makes a perfect 30. Tap players in or out for late changes, then re-roll.</li>
-        <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once.</li>
+        <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once. Copy teams stays clean for WhatsApp; sharing a comp is the separate Share teams button.</li>
+        <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, and EXT rating overrides/pins — into the link itself. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you, and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, and average, unpinned EXTs.</li>
         <li><strong>The insight notes</strong> recompute live when you swap players — including the random-draw baseline, which is simulated from the same pool and team sizes.</li>
       </ul>
     </div>
@@ -483,6 +561,7 @@
   </footer>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sr-only" id="live-region" aria-live="polite"></div>
 
 <script>
@@ -1276,6 +1355,15 @@ const ROLES = [
   {key:"MB", label:"MB", skill:"Blocking"},
   {key:"L", label:"Libero", skill:"Digging"}
 ];
+const ROLE_BITS = {S:1, MB:2, L:4};
+// Share/import: the whole comp travels in the link hash (#c=...), players
+// referenced by snapshot index so the URL stays reasonable. Share links
+// point at the public Matchmaker page so recipients land on the same tool.
+const SESSION_DATES = Object.keys(SNAPSHOT.sessions);
+const PLAYER_ORDER = Object.keys(SNAPSHOT.players);
+const PLAYER_INDEX = {};
+PLAYER_ORDER.forEach(function(name,index){ PLAYER_INDEX[name] = index; });
+const SHARE_BASE_URL = "https://kevlar14.github.io/CLR-ratings/teams.html";
 const STORAGE_KEY = "raider-matchmaker:v1";
 // Bump when the embedded attendance snapshot changes: saved session pools
 // from an older snapshot are discarded so the new sheet defaults apply,
@@ -1294,6 +1382,14 @@ const els = {
   poolTabCount: document.getElementById("pool-tab-count"),
   teamsTitle: document.getElementById("teams-title"),
   copyBtn: document.getElementById("copy-btn"),
+  shareBtn: document.getElementById("share-btn"),
+  importBtn: document.getElementById("import-btn"),
+  sharedBanner: document.getElementById("shared-banner"),
+  sharePanel: document.getElementById("share-panel"),
+  shareLink: document.getElementById("share-link"),
+  importText: document.getElementById("import-text"),
+  importError: document.getElementById("import-error"),
+  toast: document.getElementById("toast"),
   balanceCard: document.getElementById("balance-card"),
   insightPanel: document.getElementById("insight-panel"),
   staleBar: document.getElementById("stale-bar"),
@@ -1361,6 +1457,11 @@ let poolFilter = "";
 let resetTagsArmed = false;
 let copyTimer = null;
 let insightOpen = true;
+// True while the on-screen comp came from a share link (banner shows
+// until dismissed or reset to sheet defaults). Persisted with the comp.
+let sharedComp = false;
+let sharePanelOpen = false;
+let toastTimer = null;
 
 function normalizeTags(saved){
   const normalized = {};
@@ -1402,7 +1503,19 @@ function saveStore(){
       pools: pools,
       teamCount: teamCount,
       extOverrides: extOverrides,
-      extPins: extPins
+      extPins: extPins,
+      // The current comp persists too, so an imported share link (hash
+      // cleared after import) survives a reload on this device.
+      session: currentSession,
+      sharedComp: sharedComp,
+      comp: {
+        teams: teams.map(function(team){
+          return team.map(function(name){ return PLAYER_INDEX[name]; });
+        }),
+        locks: Object.keys(locks).map(function(name){
+          return [PLAYER_INDEX[name], locks[name]];
+        })
+      }
     }));
   }catch(error){
     /* The tool still works for this visit if storage is unavailable. */
@@ -1596,7 +1709,17 @@ function renderControls(){
   els.generateBtn.textContent = hasGenerated ? "↻ Re-roll teams ♥" : "♥ Generate teams";
   els.generateBtn.classList.toggle("needs-roll", poolStale);
   els.copyBtn.disabled = !teams.length || poolStale;
+  els.sharedBanner.hidden = !sharedComp;
+  els.shareBtn.setAttribute("aria-expanded", String(sharePanelOpen));
+  els.importBtn.setAttribute("aria-expanded", String(sharePanelOpen));
+  // Keep the share link current while the panel is open, so edits made
+  // with it open are what the next copy/send actually carries.
+  if(sharePanelOpen) updateSharePanelLink();
   renderWarnings();
+  // Every state change funnels through a render, so persisting here
+  // keeps pools/tags/EXT/comp on this device always in step — an
+  // imported comp survives reload, and so does your latest edit.
+  saveStore();
 }
 
 function shortageWarnings(){
@@ -2544,6 +2667,348 @@ function copyTeams(){
   }
 }
 
+// ---- Share / import team comps (URL hash state, no backend) ----
+// Payload v1, players by snapshot index, base64url(JSON):
+//   s  session date            p  selected pool indices per session
+//   t  team rosters (indices)  l  locks [[player, team], ...]
+//   x  EXT overrides [[player, adj], ...] (all EXTs, even 0, so an
+//      import fully overrides the recipient's previous EXT settings)
+//   xp EXT pins per session [[[player, team], ...], ...]
+//   g  role-tag bitmask per player (S=1, MB=2, L=4)
+// Bench/out for non-selected players comes from the session snapshot.
+function base64UrlEncode(text){
+  return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64UrlDecode(code){
+  let base64 = code.replace(/-/g, "+").replace(/_/g, "/");
+  while(base64.length % 4) base64 += "=";
+  return atob(base64);
+}
+
+function encodeComp(){
+  const payload = {
+    v: 1,
+    s: currentSession,
+    p: SESSION_DATES.map(function(date){
+      return Array.from(selectedBySession[date])
+        .map(function(name){ return PLAYER_INDEX[name]; })
+        .sort(function(a,b){ return a - b; });
+    }),
+    t: teams.length ? teams.map(function(team){
+      return team.map(function(name){ return PLAYER_INDEX[name]; });
+    }) : null,
+    l: Object.keys(locks).map(function(name){
+      return [PLAYER_INDEX[name], locks[name]];
+    }),
+    x: PLAYER_ORDER.filter(isExt).map(function(name){
+      return [PLAYER_INDEX[name], extOverride(name)];
+    }),
+    xp: SESSION_DATES.map(function(date){
+      return Object.keys(extPins[date] || {}).map(function(name){
+        return [PLAYER_INDEX[name], extPins[date][name]];
+      });
+    }),
+    g: PLAYER_ORDER.map(function(name){
+      return (tags[name] || []).reduce(function(mask,key){
+        return mask | (ROLE_BITS[key] || 0);
+      }, 0);
+    })
+  };
+  return base64UrlEncode(JSON.stringify(payload));
+}
+
+function shareUrl(){
+  return SHARE_BASE_URL + "#c=" + encodeComp();
+}
+
+// Accepts a full share link, a bare #c=... fragment, or just the code.
+function extractCompCode(text){
+  if(!text) return null;
+  const match = String(text).match(/[#?&]c=([A-Za-z0-9_-]+)/);
+  if(match) return match[1];
+  const trimmed = String(text).trim();
+  return /^[A-Za-z0-9_-]{8,}$/.test(trimmed) ? trimmed : null;
+}
+
+// Defensive decode: anything malformed returns null and the caller
+// loads defaults / shows the import error. Unknown fields are ignored
+// by applyComp, which sanitizes every field it does read.
+function decodeComp(code){
+  try{
+    const payload = JSON.parse(base64UrlDecode(code));
+    if(!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+    if(payload.v !== 1) return null;
+    return payload;
+  }catch(error){
+    return null;
+  }
+}
+
+function validPlayerIndex(value){
+  return Number.isInteger(value) && value >= 0 && value < PLAYER_ORDER.length;
+}
+
+// Index list -> player names, dropping out-of-range and duplicates
+// (seen is shared across teams so nobody lands on two teams).
+function sanitizeIndexList(list, seen){
+  if(!Array.isArray(list)) return null;
+  const names = [];
+  list.forEach(function(value){
+    if(validPlayerIndex(value) && !seen.has(value)){
+      seen.add(value);
+      names.push(PLAYER_ORDER[value]);
+    }
+  });
+  return names;
+}
+
+function sanitizeTeams(raw){
+  if(!Array.isArray(raw) || raw.length !== TEAM_COUNT) return null;
+  const seen = new Set();
+  const cleaned = raw.map(function(team){ return sanitizeIndexList(team, seen); });
+  if(cleaned.some(function(team){ return team === null; })) return null;
+  if(cleaned.flat().length === 0) return null;
+  return cleaned.map(sortTeam);
+}
+
+function sanitizeLocks(raw, cleanedTeams){
+  const cleaned = {};
+  if(!Array.isArray(raw)) return cleaned;
+  raw.forEach(function(entry){
+    if(!Array.isArray(entry)) return;
+    const playerIndex = entry[0];
+    const teamIndex = entry[1];
+    if(!validPlayerIndex(playerIndex)) return;
+    if(!Number.isInteger(teamIndex) || teamIndex < 0 || teamIndex >= TEAM_COUNT) return;
+    const name = PLAYER_ORDER[playerIndex];
+    // A lock only counts if the player is actually on that team.
+    if(cleanedTeams[teamIndex] && cleanedTeams[teamIndex].indexOf(name) !== -1){
+      cleaned[name] = teamIndex;
+    }
+  });
+  return cleaned;
+}
+
+function computePoolStale(){
+  if(!teams.length) return false;
+  const flat = teams.flat();
+  const selected = selectedBySession[currentSession];
+  if(flat.length !== selected.size) return true;
+  if(flat.some(function(name){ return !selected.has(name); })) return true;
+  // A pin that disagrees with the current roster needs a re-roll.
+  return flat.some(function(name){
+    if(!isExt(name)) return false;
+    const pin = extPin(name);
+    if(pin == null) return false;
+    return teams.findIndex(function(team){ return team.indexOf(name) !== -1; }) !== pin;
+  });
+}
+
+// Applies a decoded comp over whatever this device had: session, pools,
+// tags, EXT overrides/pins, teams, and locks all come from the link.
+function applyComp(payload){
+  if(SESSION_DATES.indexOf(payload.s) !== -1) currentSession = payload.s;
+
+  if(Array.isArray(payload.p)){
+    SESSION_DATES.forEach(function(date,index){
+      const names = sanitizeIndexList(payload.p[index], new Set());
+      if(names) selectedBySession[date] = new Set(names);
+    });
+  }
+
+  if(Array.isArray(payload.g)){
+    tagsTouched = true;
+    PLAYER_ORDER.forEach(function(name,index){
+      const mask = payload.g[index];
+      if(Number.isInteger(mask) && mask >= 0 && mask <= 7){
+        tags[name] = ROLES.filter(function(role){
+          return (mask & ROLE_BITS[role.key]) !== 0;
+        }).map(function(role){ return role.key; });
+      }
+    });
+  }
+
+  if(Array.isArray(payload.x)){
+    PLAYER_ORDER.filter(isExt).forEach(function(name){ setExtOverride(name, 0); });
+    payload.x.forEach(function(entry){
+      if(!Array.isArray(entry) || !validPlayerIndex(entry[0])) return;
+      const name = PLAYER_ORDER[entry[0]];
+      if(isExt(name)) setExtOverride(name, entry[1]);
+    });
+  }
+
+  if(Array.isArray(payload.xp)){
+    SESSION_DATES.forEach(function(date,index){
+      extPins[date] = {};
+      if(!Array.isArray(payload.xp[index])) return;
+      payload.xp[index].forEach(function(entry){
+        if(!Array.isArray(entry) || !validPlayerIndex(entry[0])) return;
+        const name = PLAYER_ORDER[entry[0]];
+        const teamIndex = entry[1];
+        if(isExt(name) && Number.isInteger(teamIndex) &&
+           teamIndex >= 0 && teamIndex < TEAM_COUNT){
+          extPins[date][name] = teamIndex;
+        }
+      });
+    });
+  }
+
+  const cleanedTeams = sanitizeTeams(payload.t);
+  teams = cleanedTeams || [];
+  locks = sanitizeLocks(payload.l, teams);
+  // Exact teams win over the pool list: anyone rostered is in.
+  teams.flat().forEach(function(name){
+    selectedBySession[currentSession].add(name);
+  });
+  selectedSwap = null;
+  hasGenerated = teams.length > 0;
+  poolStale = computePoolStale();
+  sharedComp = true;
+  currentView = "teams";
+  renderAll();
+  if(!teams.length) generateTeams();
+  announce("Shared comp loaded for " + SESSION_LABELS[currentSession] +
+    ". Edits are yours — Share again to send your version.");
+}
+
+function importFromHash(){
+  const code = extractCompCode(window.location.hash);
+  if(!code) return false;
+  const payload = decodeComp(code);
+  if(!payload) return false; // Malformed hash: ignore, load defaults.
+  applyComp(payload);
+  // Clear the hash so a reload keeps the imported comp from local
+  // storage instead of re-importing (and wiping edits made since).
+  try{
+    window.history.replaceState(null, "",
+      window.location.pathname + window.location.search);
+  }catch(error){ /* Hash stays; import still applied for this visit. */ }
+  return true;
+}
+
+// Restore the comp this device last had (imported or generated).
+function restoreSavedComp(){
+  if(!store.comp || typeof store.comp !== "object") return false;
+  const cleanedTeams = sanitizeTeams(store.comp.teams);
+  if(!cleanedTeams) return false;
+  if(SESSION_DATES.indexOf(store.session) !== -1) currentSession = store.session;
+  teams = cleanedTeams;
+  locks = sanitizeLocks(store.comp.locks, teams);
+  sharedComp = Boolean(store.sharedComp);
+  selectedSwap = null;
+  hasGenerated = true;
+  poolStale = computePoolStale();
+  return true;
+}
+
+function showToast(message){
+  els.toast.textContent = message;
+  els.toast.classList.add("show");
+  announce(message);
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(function(){
+    els.toast.classList.remove("show");
+  }, 2800);
+}
+
+function copyToClipboard(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text)
+      .then(function(){ return true; })
+      .catch(function(){ return fallbackCopy(text); });
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+
+function updateSharePanelLink(){
+  const url = shareUrl();
+  if(els.shareLink.value !== url) els.shareLink.value = url;
+}
+
+function openSharePanel(focusImport){
+  sharePanelOpen = true;
+  els.sharePanel.hidden = false;
+  updateSharePanelLink();
+  els.shareBtn.setAttribute("aria-expanded", "true");
+  els.importBtn.setAttribute("aria-expanded", "true");
+  if(focusImport) els.importText.focus();
+}
+
+function closeSharePanel(){
+  sharePanelOpen = false;
+  els.sharePanel.hidden = true;
+  els.shareBtn.setAttribute("aria-expanded", "false");
+  els.importBtn.setAttribute("aria-expanded", "false");
+}
+
+function shareTeams(){
+  openSharePanel(false);
+  const url = shareUrl();
+  els.shareLink.value = url;
+  if(navigator.share){
+    navigator.share({
+      title: "♥ Raider Rater Matchmaker ♥",
+      text: "Teams for " + SESSION_LABELS[currentSession] +
+        " — open to view or tweak, then Share again to send your version.",
+      url: url
+    }).then(function(){
+      showToast("Link shared — they’ll see these exact teams.");
+    }).catch(function(error){
+      // Dismissing the share sheet is not an error; the panel below
+      // still holds the link for a manual copy.
+      if(error && error.name === "AbortError") return;
+      copyLink();
+    });
+  }else{
+    copyLink();
+  }
+}
+
+function copyLink(){
+  updateSharePanelLink();
+  copyToClipboard(els.shareLink.value).then(function(ok){
+    showToast(ok
+      ? "Link copied — send it to collaborate."
+      : "Copy blocked — copy the link in the panel by hand.");
+  });
+}
+
+function importCompFromText(){
+  const code = extractCompCode(els.importText.value);
+  const payload = code ? decodeComp(code) : null;
+  if(!payload){
+    els.importError.hidden = false;
+    announce("That link or code did not parse. Check you pasted the whole thing.");
+    return;
+  }
+  els.importError.hidden = true;
+  els.importText.value = "";
+  applyComp(payload);
+  openSharePanel(false);
+  showToast("Comp imported — edits are yours; Share again to send your version.");
+}
+
+function resetToSheetDefaults(){
+  SESSION_DATES.forEach(function(date){
+    selectedBySession[date] = new Set(SNAPSHOT.sessions[date].in);
+    extPins[date] = {};
+  });
+  tags = defaultTags();
+  tagsTouched = false;
+  PLAYER_ORDER.filter(isExt).forEach(function(name){ setExtOverride(name, 0); });
+  locks = {};
+  selectedSwap = null;
+  sharedComp = false;
+  poolStale = false;
+  resetTagsArmed = false;
+  document.getElementById("reset-tags-btn").textContent =
+    "Reset role tags to rating defaults";
+  renderAll();
+  generateTeams();
+  showToast("Reset to sheet defaults.");
+}
+
 function swapPlayers(first, second){
   let firstTeam = -1, secondTeam = -1, firstIndex = -1, secondIndex = -1;
   teams.forEach(function(team,index){
@@ -2616,6 +3081,25 @@ document.addEventListener("click", function(event){
   }
 
   if(action === "copy") copyTeams();
+
+  if(action === "share") shareTeams();
+
+  if(action === "import-toggle"){
+    if(sharePanelOpen) closeSharePanel();
+    else openSharePanel(true);
+  }
+
+  if(action === "close-share-panel") closeSharePanel();
+
+  if(action === "import-comp") importCompFromText();
+
+  if(action === "reset-defaults") resetToSheetDefaults();
+
+  if(action === "dismiss-shared"){
+    sharedComp = false;
+    saveStore();
+    renderControls();
+  }
 
   if(action === "toggle-insight"){
     insightOpen = !insightOpen;
@@ -2823,10 +3307,31 @@ els.poolSearch.addEventListener("input", function(){
   renderPool();
 });
 
-// Migrate a saved team count from before the fixed 5-team format.
-if(store.teamCount !== TEAM_COUNT) saveStore();
-renderAll();
-generateTeams();
+els.importText.addEventListener("keydown", function(event){
+  if(event.key === "Enter" && !event.shiftKey){
+    event.preventDefault();
+    importCompFromText();
+  }
+});
+
+els.shareLink.addEventListener("click", function(){
+  els.shareLink.select();
+});
+
+// A pasted share link in an already-open tab imports on hash change.
+window.addEventListener("hashchange", function(){ importFromHash(); });
+
+// Load order: a share link (#c=...) wins over this device's saved state;
+// otherwise restore the last comp saved here; otherwise generate fresh.
+// (Saving on render also migrates a pre-5-team saved teamCount to 5.)
+if(!importFromHash()){
+  if(restoreSavedComp()){
+    renderAll();
+  }else{
+    renderAll();
+    generateTeams();
+  }
+}
 </script>
 </body>
 </html>
