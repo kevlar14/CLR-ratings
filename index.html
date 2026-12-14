@@ -470,9 +470,12 @@
         border-radius: var(--radius);
         padding: 20px 16px 18px;
         box-shadow: var(--shadow);
-        /* Vertical touches scroll the page; only clearly-horizontal
-           drags are captured as swipe votes (see the swipe handler). */
-        touch-action: pan-y;
+        /* Touches starting on the card are gesture territory in every
+           direction (left/right pick, down Tie, up Don't know — see
+           the swipe handler), so the browser must not claim them for
+           scrolling. The page still scrolls from anywhere off the
+           card. */
+        touch-action: none;
         transition: transform 0.25s ease;
         will-change: transform;
         cursor: grab;
@@ -503,6 +506,12 @@
       }
       .drag-tag.tag-left { left: 12px; }
       .drag-tag.tag-right { right: 12px; }
+      /* Vertical-swipe tag (Tie / Don't know), centered on the edge
+         the card is being pulled toward. */
+      .drag-tag.tag-vert { left: 50%; transform: translateX(-50%); }
+      .drag-tag.tag-vert.tag-down { top: 14px; bottom: auto; }
+      .drag-tag.tag-vert.tag-up { top: auto; bottom: 14px; }
+      .match-card.swipe-armed .drag-tag.tag-vert { transform: translateX(-50%) scale(1.12); }
       @media (prefers-reduced-motion: reduce) {
         .drag-tag { transition: none; }
       }
@@ -1242,7 +1251,7 @@
 
         <!-- Before first deal -->
         <div class="deal-card" id="dealCard">
-          <p>One skill — or, about 1 deal in 4, a fun superlative — and two players. Swipe left or right to pick a player — or tap your pick — and it's recorded right here, no form to fill out. Tie and Don’t know are buttons under the card.</p>
+          <p>One skill — or, about 1 deal in 4, a fun superlative — and two players. Swipe left or right to pick a player, down for Tie, up for Don’t know — or tap your pick — and it's recorded right here, no form to fill out.</p>
           <button type="button" class="btn-deal" id="dealBtn">Deal a matchup</button>
         </div>
 
@@ -1257,6 +1266,7 @@
           <div class="match-card" id="matchCard">
             <span class="drag-tag tag-left" id="dragTagA" aria-hidden="true"></span>
             <span class="drag-tag tag-right" id="dragTagB" aria-hidden="true"></span>
+            <span class="drag-tag tag-vert tag-down" id="dragTagV" aria-hidden="true"></span>
             <div style="text-align:center;"><span class="super-tag" id="superTag" hidden>★ Superlative</span><span class="pool-tag" id="poolTag"></span></div>
             <div class="skill-block" id="skillBlock">
               <p class="skill-q" id="skillQ">Who's better at</p>
@@ -1278,9 +1288,9 @@
               </button>
             </div>
             <div class="swipe-hint">
-              <span class="hint-side"><span class="hint-arrow" aria-hidden="true">◀</span> Swipe for <span class="hint-name" id="hintA"></span></span>
-              <span class="hint-mid">or tap a player</span>
-              <span class="hint-side hint-r"><span class="hint-name" id="hintB"></span> · swipe <span class="hint-arrow" aria-hidden="true">▶</span></span>
+              <span class="hint-side"><span class="hint-arrow" aria-hidden="true">◀</span> <span class="hint-name" id="hintA"></span></span>
+              <span class="hint-mid"><span class="hint-arrow" aria-hidden="true">▼</span> Tie · <span class="hint-arrow" aria-hidden="true">▲</span> Don’t know</span>
+              <span class="hint-side hint-r"><span class="hint-name" id="hintB"></span> <span class="hint-arrow" aria-hidden="true">▶</span></span>
             </div>
             <p class="sent-note" id="sentNote">✓ Recorded</p>
             <p class="fallback-note">Pick not recording? <a id="fallbackLink" href="#" target="_blank" rel="noopener">Open the form for this matchup instead</a></p>
@@ -1303,7 +1313,7 @@
 
       <p class="foot">Raider Rater · Raiders Season 7 · 41 players · 8 skills · 33 superlatives<br />Ratings land in the rankings at the morning sync. Every 50 ratings earns a fun fact; every 200 earns a Rating Reveal.</p>
 
-      <p class="how-note">Swipe left for the player on the left, right for the player on the right — it takes a firm, mostly-horizontal swipe, so scrolling past the card never votes by accident — or just tap your pick. Tie and Don’t know are the buttons under the card. On a keyboard: ← left player, → right player, ↓ tie, ↑ Don’t know (the pair isn’t marked, so it can come back later), D for Hide (the pair is marked as seen, so it won’t come back on this device). Each pick waits about 8 seconds before it's sent, and the Undo button can retract it during that window. Vote anonymously or with your name, and use “Players to leave out” to keep anyone — including yourself — out of your matchups either way. Matchups land in the rankings at the morning sync.</p>
+      <p class="how-note">Swipe left for the player on the left, right for the player on the right, down for Tie, up for Don’t know — it takes a firm, clearly-directional swipe, so a short or diagonal drag snaps back without voting — or just tap your pick. Touches that start on the card are for swiping; scroll the page from anywhere else. On a keyboard: ← left player, → right player, ↓ tie, ↑ Don’t know (the pair isn’t marked, so it can come back later), D for Hide (the pair is marked as seen, so it won’t come back on this device). Each pick waits about 8 seconds before it's sent, and the Undo button can retract it during that window. Vote anonymously or with your name, and use “Players to leave out” to keep anyone — including yourself — out of your matchups either way. Matchups land in the rankings at the morning sync.</p>
     </div>
 
     <!-- Background submit: posts the pick to the form's response endpoint into a hidden iframe, so the rater never leaves this page -->
@@ -1984,6 +1994,7 @@
         hintB: document.getElementById("hintB"),
         tagA: document.getElementById("dragTagA"),
         tagB: document.getElementById("dragTagB"),
+        tagV: document.getElementById("dragTagV"),
         submitForm: document.getElementById("submitForm"),
         submitFrame: document.getElementById("submitFrame"),
         fRater: document.getElementById("fRater"),
@@ -2543,13 +2554,17 @@
         updateOmitUI();
       });
       els.dealBtn.addEventListener("click", deal);
-      els.hideBtn.addEventListener("click", hideCurrent);
-      els.dkBtn.addEventListener("click", dontKnowCurrent);
+      // suppressClick guards: a swipe drag that ends over one of
+      // these controls (or the fallback link) must not click it on
+      // release — only a real tap votes.
+      els.hideBtn.addEventListener("click", function () { if (!suppressClick) hideCurrent(); });
+      els.dkBtn.addEventListener("click", function () { if (!suppressClick) dontKnowCurrent(); });
+      els.fallbackLink.addEventListener("click", function (e) { if (suppressClick) e.preventDefault(); });
       els.undoBtn.addEventListener("click", undoLastPick);
 
       els.cardA.addEventListener("click", function () { if (!suppressClick) submitMatchup("Player A"); });
       els.cardB.addEventListener("click", function () { if (!suppressClick) submitMatchup("Player B"); });
-      els.tieBtn.addEventListener("click", function () { submitMatchup("About equal"); });
+      els.tieBtn.addEventListener("click", function () { if (!suppressClick) submitMatchup("About equal"); });
 
       // ---- Hotkeys: ← Player A, → Player B, ↓ Tie, ↑ Don't know, D Hide ----
       document.addEventListener("keydown", function (e) {
@@ -2569,19 +2584,27 @@
         else hideCurrent();
       });
 
-      // ---- Swipe to pick: left = Player A, right = Player B ----
-      // Safeguards against accidental votes while navigating: the card
-      // is touch-action: pan-y, so vertical touches scroll the page
-      // instead of dragging the card; a swipe only locks on when it's
-      // clearly horizontal, only commits past a firm distance, and
-      // touches starting at the screen edges (iOS back/forward
-      // gestures) never start one. Tie / Don't know live on the
-      // buttons under the card (and the ↓ / ↑ keys).
-      var dragState = null;   // {id, x, y, dx, dy, locked, dead}
+      // ---- Swipe to pick: left = Player A, right = Player B,
+      //      down = Tie, up = Don't know ----
+      // (Same mapping as the ← → ↓ ↑ hotkeys; Hide stays on its
+      // button and the D key.)
+      // Safeguards against accidental votes while navigating: the
+      // card is touch-action: none, so touches starting on it are
+      // gesture territory in every direction and the page scrolls
+      // from anywhere else; a swipe only locks on when it's clearly
+      // along one axis (|dx| or |dy| beating the other by
+      // SWIPE_RATIO), only commits past a firm distance, snaps back
+      // below it, and touches starting at the screen edges (iOS
+      // back/forward gestures) never start one. A committed Tie goes
+      // through submitMatchup like any pick, so the ~8s Undo window
+      // covers it; Don't know submits nothing and marks nothing, so
+      // the pair can come back later.
+      var dragState = null;   // {id, x, y, dx, dy, axis, dead}
       var suppressClick = false;
-      var SWIPE_RATIO = 1.8;  // |dx| must beat |dy| by this much to count as horizontal
+      var SWIPE_RATIO = 1.8;  // dominant axis must beat the other by this much
       var SWIPE_SLOP = 12;    // px of travel before the gesture's direction is judged
       var EDGE_DEAD = 24;     // px at each screen edge where touches never start a swipe
+      var VERTICAL_THRESHOLD = 110; // px of vertical travel to commit Tie / Don't know
 
       function swipeThreshold() {
         // ~28% of the card's width: floored so a short brush never
@@ -2590,16 +2613,30 @@
       }
 
       function swipeArmed() {
-        return !!dragState && dragState.locked &&
-          Math.abs(dragState.dx) >= swipeThreshold() &&
-          Math.abs(dragState.dx) > SWIPE_RATIO * Math.abs(dragState.dy);
+        if (!dragState || !dragState.axis) return false;
+        if (dragState.axis === "h") {
+          return Math.abs(dragState.dx) >= swipeThreshold() &&
+            Math.abs(dragState.dx) > SWIPE_RATIO * Math.abs(dragState.dy);
+        }
+        return Math.abs(dragState.dy) >= VERTICAL_THRESHOLD &&
+          Math.abs(dragState.dy) > SWIPE_RATIO * Math.abs(dragState.dx);
       }
 
       function setTagOpacity() {
-        var dx = dragState && dragState.locked ? dragState.dx : 0;
+        var axis = dragState ? dragState.axis : null;
+        var dx = axis === "h" ? dragState.dx : 0;
+        var dy = axis === "v" ? dragState.dy : 0;
         var t = swipeThreshold();
         els.tagA.style.opacity = dx < 0 ? Math.min(1, -dx / t) : 0;
         els.tagB.style.opacity = dx > 0 ? Math.min(1, dx / t) : 0;
+        if (axis === "v" && dy !== 0) {
+          els.tagV.textContent = dy > 0 ? "▼ Tie" : "▲ Don’t know";
+          els.tagV.classList.toggle("tag-down", dy > 0);
+          els.tagV.classList.toggle("tag-up", dy < 0);
+          els.tagV.style.opacity = Math.min(1, Math.abs(dy) / VERTICAL_THRESHOLD);
+        } else {
+          els.tagV.style.opacity = 0;
+        }
         // Armed = releasing now votes; the tag pops and the card
         // border lights up so deliberate voters can feel the line.
         els.matchCard.classList.toggle("swipe-armed", swipeArmed());
@@ -2608,6 +2645,7 @@
       function clearTags() {
         els.tagA.style.opacity = 0;
         els.tagB.style.opacity = 0;
+        els.tagV.style.opacity = 0;
         els.matchCard.classList.remove("swipe-armed");
       }
 
@@ -2622,58 +2660,74 @@
       els.matchCard.addEventListener("pointerdown", function (e) {
         if (!current || dragState) return;
         // Edge dead zones: a touch starting at the screen edge is a
-        // navigation gesture, never a vote.
-        if (e.pointerType !== "mouse" &&
-            (e.clientX < EDGE_DEAD || e.clientX > window.innerWidth - EDGE_DEAD)) return;
-        dragState = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, locked: false, dead: false };
+        // navigation gesture, never a vote. It's still tracked as a
+        // dead drag so releasing it over a player card can't fall
+        // through to a tap vote (touch-action: none means the
+        // browser won't suppress that click for us anymore).
+        var edge = e.pointerType !== "mouse" &&
+          (e.clientX < EDGE_DEAD || e.clientX > window.innerWidth - EDGE_DEAD);
+        dragState = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, axis: null, dead: edge };
       });
 
       els.matchCard.addEventListener("pointermove", function (e) {
-        if (!dragState || e.pointerId !== dragState.id || dragState.dead) return;
+        if (!dragState || e.pointerId !== dragState.id) return;
         var dx = e.clientX - dragState.x;
         var dy = e.clientY - dragState.y;
         dragState.dx = dx;
         dragState.dy = dy;
-        if (!dragState.locked) {
+        if (dragState.dead) return;
+        if (!dragState.axis) {
           // Intent lock: judge the gesture once it has travelled a
-          // little. Vertical-dominant means scrolling — abandon the
-          // swipe and let the page take the touch. Diagonal means
-          // keep waiting with the card still; only a clearly
-          // horizontal line locks the swipe on. Capture is taken
-          // only at lock-on, so a plain tap still clicks the player
-          // button underneath.
+          // little. Only a clearly-horizontal line locks onto the
+          // player pick and only a clearly-vertical line locks onto
+          // Tie / Don't know; a diagonal keeps waiting with the card
+          // still, and releasing on a diagonal votes nothing.
+          // Capture is taken only at lock-on, so a plain tap still
+          // clicks the player button underneath.
           var adx = Math.abs(dx), ady = Math.abs(dy);
           if (Math.max(adx, ady) < SWIPE_SLOP) return;
-          if (ady >= adx) { dragState.dead = true; return; }
-          if (adx <= SWIPE_RATIO * ady) return;
-          dragState.locked = true;
+          if (adx > SWIPE_RATIO * ady) dragState.axis = "h";
+          else if (ady > SWIPE_RATIO * adx) dragState.axis = "v";
+          else return;
           suppressClick = true;
           els.matchCard.classList.add("dragging");
           try { els.matchCard.setPointerCapture(e.pointerId); } catch (err) {}
         }
-        var rot = Math.max(-10, Math.min(10, dx / 24));
-        els.matchCard.style.transform = "translateX(" + dx + "px) rotate(" + rot + "deg)";
+        if (dragState.axis === "h") {
+          var rot = Math.max(-10, Math.min(10, dx / 24));
+          els.matchCard.style.transform = "translateX(" + dx + "px) rotate(" + rot + "deg)";
+        } else {
+          els.matchCard.style.transform = "translate(" + dx + "px, " + dy + "px)";
+        }
         setTagOpacity();
       });
 
       function endDrag(commit) {
         if (!dragState) return;
         var dx = dragState.dx;
-        var moved = Math.max(Math.abs(dx), Math.abs(dragState.dy)) >= SWIPE_SLOP;
+        var dy = dragState.dy;
+        var axis = dragState.axis;
+        var moved = Math.max(Math.abs(dx), Math.abs(dy)) >= SWIPE_SLOP;
         var armed = swipeArmed();
         dragState = null;
         els.matchCard.classList.remove("dragging");
         clearTags();
-        if (commit && armed) {
+        if (commit && armed && axis === "h") {
           var dir = dx < 0 ? -1 : 1;
           var fly = dir * (els.matchCard.offsetWidth + 90);
           els.matchCard.style.transform = "translateX(" + fly + "px) rotate(" + (dir * 8) + "deg)";
           submitMatchup(dir < 0 ? "Player A" : "Player B");
+        } else if (commit && armed && axis === "v") {
+          var vdir = dy < 0 ? -1 : 1;
+          var vfly = vdir * (els.matchCard.offsetHeight + 90);
+          els.matchCard.style.transform = "translateY(" + vfly + "px)";
+          if (vdir > 0) submitMatchup("About equal"); // swipe down = Tie
+          else dontKnowCurrent();                      // swipe up = Don't know
         } else {
           els.matchCard.style.transform = ""; // snap back, no vote
         }
-        // Any real drag — locked, diagonal, or abandoned as a scroll —
-        // must not fall through to a tap vote on release.
+        // Any real drag — locked, diagonal, or edge-dead — must not
+        // fall through to a tap vote on release.
         if (moved) {
           suppressClick = true;
           setTimeout(function () { suppressClick = false; }, 50);
