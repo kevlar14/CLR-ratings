@@ -386,7 +386,7 @@
       <div>
         <span class="control-label" id="counter-label">Participants · 5 teams of 6</span>
         <div class="counter is-under" id="participant-counter" role="status" aria-live="polite" aria-labelledby="counter-label">
-          <span class="counter-main" id="counter-main">26 <span class="counter-target">/ 30 in</span></span>
+          <span class="counter-main" id="counter-main">24 <span class="counter-target">/ 30 in</span></span>
           <span class="counter-note" id="counter-note"></span>
         </div>
       </div>
@@ -394,6 +394,7 @@
     </div>
     <div class="control-meta">
       <span><strong>5 teams</strong> for <span id="session-name">Mon Dec 14</span></span>
+      <span id="ext-note">Sheet: 28 rated (24 in + 4 bench) + 2 EXT (Jeff, Son) = 30 tonight — EXT are unrated, so they&rsquo;re not in the pool.</span>
       <span class="role-summary" id="role-summary" aria-label="Selected role tag counts"></span>
     </div>
     <div class="warning-box" id="warning-box" role="status" aria-live="polite"></div>
@@ -448,7 +449,7 @@
         <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools.</li>
         <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
         <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
-        <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 12) for Dec 14 and Dec 21, with subs on the bench to fill up to 30. Tap players in or out for late changes, then re-roll.</li>
+        <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 14) for Dec 14 and Dec 21, with subs on the bench to fill up to 30. Tap players in or out for late changes, then re-roll.</li>
         <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once.</li>
         <li><strong>The insight notes</strong> recompute live when you swap players — including the random-draw baseline, which is simulated from the same pool and team sizes.</li>
       </ul>
@@ -456,7 +457,7 @@
   </details>
 
   <footer>
-    <span>Ratings snapshot Dec 12 · attendance from CLR sheet</span>
+    <span>Ratings snapshot Dec 12 · attendance from CLR sheet Dec 14</span>
     <span class="heart" aria-hidden="true">♥</span>
     <span>Pool-adjusted Overall · Men and Women rated separately</span>
   </footer>
@@ -1107,9 +1108,7 @@ const SNAPSHOT = {
     "Michael W",
     "Dylan",
     "Jeremy",
-    "Sid",
     "Eileen",
-    "Laura",
     "Tung",
     "Michael S",
     "Oliver"
@@ -1117,14 +1116,16 @@ const SNAPSHOT = {
    "subs": [
     "Amanda",
     "Feibien",
+    "Katrina",
     "Anu"
    ],
    "out": [
     "Qian",
-    "Katrina",
     "Andy",
     "Monique",
+    "Sid",
     "Andrii",
+    "Laura",
     "James L",
     "Connie",
     "Scarlett",
@@ -1158,7 +1159,6 @@ const SNAPSHOT = {
     "Laura",
     "Tung",
     "Michael S",
-    "Scarlett",
     "luis g",
     "Harrison"
    ],
@@ -1176,6 +1176,7 @@ const SNAPSHOT = {
     "Andrii",
     "James L",
     "Connie",
+    "Scarlett",
     "Neil",
     "Jared",
     "Anu",
@@ -1216,6 +1217,10 @@ const ROLES = [
   {key:"L", label:"Libero", skill:"Digging"}
 ];
 const STORAGE_KEY = "raider-matchmaker:v1";
+// Bump when the embedded attendance snapshot changes: saved session pools
+// from an older snapshot are discarded so the new sheet defaults apply,
+// while role tags and other prefs in the same store are preserved.
+const POOL_SNAPSHOT_VERSION = "2026-12-14-sheet";
 
 const els = {
   generateBtn: document.getElementById("generate-btn"),
@@ -1223,6 +1228,7 @@ const els = {
   counterMain: document.getElementById("counter-main"),
   counterNote: document.getElementById("counter-note"),
   sessionName: document.getElementById("session-name"),
+  extNote: document.getElementById("ext-note"),
   roleSummary: document.getElementById("role-summary"),
   warningBox: document.getElementById("warning-box"),
   poolTabCount: document.getElementById("pool-tab-count"),
@@ -1256,8 +1262,9 @@ const teamCount = TEAM_COUNT;
 let tagsTouched = Boolean(store.tags && typeof store.tags === "object");
 let tags = tagsTouched ? normalizeTags(store.tags) : defaultTags();
 let selectedBySession = {};
+const savedPoolsCurrent = store.poolSnapshotVersion === POOL_SNAPSHOT_VERSION;
 Object.keys(SNAPSHOT.sessions).forEach(function(date){
-  const saved = store.pools && Array.isArray(store.pools[date]) ? store.pools[date] : null;
+  const saved = savedPoolsCurrent && store.pools && Array.isArray(store.pools[date]) ? store.pools[date] : null;
   selectedBySession[date] = new Set((saved || SNAPSHOT.sessions[date].in).filter(function(name){
     return Object.prototype.hasOwnProperty.call(SNAPSHOT.players, name);
   }));
@@ -1307,6 +1314,7 @@ function saveStore(){
     });
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
       tags: tagsTouched ? tags : null,
+      poolSnapshotVersion: POOL_SNAPSHOT_VERSION,
       pools: pools,
       teamCount: teamCount
     }));
@@ -1419,6 +1427,7 @@ function renderControls(){
   const counts = roleCounts(selected);
   renderCounter(selected);
   els.sessionName.textContent = SESSION_LABELS[currentSession];
+  if(els.extNote) els.extNote.hidden = currentSession !== "2026-12-14";
   els.poolTabCount.textContent = "· " + selected.length + "/" + TARGET_PLAYERS + " in";
   els.teamsTitle.textContent = SESSION_LABELS[currentSession] + " teams";
   els.roleSummary.innerHTML = ROLES.map(function(role){
