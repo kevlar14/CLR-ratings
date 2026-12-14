@@ -316,6 +316,25 @@
   .tag-chip[aria-pressed="true"].tag-S{background:rgba(255,122,26,.22);border-color:var(--orange);color:#ffb27a}
   .tag-chip[aria-pressed="true"].tag-MB{background:rgba(56,214,232,.18);border-color:var(--cyan);color:#8deaf5}
   .tag-chip[aria-pressed="true"].tag-L{background:rgba(184,227,86,.17);border-color:var(--lime);color:#d4f08a}
+  .pool-row.ext-row{flex-wrap:wrap;border-color:rgba(56,214,232,.45)}
+  .ext-controls{flex:1 1 100%;display:grid;gap:10px;padding:11px 4px 4px;border-top:1px dashed rgba(56,214,232,.35)}
+  .ext-control-label{display:block;margin:0 0 6px;color:var(--cyan);font-size:11.5px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
+  .ext-rating-row{display:flex;align-items:center;gap:10px}
+  .ext-rating-row input[type="range"]{flex:1;min-width:0;accent-color:var(--orange);height:36px}
+  .ext-rating-num{
+    width:78px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#07182b;
+    color:var(--ink);padding:8px 9px;font-weight:900;font-variant-numeric:tabular-nums;text-align:right;
+  }
+  .ext-chip-row{display:flex;flex-wrap:wrap;gap:6px}
+  .ext-chip{
+    min-height:38px;border:1px solid var(--line);border-radius:999px;background:#07182b;color:var(--muted);
+    font-size:13px;font-weight:850;padding:7px 12px;display:inline-flex;align-items:center;gap:7px;
+  }
+  .ext-chip:hover{color:var(--ink);border-color:var(--orange)}
+  .ext-chip[aria-pressed="true"]{background:rgba(255,122,26,.2);border-color:var(--orange);color:#ffd9bd}
+  .ext-chip .chip-dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.65);flex:0 0 auto}
+  .ext-chip.pin-chip[aria-pressed="true"]{background:rgba(56,214,232,.16);border-color:var(--cyan);color:#d8f7fc}
+  .ext-hint{margin:0;color:var(--faint);font-size:12.5px;line-height:1.4}
   .pool-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
   .save-note{margin:12px 0 0;color:var(--faint);font-size:13.5px;line-height:1.45}
   footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line-soft);color:var(--faint);font-size:13.5px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -426,7 +445,7 @@
     <section class="panel" id="panel-pool" role="tabpanel" aria-labelledby="tab-pool" hidden>
       <div class="pool-head">
         <h2>Player pool</h2>
-        <p>Check players in or out for this session — 30 in makes five teams of six. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag.</p>
+        <p>Check players in or out for this session — 30 in makes five teams of six. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag. EXT rows also carry a rating slider and a team pin, so an unrated guest can be placed by hand.</p>
       </div>
       <div class="pool-tools">
         <label class="sr-only" for="pool-search">Search players</label>
@@ -438,7 +457,7 @@
         <button type="button" class="small-btn" data-action="reset-pool" id="reset-pool-btn-2">Reset this session’s pool</button>
         <button type="button" class="small-btn" data-action="reset-tags" id="reset-tags-btn">Reset role tags to rating defaults</button>
       </div>
-      <p class="save-note">Pool choices and role tags save on this device. First-run tags come from the top eight Setting, Blocking, and Digging ratings.</p>
+      <p class="save-note">Pool choices, role tags, EXT rating overrides, and EXT team pins save on this device. First-run tags come from the top eight Setting, Blocking, and Digging ratings.</p>
     </section>
   </main>
 
@@ -447,7 +466,7 @@
     <div class="how-body">
       <ul>
         <li><strong>The format is fixed:</strong> 5 teams, 30 participants, 6 per team. The counter up top tracks X / 30 in — short of 30 it names the bench subs to pull in, over 30 it says how many to move out. Generate still works if real life intervenes (a late drop, a surprise +1), but the teams won’t be 6 each and the “Why these teams?” notes will flag it.</li>
-        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. Jeff and Son are EXT placeholders for Dec 14 — unrated, so they sit at exactly average (1000 overall, shown as 0) with no role tags.</li>
+        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. Jeff and Son are EXT placeholders — unrated, so they default to exactly average (0), but in Player pool you can override each EXT rating from −300 to +300 (Weak −150 / Average 0 / Strong +150 presets) and pin them to a team color or leave them on Auto for the optimizer. Overrides feed team averages, the balance meter, and the notes live, and both settings are remembered on this device.</li>
         <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
         <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
         <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 14) for Dec 14 and Dec 21, with subs on the bench to fill up to 30. Jeff and Son (EXT) are in by default on Dec 14 and out on Dec 21, so Dec 14 starts at 26 in and pulling the 4 bench subs makes a perfect 30. Tap players in or out for late changes, then re-roll.</li>
@@ -1248,6 +1267,10 @@ const TEAM_DEFS = [
 const TEAM_COUNT = 5;
 const TARGET_PLAYERS = 30;
 const TEAM_SIZE = 6;
+// EXT manual slots: rating override range (adj points, 0 = league average).
+const EXT_RATING_MIN = -300;
+const EXT_RATING_MAX = 300;
+const EXT_RATING_STEP = 10;
 const ROLES = [
   {key:"S", label:"Setter", skill:"Setting"},
   {key:"MB", label:"MB", skill:"Blocking"},
@@ -1306,6 +1329,29 @@ Object.keys(SNAPSHOT.sessions).forEach(function(date){
     return Object.prototype.hasOwnProperty.call(SNAPSHOT.players, name);
   }));
 });
+// EXT manual slots: rating overrides persist per EXT player, team pins
+// persist per session (null/absent = Auto, optimizer decides).
+let extOverrides = {};
+let extPins = {};
+Object.keys(SNAPSHOT.players).forEach(function(name){
+  if(!SNAPSHOT.players[name].ext) return;
+  const saved = store.extOverrides && store.extOverrides[name];
+  extOverrides[name] = clampExtRating(saved == null ? 0 : saved);
+  applyExtOverride(name);
+});
+Object.keys(SNAPSHOT.sessions).forEach(function(date){
+  extPins[date] = {};
+  const savedPins = store.extPins && store.extPins[date];
+  if(savedPins && typeof savedPins === "object"){
+    Object.keys(savedPins).forEach(function(name){
+      const index = savedPins[name];
+      if(SNAPSHOT.players[name] && SNAPSHOT.players[name].ext &&
+         Number.isInteger(index) && index >= 0 && index < TEAM_COUNT){
+        extPins[date][name] = index;
+      }
+    });
+  }
+});
 let teams = [];
 let locks = {};
 let selectedSwap = null;
@@ -1354,7 +1400,9 @@ function saveStore(){
       tags: tagsTouched ? tags : null,
       poolSnapshotVersion: POOL_SNAPSHOT_VERSION,
       pools: pools,
-      teamCount: teamCount
+      teamCount: teamCount,
+      extOverrides: extOverrides,
+      extPins: extPins
     }));
   }catch(error){
     /* The tool still works for this visit if storage is unavailable. */
@@ -1371,14 +1419,64 @@ function isExt(name){
   return Boolean(SNAPSHOT.players[name] && SNAPSHOT.players[name].ext);
 }
 
+function clampExtRating(value){
+  const number = Number(value);
+  if(!Number.isFinite(number)) return 0;
+  const stepped = Math.round(number / EXT_RATING_STEP) * EXT_RATING_STEP;
+  return Math.max(EXT_RATING_MIN, Math.min(EXT_RATING_MAX, stepped));
+}
+
+function extOverride(name){
+  return extOverrides[name] || 0;
+}
+
+// The override is written onto the EXT player's adj/overall/skills, so the
+// optimizer, team averages, balance meter, and notes all read it through
+// the same paths as a rated player — no parallel rating math.
+function applyExtOverride(name){
+  const player = SNAPSHOT.players[name];
+  if(!player || !player.ext) return;
+  const value = extOverride(name);
+  player.adj = value;
+  player.overall = 1000 + value;
+  Object.keys(player.skills).forEach(function(skill){
+    player.skills[skill] = 1000 + value;
+  });
+}
+
+function setExtOverride(name, value){
+  extOverrides[name] = clampExtRating(value);
+  applyExtOverride(name);
+  return extOverrides[name];
+}
+
+// Pinned team index for this session, or null for Auto.
+function extPin(name){
+  const pins = extPins[currentSession] || {};
+  const index = pins[name];
+  return Number.isInteger(index) && index >= 0 && index < TEAM_COUNT ? index : null;
+}
+
+function setExtPin(name, teamIndex){
+  if(!extPins[currentSession]) extPins[currentSession] = {};
+  if(teamIndex == null) delete extPins[currentSession][name];
+  else extPins[currentSession][name] = teamIndex;
+}
+
 // EXT placeholders are labelled everywhere on screen so nobody mistakes
 // them for rated players; copyText() deliberately uses the plain name.
+// An overridden rating rides along in the label: "Jeff (EXT +80)".
 function displayName(name){
-  return isExt(name) ? name + " (EXT)" : name;
+  if(!isExt(name)) return name;
+  const value = extOverride(name);
+  return name + " (EXT" + (value !== 0 ? " " + formatAdj(value) : "") + ")";
 }
 
 function displayNameHtml(name){
-  return escapeHtml(name) + (isExt(name) ? ' <span class="ext-tag">(EXT)</span>' : "");
+  if(!isExt(name)) return escapeHtml(name);
+  const value = extOverride(name);
+  return escapeHtml(name) + ' <span class="ext-tag">(EXT' +
+    (value !== 0 ? " " + formatAdj(value) : "") + ")</span>";
 }
 
 function formatAdj(value, decimals){
@@ -1479,7 +1577,17 @@ function renderControls(){
   const counts = roleCounts(selected);
   renderCounter(selected);
   els.sessionName.textContent = SESSION_LABELS[currentSession];
-  if(els.extNote) els.extNote.hidden = currentSession !== "2026-12-14";
+  if(els.extNote){
+    els.extNote.hidden = currentSession !== "2026-12-14";
+    if(!els.extNote.hidden){
+      const extBits = Object.keys(SNAPSHOT.players).filter(isExt).map(function(name){
+        const pin = extPin(name);
+        return displayName(name) + (pin == null ? "" : " pinned " + TEAM_DEFS[pin].name);
+      });
+      els.extNote.textContent = "Tonight: 24 rated in + " + extBits.join(" & ") +
+        " = 26 in — pull the 4 bench subs to reach 30. Set EXT ratings and team pins in Player pool.";
+    }
+  }
   els.poolTabCount.textContent = "· " + selected.length + "/" + TARGET_PLAYERS + " in";
   els.teamsTitle.textContent = SESSION_LABELS[currentSession] + " teams";
   els.roleSummary.innerHTML = ROLES.map(function(role){
@@ -1720,13 +1828,16 @@ function renderInsight(){
 
   const extInPool = flat.filter(isExt);
   if(extInPool.length){
-    bullets.push(joinNames(extInPool.map(function(name){
-      return "<strong>" + displayNameHtml(name) + "</strong>";
-    })) + (extInPool.length === 1 ? " is an" : " are") +
-      " unrated placeholder" + (extInPool.length === 1 ? "" : "s") +
-      " counted at exactly average (0), with no role tags — if you know " +
-      (extInPool.length === 1 ? "they play" : "either plays") +
-      " well above or below average, swap accordingly after round 1.");
+    bullets.push(extInPool.map(function(name){
+      const value = extOverride(name);
+      const pin = extPin(name);
+      const teamIndex = teams.findIndex(function(team){ return team.indexOf(name) !== -1; });
+      return "<strong>" + displayNameHtml(name) + "</strong> is unrated, counted at " +
+        (value === 0 ? "exactly average (0)" : "your " + formatAdj(value) + " override") +
+        (pin == null
+          ? ", placed by the optimizer"
+          : ", pinned to " + TEAM_DEFS[pin].name + (teamIndex === pin ? "" : " (currently on " + TEAM_DEFS[teamIndex].name + " — re-roll to apply the pin)"));
+    }).join("; ") + ". Adjust EXT ratings or pins in Player pool, then re-roll.");
   }
 
   const sizeParity = sizes.every(function(size){ return size === TEAM_SIZE; });
@@ -1930,13 +2041,17 @@ function renderTeams(){
     const headerAttrs = move ? ' type="button" data-action="move-team" data-team="' + index + '" aria-label="Move ' + escapeHtml(selectedSwap) + ' to ' + def.name + '"' : "";
     const players = sortTeam(team).map(function(name){
       const player = SNAPSHOT.players[name];
-      const locked = locks[name] === index;
+      const pinnedHere = isExt(name) && extPin(name) === index;
+      const locked = locks[name] === index || pinnedHere;
+      const lockLabel = isExt(name)
+        ? (pinnedHere ? 'Unpin ' + name + ' from ' + def.name + ' (back to Auto)' : 'Pin ' + name + ' to ' + def.name)
+        : ((locked ? 'Unlock ' : 'Lock ') + name + ' on ' + def.name);
       return '<li class="team-player' + (selectedSwap === name ? ' selected' : '') + '">' +
         '<button type="button" class="player-main" data-action="team-player" data-name="' + escapeHtml(name) + '" aria-pressed="' + String(selectedSwap === name) + '" aria-label="' + (selectedSwap && selectedSwap !== name ? 'Swap ' + escapeHtml(selectedSwap) + ' with ' + escapeHtml(name) : 'Select ' + escapeHtml(name) + ' to swap') + '">' +
           '<span class="player-name">' + displayNameHtml(name) + '</span>' + badgesHtml(name) +
           '<span class="player-adj ' + adjClass(player.adj) + '">' + formatAdj(player.adj) + '</span>' +
         '</button>' +
-        '<button type="button" class="lock-btn" data-action="lock" data-name="' + escapeHtml(name) + '" data-team="' + index + '" aria-pressed="' + String(locked) + '" aria-label="' + (locked ? 'Unlock ' : 'Lock ') + escapeHtml(name) + ' on ' + def.name + '" title="' + (locked ? 'Locked to ' + def.name : 'Lock to ' + def.name) + '">' + lockIcon(locked) + '</button>' +
+        '<button type="button" class="lock-btn" data-action="lock" data-name="' + escapeHtml(name) + '" data-team="' + index + '" aria-pressed="' + String(locked) + '" aria-label="' + escapeHtml(lockLabel) + '" title="' + escapeHtml(lockLabel) + '">' + lockIcon(locked) + '</button>' +
       '</li>';
     }).join("");
 
@@ -1965,6 +2080,58 @@ function renderTeams(){
   renderControls();
 }
 
+function extSubText(name, category){
+  const value = extOverride(name);
+  const pin = extPin(name);
+  return 'EXT · unrated · ' +
+    (value === 0 ? 'average 0' : 'rating ' + formatAdj(value)) + ' · ' +
+    (pin == null ? 'Auto placement' : 'pinned ' + TEAM_DEFS[pin].name) +
+    ' · ' + category;
+}
+
+function extControlsHtml(name){
+  const value = extOverride(name);
+  const pin = extPin(name);
+  const sliderId = 'ext-rating-' + name;
+  const presets = [
+    {label:'Weak −150', value:-150},
+    {label:'Average 0', value:0},
+    {label:'Strong +150', value:150}
+  ].map(function(preset){
+    return '<button type="button" class="ext-chip" data-action="ext-preset" data-name="' + escapeHtml(name) +
+      '" data-value="' + preset.value + '" aria-pressed="' + String(value === preset.value) +
+      '" aria-label="Set ' + escapeHtml(name) + ' EXT rating to ' + preset.value + '">' + preset.label + '</button>';
+  }).join("");
+  const pinChips = '<button type="button" class="ext-chip pin-chip" data-action="ext-pin" data-name="' + escapeHtml(name) +
+      '" data-team="auto" aria-pressed="' + String(pin == null) +
+      '" aria-label="Let the optimizer place ' + escapeHtml(name) + ' (Auto)">Auto</button>' +
+    TEAM_DEFS.map(function(def,index){
+      return '<button type="button" class="ext-chip pin-chip" data-action="ext-pin" data-name="' + escapeHtml(name) +
+        '" data-team="' + index + '" aria-pressed="' + String(pin === index) +
+        '" aria-label="Pin ' + escapeHtml(name) + ' to ' + def.name + '">' +
+        '<span class="chip-dot" style="background:' + def.color + '" aria-hidden="true"></span>' + def.name + '</button>';
+    }).join("");
+  return '<div class="ext-controls">' +
+    '<div>' +
+      '<label class="ext-control-label" for="' + sliderId + '">EXT rating override · ' + escapeHtml(name) + '</label>' +
+      '<div class="ext-rating-row">' +
+        '<input type="range" id="' + sliderId + '" data-ext-rating="' + escapeHtml(name) + '" min="' + EXT_RATING_MIN +
+          '" max="' + EXT_RATING_MAX + '" step="' + EXT_RATING_STEP + '" value="' + value +
+          '" aria-label="' + escapeHtml(name) + ' EXT rating slider" aria-valuetext="' + formatAdj(value) + '">' +
+        '<input type="number" class="ext-rating-num" data-ext-rating-num="' + escapeHtml(name) + '" min="' + EXT_RATING_MIN +
+          '" max="' + EXT_RATING_MAX + '" step="' + EXT_RATING_STEP + '" value="' + value +
+          '" aria-label="' + escapeHtml(name) + ' EXT rating value">' +
+      '</div>' +
+      '<div class="ext-chip-row">' + presets + '</div>' +
+    '</div>' +
+    '<div>' +
+      '<span class="ext-control-label" id="ext-pin-label-' + escapeHtml(name) + '">Team placement · ' + escapeHtml(name) + '</span>' +
+      '<div class="ext-chip-row" role="group" aria-labelledby="ext-pin-label-' + escapeHtml(name) + '">' + pinChips + '</div>' +
+    '</div>' +
+    '<p class="ext-hint">0 = league average. A pinned team is honored on Generate / re-roll; Auto lets the optimizer decide. Tap-to-swap still works after generating.</p>' +
+  '</div>';
+}
+
 function poolRowHtml(name, category){
   const player = SNAPSHOT.players[name];
   const included = selectedBySession[currentSession].has(name);
@@ -1972,14 +2139,16 @@ function poolRowHtml(name, category){
     const active = hasTag(name, role.key);
     return '<button type="button" class="tag-chip tag-' + role.key + '" data-action="tag" data-name="' + escapeHtml(name) + '" data-role="' + role.key + '" aria-pressed="' + String(active) + '" aria-label="' + (active ? 'Remove ' : 'Add ') + role.label + ' tag for ' + escapeHtml(name) + '" title="' + role.label + '">' + role.key + '</button>';
   }).join("");
-  return '<div class="pool-row' + (included ? ' included' : '') + '" data-search-name="' + escapeHtml(displayName(name).toLowerCase()) + '">' +
+  return '<div class="pool-row' + (included ? ' included' : '') + (player.ext ? ' ext-row' : '') +
+      '" data-pool-row="' + escapeHtml(name) + '" data-category="' + escapeHtml(category) + '" data-search-name="' + escapeHtml(displayName(name).toLowerCase()) + '">' +
     '<button type="button" class="toggle-player" data-action="toggle-player" data-name="' + escapeHtml(name) + '" aria-pressed="' + String(included) + '" aria-label="' + (included ? 'Remove ' : 'Add ') + escapeHtml(name) + (included ? ' from' : ' to') + ' the pool">✓</button>' +
     '<div class="pool-identity" data-action="toggle-player" data-name="' + escapeHtml(name) + '">' +
       '<span class="pool-name">' + displayNameHtml(name) + '</span>' +
-      '<span class="pool-sub">' + (player.ext ? 'EXT · unrated · average 0' : player.pool) + ' · ' + category + '</span>' +
+      '<span class="pool-sub">' + (player.ext ? extSubText(name, category) : player.pool + ' · ' + category) + '</span>' +
     '</div>' +
     '<span class="pool-adj ' + adjClass(player.adj) + '">' + formatAdj(player.adj) + '</span>' +
     '<span class="tag-chips" aria-label="Role tags for ' + escapeHtml(name) + '">' + chips + '</span>' +
+    (player.ext ? extControlsHtml(name) : '') +
   '</div>';
 }
 
@@ -2169,12 +2338,28 @@ function generateTeams(){
       lockedByTeam[index].push(name);
     }
   });
+  // EXT team pins are honored exactly like locks (both EXT pinned to the
+  // same team included); a pin wins over any stale lock for that player.
+  selected.forEach(function(name){
+    if(!isExt(name)) return;
+    const pin = extPin(name);
+    if(pin == null) return;
+    for(let i = 0; i < teamCount; i++){
+      lockedByTeam[i] = lockedByTeam[i].filter(function(other){ return other !== name; });
+    }
+    lockedByTeam[pin].push(name);
+  });
 
   const sizes = targetSizes(selected, lockedByTeam);
   const lockedNames = new Set();
   let ignoredLocks = 0;
   lockedByTeam.forEach(function(team,index){
-    team.sort(function(a,b){ return SNAPSHOT.players[b].adj - SNAPSHOT.players[a].adj; });
+    // Pinned EXT slots survive trimming ahead of ordinary locks.
+    team.sort(function(a,b){
+      const aPinned = isExt(a) && extPin(a) === index ? 1 : 0;
+      const bPinned = isExt(b) && extPin(b) === index ? 1 : 0;
+      return bPinned - aPinned || SNAPSHOT.players[b].adj - SNAPSHOT.players[a].adj;
+    });
     if(team.length > sizes[index]){
       ignoredLocks += team.length - sizes[index];
       lockedByTeam[index] = team.slice(0, sizes[index]);
@@ -2372,9 +2557,16 @@ function swapPlayers(first, second){
   teams[secondTeam][secondIndex] = first;
   if(Object.prototype.hasOwnProperty.call(locks, first)) locks[first] = secondTeam;
   if(Object.prototype.hasOwnProperty.call(locks, second)) locks[second] = firstTeam;
+  // A pinned EXT slot follows a manual swap, so a re-roll keeps the
+  // placement the user just chose instead of snapping back.
+  let pinChanged = false;
+  if(isExt(first) && extPin(first) != null){ setExtPin(first, secondTeam); pinChanged = true; }
+  if(isExt(second) && extPin(second) != null){ setExtPin(second, firstTeam); pinChanged = true; }
+  if(pinChanged) saveStore();
   teams = teams.map(sortTeam);
   selectedSwap = null;
   renderTeams();
+  if(pinChanged) renderPool();
   announce(first + " and " + second + " swapped.");
 }
 
@@ -2384,10 +2576,16 @@ function moveSelectedTo(teamIndex){
   teams[sourceIndex] = teams[sourceIndex].filter(function(name){ return name !== selectedSwap; });
   teams[teamIndex].push(selectedSwap);
   if(Object.prototype.hasOwnProperty.call(locks, selectedSwap)) locks[selectedSwap] = teamIndex;
+  if(isExt(selectedSwap) && extPin(selectedSwap) != null){
+    setExtPin(selectedSwap, teamIndex);
+    saveStore();
+  }
   const moved = selectedSwap;
+  const pinFollowed = isExt(moved) && extPin(moved) === teamIndex;
   selectedSwap = null;
   teams = teams.map(sortTeam);
   renderTeams();
+  if(pinFollowed) renderPool();
   announce(moved + " moved to " + TEAM_DEFS[teamIndex].name + ".");
 }
 
@@ -2459,6 +2657,36 @@ document.addEventListener("click", function(event){
     renderPool();
   }
 
+  if(action === "ext-preset"){
+    const name = target.dataset.name;
+    const value = setExtOverride(name, Number(target.dataset.value));
+    saveStore();
+    renderControls();
+    renderTeams();
+    renderPool();
+    announce(displayName(name) + " rating set to " + formatAdj(value) + ".");
+  }
+
+  if(action === "ext-pin"){
+    const name = target.dataset.name;
+    const pin = target.dataset.team === "auto" ? null : Number(target.dataset.team);
+    setExtPin(name, pin);
+    delete locks[name];
+    saveStore();
+    // Current teams stay valid for copy unless the pin moves the EXT
+    // off the team they are on — then a re-roll is needed to apply it.
+    if(pin != null && teams.length){
+      const currentTeam = teams.findIndex(function(team){ return team.indexOf(name) !== -1; });
+      if(currentTeam !== -1 && currentTeam !== pin) poolStale = true;
+    }
+    renderControls();
+    renderTeams();
+    renderPool();
+    announce(pin == null
+      ? name + " set to Auto placement."
+      : name + " pinned to " + TEAM_DEFS[pin].name + ". Generate or re-roll to apply.");
+  }
+
   if(action === "reset-pool"){
     selectedBySession[currentSession] = new Set(SNAPSHOT.sessions[currentSession].in);
     locks = {};
@@ -2505,10 +2733,22 @@ document.addEventListener("click", function(event){
   if(action === "lock"){
     const name = target.dataset.name;
     const teamIndex = Number(target.dataset.team);
-    if(locks[name] === teamIndex) delete locks[name];
-    else locks[name] = teamIndex;
-    renderTeams();
-    announce(name + (locks[name] === teamIndex ? " locked to " + TEAM_DEFS[teamIndex].name + "." : " unlocked."));
+    if(isExt(name)){
+      // For an EXT slot the lock button is the pin: lock = pin to this
+      // team (persisted for the session), unlock = back to Auto.
+      const unpin = extPin(name) === teamIndex;
+      setExtPin(name, unpin ? null : teamIndex);
+      delete locks[name];
+      saveStore();
+      renderTeams();
+      renderPool();
+      announce(unpin ? name + " unpinned — Auto placement." : name + " pinned to " + TEAM_DEFS[teamIndex].name + ".");
+    }else{
+      if(locks[name] === teamIndex) delete locks[name];
+      else locks[name] = teamIndex;
+      renderTeams();
+      announce(name + (locks[name] === teamIndex ? " locked to " + TEAM_DEFS[teamIndex].name + "." : " unlocked."));
+    }
   }
 
   if(action === "move-team"){
@@ -2519,6 +2759,63 @@ document.addEventListener("click", function(event){
     selectedSwap = null;
     renderTeams();
   }
+});
+
+// EXT rating slider / numeric input. The pool row is updated in place
+// (re-rendering it would kill the drag and steal focus), while team
+// averages, the balance meter, and the Why panel recompute live.
+function syncExtRow(name, source){
+  const value = extOverride(name);
+  const row = els.poolSections.querySelector('[data-pool-row="' + name + '"]');
+  if(row){
+    const slider = row.querySelector("[data-ext-rating]");
+    const number = row.querySelector("[data-ext-rating-num]");
+    if(slider && slider !== source){
+      slider.value = value;
+      slider.setAttribute("aria-valuetext", formatAdj(value));
+    }
+    if(number && number !== source) number.value = value;
+    const nameEl = row.querySelector(".pool-name");
+    if(nameEl) nameEl.innerHTML = displayNameHtml(name);
+    const subEl = row.querySelector(".pool-sub");
+    if(subEl) subEl.textContent = extSubText(name, row.dataset.category || "In");
+    const adjEl = row.querySelector(".pool-adj");
+    if(adjEl){
+      adjEl.textContent = formatAdj(value);
+      adjEl.className = "pool-adj " + adjClass(value);
+    }
+    row.querySelectorAll('[data-action="ext-preset"]').forEach(function(chip){
+      chip.setAttribute("aria-pressed", String(Number(chip.dataset.value) === value));
+    });
+    row.dataset.searchName = displayName(name).toLowerCase();
+  }
+}
+
+document.addEventListener("input", function(event){
+  const slider = event.target.closest ? event.target.closest("[data-ext-rating]") : null;
+  const number = event.target.closest ? event.target.closest("[data-ext-rating-num]") : null;
+  const control = slider || number;
+  if(!control) return;
+  const name = slider ? slider.dataset.extRating : number.dataset.extRatingNum;
+  const raw = String(control.value).trim();
+  if(raw === "" || raw === "-" || raw === "+") return;
+  setExtOverride(name, Number(raw));
+  saveStore();
+  syncExtRow(name, control);
+  renderControls();
+  renderTeams();
+});
+
+document.addEventListener("change", function(event){
+  const number = event.target.closest ? event.target.closest("[data-ext-rating-num]") : null;
+  if(!number) return;
+  const name = number.dataset.extRatingNum;
+  setExtOverride(name, Number(number.value));
+  saveStore();
+  syncExtRow(name, null);
+  renderControls();
+  renderTeams();
+  announce(displayName(name) + " rating set to " + formatAdj(extOverride(name)) + ".");
 });
 
 els.poolSearch.addEventListener("input", function(){
