@@ -744,7 +744,7 @@
         <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 14) for Dec 14 and Dec 21, with subs on the bench to fill up to 30. Jeff, Son, and Alanna (EXT) are in by default on Dec 14 and out on Dec 21, and Dana dropped out for Dec 14, so Dec 14 starts at 26 in (23 rated + 3 EXT) and pulling the 4 bench subs makes a perfect 30. Tap players in or out for late changes, then re-roll.</li>
         <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once (unless you override it, below). Copy teams stays clean for WhatsApp; sharing a comp is the separate Share teams button.</li>
         <li><strong>Game schedule:</strong> “Game schedule” under the teams shows the 5 rounds. Tap a team chip, then tap another slot — a match side or a bye, in any round — to swap them. Any arrangement is allowed, even a team playing twice in a round or sitting out twice; soft warnings flag duplicates, repeat/missing pairings, and bye imbalance against the round-robin ideal, but nothing blocks you. “Reset to round-robin” restores the auto schedule. A custom schedule is remembered per session on this device, survives re-rolls (the colors are the slots), travels in share links, and drives both the Copy teams schedule block and the Report scores rounds.</li>
-        <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, EXT/drop-in rating overrides and pins, the drop-in subs themselves, and any custom game schedule — into the link itself. Importing replaces this device’s drop-ins with the shared set; a matched rostered player travels as themselves, not a duplicate. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you, and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, average unpinned EXTs, no drop-ins, and the auto round-robin schedule.</li>
+        <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, EXT/drop-in rating overrides and pins, the drop-in subs themselves, and any custom game schedule — into the link itself. Importing replaces this device’s drop-ins with the shared set; a matched rostered player travels as themselves, not a duplicate. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you (older long links still import too), and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, average unpinned EXTs, no drop-ins, and the auto round-robin schedule.</li>
         <li><strong>Reporting scores:</strong> “Report scores” under the teams lists the 5 schedule rounds — the auto round-robin, or your custom override if you set one (bye team shown each round) — with a score box per side — games are first to 21, so it warns if neither side has 21 or the score is tied, but a capped/deuce score can still be sent by tapping “Confirm”. Reporting logs the session date, round, team colors, score, both rosters, and your reporter name (optional, remembered on this device) to the Raider Rater match log. It is <strong>data only — scores do not affect Elo ratings or standings</strong>. Reported scores are remembered on this device for these exact teams, so a reload keeps the ✓s; re-rolling starts a fresh score sheet for the new comp while already-reported scores stay in the log. Fixing a score appends a correction row rather than editing the old one.</li>
         <li><strong>The insight notes</strong> recompute live when you swap players — including the random-draw baseline, which is simulated from the same pool and team sizes.</li>
       </ul>
@@ -1571,9 +1571,10 @@ const ROLES = [
   {key:"L", label:"Libero", skill:"Digging"}
 ];
 const ROLE_BITS = {S:1, MB:2, L:4};
-// Share/import: the whole comp travels in the link hash (#c=...), players
-// referenced by snapshot index so the URL stays reasonable. Share links
-// point at the public Matchmaker page so recipients land on the same tool.
+// Share/import: the whole comp travels in the link hash (#c2=...,
+// bitpacked diffs — see the share section), players referenced by
+// snapshot index. Share links point at the public Matchmaker page so
+// recipients land on the same tool.
 const SESSION_DATES = Object.keys(SNAPSHOT.sessions);
 // Drop-in subs are user-created EXT slots merged into SNAPSHOT.players
 // (ext + dropIn flags), appended after the rostered players so every
@@ -2180,9 +2181,11 @@ function renderControls(){
   els.sharedBanner.hidden = !sharedComp;
   els.shareBtn.setAttribute("aria-expanded", String(sharePanelOpen));
   els.importBtn.setAttribute("aria-expanded", String(sharePanelOpen));
-  // Keep the share link current while the panel is open, so edits made
-  // with it open are what the next copy/send actually carries.
-  if(sharePanelOpen) updateSharePanelLink();
+  // Keep the share link precomputed and current, so edits made with
+  // the panel open are what the next copy/send carries, and tapping
+  // Share can use it synchronously (encoding is async — see
+  // refreshShareUrl).
+  refreshShareUrl();
   renderWarnings();
   // Every state change funnels through a render, so persisting here
   // keeps pools/tags/EXT/comp on this device always in step — an
@@ -3791,23 +3794,19 @@ function reportScore(roundIndex, matchIndex, pair){
 }
 
 // ---- Share / import team comps (URL hash state, no backend) ----
-// Payload v1, players by snapshot index, base64url(JSON):
-//   s  session date            p  selected pool indices per session
-//   t  team rosters (indices)  l  locks [[player, team], ...]
-//   x  rating overrides [[player, adj], ...] (all EXT/drop-ins, even
-//      0, plus matched rostered players with an override, so an import
-//      fully overrides the recipient's previous settings)
-//   xp pins per session [[[player, team], ...], ...]
-//   g  role-tag bitmask per player (S=1, MB=2, L=4)
-//   d  drop-in definitions [{name, pool, cats:[per-session in/sub/out]}]
-//      — registered first on import so player indices line up; the
-//      import replaces the recipient's drop-ins with this set
-//   m  matched rostered player indices (normal index, no duplicate
-//      drop-in record; their override/pin ride in x/xp)
-//   sch schedule override per session: null (auto round-robin) or
-//      5 rounds of [matchA1, matchA2, matchB1, matchB2, bye] team
-//      indices — older links without sch import as auto round-robin
-// Bench/out for non-selected players comes from the session snapshot.
+// Payload v2 (#c2=...): bitpacked, deflate-raw when that shrinks it,
+// base64url. Only diffs travel — pool selections vs the sheet
+// defaults, role tags vs the rating defaults, EXT/drop-in overrides
+// and pins only when non-default, the schedule only when overridden,
+// drop-in definitions only when any exist. Teams are 30-odd 6-bit
+// player indices (44 rostered + up to 20 drop-ins = 64 slots) with a
+// lock bit per rostered player. A typical comp is ~50 characters of
+// code instead of the v1 link's 600+.
+// Payload v1 (#c=..., base64url JSON) still imports forever:
+//   s session, p pools, t teams, l locks, x overrides, xp pins,
+//   g tag masks, d drop-ins, m matched players, sch schedule.
+// v2 decode expands back into that same v1 shape, so applyComp and
+// all its sanitizing stay the single import path.
 function base64UrlEncode(text){
   return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
@@ -3818,65 +3817,26 @@ function base64UrlDecode(code){
   return atob(base64);
 }
 
-function encodeComp(){
-  const payload = {
-    v: 1,
-    s: currentSession,
-    p: SESSION_DATES.map(function(date){
-      return Array.from(selectedBySession[date])
-        .map(function(name){ return PLAYER_INDEX[name]; })
-        .sort(function(a,b){ return a - b; });
-    }),
-    t: teams.length ? teams.map(function(team){
-      return team.map(function(name){ return PLAYER_INDEX[name]; });
-    }) : null,
-    l: Object.keys(locks).map(function(name){
-      return [PLAYER_INDEX[name], locks[name]];
-    }),
-    x: PLAYER_ORDER.filter(function(name){
-      return isExt(name) || (linkedDropIns.has(name) && hasRatingOverride(name));
-    }).map(function(name){
-      return [PLAYER_INDEX[name], extOverride(name)];
-    }),
-    d: dropIns.map(function(def){
-      return {name:def.name, pool:def.pool, cats:def.cats.slice()};
-    }),
-    m: Array.from(linkedDropIns).map(function(name){ return PLAYER_INDEX[name]; }),
-    xp: SESSION_DATES.map(function(date){
-      return Object.keys(extPins[date] || {}).map(function(name){
-        return [PLAYER_INDEX[name], extPins[date][name]];
-      });
-    }),
-    g: PLAYER_ORDER.map(function(name){
-      return (tags[name] || []).reduce(function(mask,key){
-        return mask | (ROLE_BITS[key] || 0);
-      }, 0);
-    }),
-    sch: SESSION_DATES.map(function(date){
-      return scheduleOverrides[date]
-        ? serializeSchedule(scheduleOverrides[date]) : null;
-    })
-  };
-  return base64UrlEncode(JSON.stringify(payload));
+function base64UrlEncodeBytes(bytes){
+  let binary = "";
+  for(let i = 0; i < bytes.length; i += 0x8000){
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return base64UrlEncode(binary);
 }
 
-function shareUrl(){
-  return SHARE_BASE_URL + "#c=" + encodeComp();
-}
-
-// Accepts a full share link, a bare #c=... fragment, or just the code.
-function extractCompCode(text){
-  if(!text) return null;
-  const match = String(text).match(/[#?&]c=([A-Za-z0-9_-]+)/);
-  if(match) return match[1];
-  const trimmed = String(text).trim();
-  return /^[A-Za-z0-9_-]{8,}$/.test(trimmed) ? trimmed : null;
+function base64UrlDecodeBytes(code){
+  if(!/^[A-Za-z0-9_-]+$/.test(code)) throw new Error("bad code");
+  const binary = base64UrlDecode(code);
+  const bytes = new Uint8Array(binary.length);
+  for(let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
 }
 
 // Defensive decode: anything malformed returns null and the caller
 // loads defaults / shows the import error. Unknown fields are ignored
 // by applyComp, which sanitizes every field it does read.
-function decodeComp(code){
+function decodeCompV1(code){
   try{
     const payload = JSON.parse(base64UrlDecode(code));
     if(!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
@@ -3885,6 +3845,513 @@ function decodeComp(code){
   }catch(error){
     return null;
   }
+}
+
+// --- v2 bit packing (LSB-first) ---
+function BitWriter(){
+  this.bytes = [];
+  this.current = 0;
+  this.bits = 0;
+}
+BitWriter.prototype.write = function(value, count){
+  for(let i = 0; i < count; i++){
+    if((value >> i) & 1) this.current |= (1 << this.bits);
+    this.bits++;
+    if(this.bits === 8){
+      this.bytes.push(this.current);
+      this.current = 0;
+      this.bits = 0;
+    }
+  }
+};
+// 3-bit chunks, each followed by a continuation bit: small counts
+// (the common case) cost 4 bits.
+BitWriter.prototype.writeVarint = function(value){
+  let rest = value;
+  do{
+    this.write(rest % 8, 3);
+    rest = Math.floor(rest / 8);
+    this.write(rest > 0 ? 1 : 0, 1);
+  }while(rest > 0);
+};
+BitWriter.prototype.finish = function(){
+  if(this.bits > 0) this.bytes.push(this.current);
+  return new Uint8Array(this.bytes);
+};
+
+function BitReader(bytes){
+  this.bytes = bytes;
+  this.pos = 0; // bit position
+}
+BitReader.prototype.read = function(count){
+  let value = 0;
+  for(let i = 0; i < count; i++){
+    const byteIndex = Math.floor(this.pos / 8);
+    if(byteIndex >= this.bytes.length) throw new Error("truncated");
+    if((this.bytes[byteIndex] >> (this.pos % 8)) & 1) value |= (1 << i);
+    this.pos++;
+  }
+  return value;
+};
+BitReader.prototype.readVarint = function(){
+  let value = 0;
+  let shift = 0;
+  for(let i = 0; i < 6; i++){
+    value += this.read(3) * Math.pow(8, i);
+    if(!this.read(1)) return value;
+    shift++;
+  }
+  throw new Error("varint too long");
+};
+
+function utf8Encode(text){
+  if(typeof TextEncoder !== "undefined") return new TextEncoder().encode(text);
+  const binary = unescape(encodeURIComponent(text));
+  const bytes = new Uint8Array(binary.length);
+  for(let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function utf8Decode(bytes){
+  if(typeof TextDecoder !== "undefined") return new TextDecoder().decode(bytes);
+  let binary = "";
+  bytes.forEach(function(byte){ binary += String.fromCharCode(byte); });
+  return decodeURIComponent(escape(binary));
+}
+
+// Default role-tag mask per rostered player (top eight per skill),
+// independent of any drop-ins currently registered on this device.
+let defaultTagMasksCache = null;
+function defaultTagMasks(){
+  if(defaultTagMasksCache) return defaultTagMasksCache;
+  const masks = {};
+  BASE_PLAYER_ORDER.forEach(function(name){ masks[name] = 0; });
+  ROLES.forEach(function(role){
+    BASE_PLAYER_ORDER
+      .filter(function(name){ return !SNAPSHOT.players[name].ext; })
+      .sort(function(a,b){
+        const av = BASE_RATINGS[a].skills[role.skill];
+        const bv = BASE_RATINGS[b].skills[role.skill];
+        return (bv == null ? -Infinity : bv) - (av == null ? -Infinity : av) || a.localeCompare(b);
+      })
+      .slice(0,8)
+      .forEach(function(name){ masks[name] |= ROLE_BITS[role.key]; });
+  });
+  defaultTagMasksCache = masks;
+  return masks;
+}
+
+function defaultTagMaskForIndex(index){
+  if(index >= BASE_PLAYER_ORDER.length) return 0;
+  return defaultTagMasks()[BASE_PLAYER_ORDER[index]] || 0;
+}
+
+// Sheet-default selection for a session, as player indices into
+// roster + the given drop-in defs: snapshot "in" list plus drop-ins
+// whose category for the session is "in". The snapshot lists mutate
+// as drop-ins register, but rostered names are never added/removed,
+// so filtering to the roster recovers the pristine defaults.
+function defaultSelectedIndices(date, defs){
+  const sessionIndex = SESSION_DATES.indexOf(date);
+  const indices = new Set();
+  SNAPSHOT.sessions[date].in.forEach(function(name){
+    const index = BASE_PLAYER_ORDER.indexOf(name);
+    if(index !== -1) indices.add(index);
+  });
+  defs.forEach(function(def, position){
+    if(def.cats[sessionIndex] === "in") indices.add(BASE_PLAYER_ORDER.length + position);
+  });
+  return indices;
+}
+
+function packCompV2(){
+  const writer = new BitWriter();
+  writer.write(2, 4); // format version
+  writer.writeVarint(Math.max(0, SESSION_DATES.indexOf(currentSession)));
+
+  writer.writeVarint(dropIns.length);
+  dropIns.forEach(function(def){
+    const nameBytes = utf8Encode(def.name);
+    writer.writeVarint(nameBytes.length);
+    nameBytes.forEach(function(byte){ writer.write(byte, 8); });
+    writer.write(def.pool === "Women" ? 1 : 0, 1);
+    SESSION_DATES.forEach(function(date, index){
+      const cat = DROPIN_CATEGORIES.indexOf(def.cats[index]);
+      writer.write(cat === -1 ? 2 : cat, 2);
+    });
+  });
+
+  const linked = Array.from(linkedDropIns)
+    .map(function(name){ return PLAYER_INDEX[name]; })
+    .filter(function(index){ return Number.isInteger(index); })
+    .sort(function(a,b){ return a - b; });
+  writer.writeVarint(linked.length);
+  linked.forEach(function(index){ writer.write(index, 6); });
+
+  // Pool diffs vs sheet defaults, per session.
+  SESSION_DATES.forEach(function(date){
+    const defaults = defaultSelectedIndices(date, dropIns);
+    const diffs = [];
+    PLAYER_ORDER.forEach(function(name, index){
+      if(selectedBySession[date].has(name) !== defaults.has(index)) diffs.push(index);
+    });
+    writer.writeVarint(diffs.length);
+    diffs.forEach(function(index){ writer.write(index, 6); });
+  });
+
+  const hasTeams = teams.length === TEAM_COUNT;
+  writer.write(hasTeams ? 1 : 0, 1);
+  if(hasTeams){
+    teams.forEach(function(team){ writer.writeVarint(team.length); });
+    teams.forEach(function(team){
+      team.forEach(function(name){ writer.write(PLAYER_INDEX[name], 6); });
+    });
+    // One lock bit per rostered player, in team order. A lock only
+    // counts on the team the player is actually on (applyComp
+    // sanitizes the same way), so the team is implied.
+    teams.forEach(function(team, teamIndex){
+      team.forEach(function(name){
+        writer.write(locks[name] === teamIndex ? 1 : 0, 1);
+      });
+    });
+  }
+
+  // Rating overrides, only when non-default: EXT/drop-in slots away
+  // from average, matched rostered players with any override set
+  // (even 0 — that still differs from their real rating).
+  const overrides = PLAYER_ORDER.filter(function(name){
+    return (isExt(name) && extOverride(name) !== 0) ||
+      (linkedDropIns.has(name) && hasRatingOverride(name));
+  });
+  writer.writeVarint(overrides.length);
+  overrides.forEach(function(name){
+    writer.write(PLAYER_INDEX[name], 6);
+    writer.write(extOverride(name) - EXT_RATING_MIN, 10);
+  });
+
+  // Team pins, per session; absent = Auto.
+  SESSION_DATES.forEach(function(date){
+    const pins = Object.keys(extPins[date] || {}).filter(function(name){
+      return hasManualControls(name) &&
+        Number.isInteger(extPins[date][name]) &&
+        extPins[date][name] >= 0 && extPins[date][name] < TEAM_COUNT;
+    });
+    writer.writeVarint(pins.length);
+    pins.forEach(function(name){
+      writer.write(PLAYER_INDEX[name], 6);
+      writer.write(extPins[date][name], 3);
+    });
+  });
+
+  writer.write(tagsTouched ? 1 : 0, 1);
+  const tagDiffs = [];
+  PLAYER_ORDER.forEach(function(name, index){
+    const mask = (tags[name] || []).reduce(function(acc, key){
+      return acc | (ROLE_BITS[key] || 0);
+    }, 0);
+    if(mask !== defaultTagMaskForIndex(index)) tagDiffs.push([index, mask]);
+  });
+  writer.writeVarint(tagDiffs.length);
+  tagDiffs.forEach(function(entry){
+    writer.write(entry[0], 6);
+    writer.write(entry[1], 3);
+  });
+
+  // Custom game schedule per session, only when overridden.
+  SESSION_DATES.forEach(function(date){
+    const override = scheduleOverrides[date];
+    writer.write(override ? 1 : 0, 1);
+    if(override){
+      serializeSchedule(override).forEach(function(round){
+        round.forEach(function(teamIndex){ writer.write(teamIndex, 3); });
+      });
+    }
+  });
+
+  return writer.finish();
+}
+
+// Expands a v2 bitstream into the v1 payload shape for applyComp.
+// Throws on anything malformed; the caller turns that into null.
+function unpackCompV2(bytes){
+  const reader = new BitReader(bytes);
+  if(reader.read(4) !== 2) throw new Error("bad version");
+  const sessionIndex = reader.readVarint();
+  if(sessionIndex >= SESSION_DATES.length) throw new Error("bad session");
+
+  const dropInCount = reader.readVarint();
+  if(dropInCount > DROPIN_MAX) throw new Error("too many drop-ins");
+  const rawDropIns = [];
+  for(let i = 0; i < dropInCount; i++){
+    const nameLength = reader.readVarint();
+    if(nameLength > 120) throw new Error("name too long");
+    const nameBytes = new Uint8Array(nameLength);
+    for(let j = 0; j < nameLength; j++) nameBytes[j] = reader.read(8);
+    const pool = reader.read(1) ? "Women" : "Men";
+    const cats = SESSION_DATES.map(function(){
+      const cat = reader.read(2);
+      if(cat >= DROPIN_CATEGORIES.length) throw new Error("bad category");
+      return DROPIN_CATEGORIES[cat];
+    });
+    rawDropIns.push({name:utf8Decode(nameBytes), pool:pool, cats:cats});
+  }
+  const defs = sanitizeDropInList(rawDropIns);
+  // Indices below are roster + these defs in order; if any def was
+  // invalid the mapping is ambiguous, so reject the whole link.
+  if(defs.length !== rawDropIns.length) throw new Error("bad drop-in");
+  const totalPlayers = BASE_PLAYER_ORDER.length + defs.length;
+  function readIndex(){
+    const index = reader.read(6);
+    if(index >= totalPlayers) throw new Error("bad player index");
+    return index;
+  }
+  function readCount(){
+    const count = reader.readVarint();
+    if(count > totalPlayers) throw new Error("count too large");
+    return count;
+  }
+
+  const linkedCount = readCount();
+  const linked = [];
+  for(let i = 0; i < linkedCount; i++) linked.push(readIndex());
+
+  const pools = SESSION_DATES.map(function(date){
+    const selected = defaultSelectedIndices(date, defs);
+    const diffCount = readCount();
+    for(let i = 0; i < diffCount; i++){
+      const index = readIndex();
+      if(selected.has(index)) selected.delete(index);
+      else selected.add(index);
+    }
+    return Array.from(selected).sort(function(a,b){ return a - b; });
+  });
+
+  let teamRosters = null;
+  const lockEntries = [];
+  if(reader.read(1)){
+    const sizes = [];
+    let rosterTotal = 0;
+    for(let i = 0; i < TEAM_COUNT; i++){
+      const size = reader.readVarint();
+      if(size > totalPlayers) throw new Error("team too large");
+      sizes.push(size);
+      rosterTotal += size;
+    }
+    if(rosterTotal > totalPlayers) throw new Error("roster too large");
+    teamRosters = sizes.map(function(size){
+      const team = [];
+      for(let i = 0; i < size; i++) team.push(readIndex());
+      return team;
+    });
+    teamRosters.forEach(function(team, teamIndex){
+      team.forEach(function(index){
+        if(reader.read(1)) lockEntries.push([index, teamIndex]);
+      });
+    });
+  }
+
+  // Overrides: start from every EXT/drop-in slot at average so an
+  // import fully replaces the recipient's settings, then apply the
+  // non-default ones the link carries.
+  const overrideByIndex = {};
+  BASE_PLAYER_ORDER.forEach(function(name, index){
+    if(SNAPSHOT.players[name].ext) overrideByIndex[index] = 0;
+  });
+  defs.forEach(function(def, position){
+    overrideByIndex[BASE_PLAYER_ORDER.length + position] = 0;
+  });
+  const overrideCount = readCount();
+  for(let i = 0; i < overrideCount; i++){
+    const index = readIndex();
+    const value = reader.read(10) + EXT_RATING_MIN;
+    if(value > EXT_RATING_MAX) throw new Error("bad override");
+    overrideByIndex[index] = value;
+  }
+  const overrideEntries = Object.keys(overrideByIndex).map(function(index){
+    return [Number(index), overrideByIndex[index]];
+  });
+
+  const pinEntries = SESSION_DATES.map(function(){
+    const entries = [];
+    const pinCount = readCount();
+    for(let i = 0; i < pinCount; i++){
+      const index = readIndex();
+      const teamIndex = reader.read(3);
+      if(teamIndex >= TEAM_COUNT) throw new Error("bad pin");
+      entries.push([index, teamIndex]);
+    }
+    return entries;
+  });
+
+  const tagsWereTouched = reader.read(1) === 1;
+  const tagDiffCount = readCount();
+  const tagMasks = [];
+  for(let i = 0; i < totalPlayers; i++) tagMasks.push(defaultTagMaskForIndex(i));
+  for(let i = 0; i < tagDiffCount; i++){
+    const index = readIndex();
+    tagMasks[index] = reader.read(3);
+  }
+
+  const schedules = SESSION_DATES.map(function(){
+    if(!reader.read(1)) return null;
+    const rounds = [];
+    for(let round = 0; round < TEAM_COUNT; round++){
+      const flat = [];
+      for(let slot = 0; slot < 5; slot++){
+        const teamIndex = reader.read(3);
+        if(teamIndex >= TEAM_COUNT) throw new Error("bad schedule");
+        flat.push(teamIndex);
+      }
+      rounds.push(flat);
+    }
+    return rounds;
+  });
+
+  return {
+    v: 1,
+    s: SESSION_DATES[sessionIndex],
+    p: pools,
+    t: teamRosters,
+    l: lockEntries,
+    x: overrideEntries,
+    d: defs.map(function(def){
+      return {name:def.name, pool:def.pool, cats:def.cats.slice()};
+    }),
+    m: linked,
+    xp: pinEntries,
+    // Untouched tags stay untouched (null), so a future snapshot's
+    // defaults still apply on the recipient's device.
+    g: (tagsWereTouched || tagDiffCount > 0) ? tagMasks : null,
+    sch: schedules
+  };
+}
+
+function transformBytes(bytes, stream){
+  const writer = stream.writable.getWriter();
+  writer.write(bytes);
+  writer.close();
+  const reader = stream.readable.getReader();
+  const chunks = [];
+  let total = 0;
+  function pump(){
+    return reader.read().then(function(result){
+      if(result.done){
+        const out = new Uint8Array(total);
+        let offset = 0;
+        chunks.forEach(function(chunk){
+          out.set(chunk, offset);
+          offset += chunk.length;
+        });
+        return out;
+      }
+      chunks.push(result.value);
+      total += result.value.length;
+      return pump();
+    });
+  }
+  return pump();
+}
+
+// Flag byte + body, base64url: flag 1 = deflate-raw, 0 = raw (older
+// browsers without CompressionStream, or when deflate wouldn't
+// shrink an already-tiny payload).
+function encodeCompV2Code(bytes){
+  function finish(flag, body){
+    const out = new Uint8Array(body.length + 1);
+    out[0] = flag;
+    out.set(body, 1);
+    return base64UrlEncodeBytes(out);
+  }
+  if(typeof CompressionStream === "undefined"){
+    return Promise.resolve(finish(0, bytes));
+  }
+  return transformBytes(bytes, new CompressionStream("deflate-raw"))
+    .then(function(compressed){
+      return compressed.length < bytes.length
+        ? finish(1, compressed)
+        : finish(0, bytes);
+    })
+    .catch(function(){ return finish(0, bytes); });
+}
+
+function decodeCompV2(code){
+  let all;
+  try{
+    all = base64UrlDecodeBytes(code);
+  }catch(error){
+    return Promise.resolve(null);
+  }
+  if(!all.length) return Promise.resolve(null);
+  const flag = all[0];
+  const body = all.slice(1);
+  function unpack(bytes){
+    try{ return unpackCompV2(bytes); }catch(error){ return null; }
+  }
+  if(flag === 0) return Promise.resolve(unpack(body));
+  if(flag !== 1 || typeof DecompressionStream === "undefined"){
+    return Promise.resolve(null);
+  }
+  return transformBytes(body, new DecompressionStream("deflate-raw"))
+    .then(unpack)
+    .catch(function(){ return null; });
+}
+
+// The current share URL is precomputed on every render (see
+// renderControls) so tapping Share can hand it to navigator.share
+// synchronously, inside the tap's user activation — encoding is
+// async (CompressionStream), and awaiting it first can lose the
+// share sheet on some browsers.
+let cachedShareUrl = "";
+let cachedShareBytes = null;
+let shareEncodeSeq = 0;
+
+function shareBytesEqual(a, b){
+  if(!a || !b || a.length !== b.length) return false;
+  for(let i = 0; i < a.length; i++) if(a[i] !== b[i]) return false;
+  return true;
+}
+
+function refreshShareUrl(bytes){
+  bytes = bytes || packCompV2();
+  if(cachedShareUrl && shareBytesEqual(bytes, cachedShareBytes)){
+    if(sharePanelOpen) els.shareLink.value = cachedShareUrl;
+    return Promise.resolve(cachedShareUrl);
+  }
+  const seq = ++shareEncodeSeq;
+  return encodeCompV2Code(bytes).then(function(code){
+    const url = SHARE_BASE_URL + "#c2=" + code;
+    if(seq === shareEncodeSeq){
+      cachedShareUrl = url;
+      cachedShareBytes = bytes;
+      if(sharePanelOpen) els.shareLink.value = url;
+    }
+    return url;
+  }).catch(function(){ return cachedShareUrl || null; });
+}
+
+// Accepts a full share link, a bare #c2=/#c= fragment, or just the
+// code (v1 codes are base64 JSON and start "eyJ"; anything else bare
+// is treated as v2).
+function extractCompCode(text){
+  if(!text) return null;
+  const value = String(text);
+  let match = value.match(/[#?&]c2=([A-Za-z0-9_-]+)/);
+  if(match) return {version:2, code:match[1]};
+  match = value.match(/[#?&]c=([A-Za-z0-9_-]+)/);
+  if(match) return {version:1, code:match[1]};
+  const trimmed = value.trim();
+  if(/^[A-Za-z0-9_-]{8,}$/.test(trimmed)){
+    return {version: trimmed.indexOf("eyJ") === 0 ? 1 : 2, code:trimmed};
+  }
+  return null;
+}
+
+function decodeAnyComp(text){
+  const extracted = extractCompCode(text);
+  if(!extracted) return Promise.resolve(null);
+  return extracted.version === 2
+    ? decodeCompV2(extracted.code)
+    : Promise.resolve(decodeCompV1(extracted.code));
 }
 
 function validPlayerIndex(value){
@@ -4047,10 +4514,9 @@ function applyComp(payload){
     ". Edits are yours — Share again to send your version.");
 }
 
-function importFromHash(){
-  const code = extractCompCode(window.location.hash);
-  if(!code) return false;
-  const payload = decodeComp(code);
+async function importFromHash(){
+  if(!extractCompCode(window.location.hash)) return false;
+  const payload = await decodeAnyComp(window.location.hash);
   if(!payload) return false; // Malformed hash: ignore, load defaults.
   applyComp(payload);
   // Clear the hash so a reload keeps the imported comp from local
@@ -4119,8 +4585,8 @@ function copyToClipboard(text){
 }
 
 function updateSharePanelLink(){
-  const url = shareUrl();
-  if(els.shareLink.value !== url) els.shareLink.value = url;
+  if(cachedShareUrl) els.shareLink.value = cachedShareUrl;
+  refreshShareUrl();
 }
 
 function openSharePanel(focusImport){
@@ -4141,13 +4607,26 @@ function closeSharePanel(){
 
 function shareTeams(){
   openSharePanel(false);
-  const url = shareUrl();
+  const bytes = packCompV2();
+  // Precomputed on render, so this is normally ready synchronously
+  // and navigator.share stays inside the tap's user activation.
+  if(cachedShareUrl && shareBytesEqual(bytes, cachedShareBytes)){
+    doShare(cachedShareUrl);
+    return;
+  }
+  refreshShareUrl(bytes).then(function(url){
+    if(url) doShare(url);
+    else copyLink();
+  });
+}
+
+function doShare(url){
   els.shareLink.value = url;
   if(navigator.share){
     navigator.share({
       title: "♥ Raider Rater Matchmaker ♥",
-      text: "Teams for " + SESSION_LABELS[currentSession] +
-        " — open to view or tweak, then Share again to send your version.",
+      text: "♥ Teams for " + SESSION_LABELS[currentSession] +
+        " — view/tweak, Share back yours.",
       url: url
     }).then(function(){
       showToast("Link shared — they’ll see these exact teams.");
@@ -4155,35 +4634,38 @@ function shareTeams(){
       // Dismissing the share sheet is not an error; the panel below
       // still holds the link for a manual copy.
       if(error && error.name === "AbortError") return;
-      copyLink();
+      copyLink(url);
     });
   }else{
-    copyLink();
+    copyLink(url);
   }
 }
 
-function copyLink(){
-  updateSharePanelLink();
-  copyToClipboard(els.shareLink.value).then(function(ok){
-    showToast(ok
-      ? "Link copied — send it to collaborate."
-      : "Copy blocked — copy the link in the panel by hand.");
+function copyLink(url){
+  const ready = url ? Promise.resolve(url) : refreshShareUrl();
+  ready.then(function(finalUrl){
+    if(finalUrl) els.shareLink.value = finalUrl;
+    copyToClipboard(els.shareLink.value).then(function(ok){
+      showToast(ok
+        ? "Link copied — send it to collaborate."
+        : "Copy blocked — copy the link in the panel by hand.");
+    });
   });
 }
 
 function importCompFromText(){
-  const code = extractCompCode(els.importText.value);
-  const payload = code ? decodeComp(code) : null;
-  if(!payload){
-    els.importError.hidden = false;
-    announce("That link or code did not parse. Check you pasted the whole thing.");
-    return;
-  }
-  els.importError.hidden = true;
-  els.importText.value = "";
-  applyComp(payload);
-  openSharePanel(false);
-  showToast("Comp imported — edits are yours; Share again to send your version.");
+  decodeAnyComp(els.importText.value).then(function(payload){
+    if(!payload){
+      els.importError.hidden = false;
+      announce("That link or code did not parse. Check you pasted the whole thing.");
+      return;
+    }
+    els.importError.hidden = true;
+    els.importText.value = "";
+    applyComp(payload);
+    openSharePanel(false);
+    showToast("Comp imported — edits are yours; Share again to send your version.");
+  });
 }
 
 function resetToSheetDefaults(){
@@ -4204,6 +4686,7 @@ function resetToSheetDefaults(){
   tagsTouched = false;
   els.dropInNote.hidden = true;
   locks = {};
+  teams = []; // may roster a just-removed drop-in; generateTeams refills
   selectedSwap = null;
   sharedComp = false;
   poolStale = false;
@@ -4872,17 +5355,22 @@ els.shareLink.addEventListener("click", function(){
 // A pasted share link in an already-open tab imports on hash change.
 window.addEventListener("hashchange", function(){ importFromHash(); });
 
-// Load order: a share link (#c=...) wins over this device's saved state;
-// otherwise restore the last comp saved here; otherwise generate fresh.
+// Load order: a share link (#c2=..., or a legacy #c=...) wins over
+// this device's saved state; otherwise restore the last comp saved
+// here; otherwise generate fresh. Decoding is async (deflate), so
+// the first render waits for the hash check to settle.
 // (Saving on render also migrates a pre-5-team saved teamCount to 5.)
-if(!importFromHash()){
+(async function init(){
+  let imported = false;
+  try{ imported = await importFromHash(); }catch(error){ imported = false; }
+  if(imported) return;
   if(restoreSavedComp()){
     renderAll();
   }else{
     renderAll();
     generateTeams();
   }
-}
+})();
 </script>
 </body>
 </html>
