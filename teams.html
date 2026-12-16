@@ -279,12 +279,34 @@
   .score-round-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
   .score-round-head h4{margin:0;font-size:14px;font-weight:950;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
   .score-bye{display:inline-flex;align-items:center;gap:6px;color:var(--faint);font-size:13px;font-weight:800}
+  .score-bye .capt-name{color:var(--muted);font-weight:750}
+  .capt-name{white-space:nowrap}
   .score-match{padding:9px 10px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(6,20,35,.5)}
   .score-match + .score-match{margin-top:7px}
   .score-match.is-reported{border-color:rgba(94,224,138,.5)}
   .score-row{display:grid;grid-template-columns:minmax(0,1fr) 54px 14px 54px minmax(0,1fr) auto;align-items:center;gap:7px}
-  .score-team{display:inline-flex;align-items:center;gap:7px;font-weight:900;font-size:15px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .score-team.away{justify-content:flex-end;text-align:right}
+  .score-team{
+    display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;min-height:46px;
+    border:0;border-radius:10px;background:transparent;color:var(--ink);
+    font-weight:900;font-size:15px;text-align:left;padding:4px 3px;
+  }
+  .score-team:hover{background:rgba(255,255,255,.045)}
+  .score-team.away{align-items:flex-end;text-align:right}
+  .score-team-main{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap}
+  .score-team-name{overflow:hidden;text-overflow:ellipsis}
+  .score-team-chevron{color:var(--faint);font-size:11px;line-height:1;transition:transform .18s}
+  .score-team[aria-expanded="true"] .score-team-chevron{transform:rotate(180deg)}
+  .score-capt{
+    color:var(--muted);font-size:11.5px;font-weight:750;line-height:1.2;
+    white-space:normal;overflow-wrap:break-word;
+  }
+  .score-roster{
+    margin-top:8px;padding:8px 10px;border-top:1px dashed var(--line-soft);
+    color:var(--muted);font-size:13px;line-height:1.55;
+  }
+  .score-roster[hidden]{display:none}
+  .score-roster strong{color:var(--ink)}
+  .score-roster .score-dot{display:inline-block;vertical-align:-1px;margin-right:6px}
   .score-dot{width:13px;height:13px;border-radius:50%;border:1px solid rgba(255,255,255,.65);flex:0 0 auto}
   .score-input{
     width:54px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:#07182b;
@@ -340,8 +362,8 @@
   .schedule-bye-label{color:var(--faint);font-size:13px;font-weight:850}
   .schedule-chip{
     min-height:44px;display:inline-flex;align-items:center;gap:7px;
-    border:1px solid var(--line);border-radius:999px;background:#07182b;color:var(--ink);
-    font-size:14.5px;font-weight:900;padding:8px 13px;
+    border:1px solid var(--line);border-radius:15px;background:#07182b;color:var(--ink);
+    font-size:14.5px;font-weight:900;padding:6px 12px;text-align:left;
   }
   .schedule-chip:hover{border-color:var(--orange)}
   .schedule-chip.is-bye{border-style:dashed;color:var(--muted)}
@@ -349,6 +371,9 @@
     background:rgba(255,122,26,.22);border-color:var(--orange);color:#ffd9bd;
     box-shadow:inset 0 0 0 1px var(--orange);
   }
+  .schedule-chip-text{display:flex;flex-direction:column;line-height:1.2}
+  .schedule-capt{color:var(--muted);font-size:11.5px;font-weight:750;white-space:nowrap}
+  .schedule-chip[aria-pressed="true"] .schedule-capt{color:#ffd9bd;opacity:.85}
   .schedule-dot{width:13px;height:13px;border-radius:50%;border:1px solid rgba(255,255,255,.65);flex:0 0 auto}
   .schedule-warnings{
     margin-top:12px;padding:10px 13px;border:1px solid rgba(255,160,77,.55);
@@ -558,11 +583,13 @@
     .schedule-round{grid-template-columns:62px minmax(0,1fr);gap:8px;padding:8px}
     .schedule-chip{padding:8px 10px;font-size:13.5px}
     .schedule-slots{gap:6px 8px}
-    .score-row{grid-template-columns:minmax(0,1fr) 48px 11px 48px minmax(0,1fr) auto;gap:5px}
-    .score-input{width:48px;font-size:17px}
-    .score-team{font-size:13.5px;gap:5px}
+    .score-row{grid-template-columns:minmax(0,1fr) 44px 11px 44px minmax(0,1fr) auto;gap:4px}
+    .score-input{width:44px;font-size:17px}
+    .score-team{font-size:13.5px;padding:4px 1px}
+    .score-team-main{gap:4px}
+    .score-capt{font-size:11px}
     .score-dot{width:11px;height:11px}
-    .score-report-btn{padding:9px 9px;font-size:13.5px}
+    .score-report-btn{padding:9px 7px;font-size:13.5px}
     .scores-reporter{flex-wrap:wrap}
     .share-row{flex-direction:column}
     .share-row button{width:100%}
@@ -745,7 +772,7 @@
         <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once (unless you override it, below). Copy teams stays clean for WhatsApp; sharing a comp is the separate Share teams button.</li>
         <li><strong>Game schedule:</strong> “Game schedule” under the teams shows the 5 rounds. Tap a team chip, then tap another slot — a match side or a bye, in any round — to swap them. Any arrangement is allowed, even a team playing twice in a round or sitting out twice; soft warnings flag duplicates, repeat/missing pairings, and bye imbalance against the round-robin ideal, but nothing blocks you. “Reset to round-robin” restores the auto schedule. A custom schedule is remembered per session on this device, survives re-rolls (the colors are the slots), travels in share links, and drives both the Copy teams schedule block and the Report scores rounds.</li>
         <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, EXT/drop-in rating overrides and pins, the drop-in subs themselves, and any custom game schedule — into the link itself. Importing replaces this device’s drop-ins with the shared set; a matched rostered player travels as themselves, not a duplicate. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you (older long links still import too), and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, average unpinned EXTs, no drop-ins, and the auto round-robin schedule.</li>
-        <li><strong>Reporting scores:</strong> “Report scores” under the teams lists the 5 schedule rounds — the auto round-robin, or your custom override if you set one (bye team shown each round) — with a score box per side — games are first to 21, so it warns if neither side has 21 or the score is tied, but a capped/deuce score can still be sent by tapping “Confirm”. Reporting logs the session date, round, team colors, score, both rosters, and your reporter name (optional, remembered on this device) to the Raider Rater match log. It is <strong>data only — scores do not affect Elo ratings or standings</strong>. Reported scores are remembered on this device for these exact teams, so a reload keeps the ✓s; re-rolling starts a fresh score sheet for the new comp while already-reported scores stay in the log. Fixing a score appends a correction row rather than editing the old one.</li>
+        <li><strong>Reporting scores:</strong> “Report scores” under the teams lists the 5 schedule rounds — the auto round-robin, or your custom override if you set one (bye team shown each round) — with a score box per side. Every color in the schedule and score rows carries its de facto captain — the highest-rated setter-tagged player, or the highest-rated member if nobody is tagged setter — recomputed live as teams change, and tapping a team name in a score row expands its players inline. Games are first to 21, so it warns if neither side has 21 or the score is tied, but a capped/deuce score can still be sent by tapping “Confirm”. Reporting logs the session date, round, team colors, score, both rosters, and your reporter name (optional, remembered on this device) to the Raider Rater match log. It is <strong>data only — scores do not affect Elo ratings or standings</strong>. Reported scores are remembered on this device for these exact teams, so a reload keeps the ✓s; re-rolling starts a fresh score sheet for the new comp while already-reported scores stay in the log. Fixing a score appends a correction row rather than editing the old one.</li>
         <li><strong>The insight notes</strong> recompute live when you swap players — including the random-draw baseline, which is simulated from the same pool and team sizes.</li>
       </ul>
     </div>
@@ -1863,6 +1890,8 @@ let scoreDraftKey = null;
 let scoreConfirm = {};
 let scoreSending = {};
 let scoreMessages = {};
+// Which score-row rosters are expanded ("r1-m0:a" -> true), per comp.
+let scoreExpanded = {};
 let scoreStore = loadScoreStore();
 let scoreReporter = scoreStore.reporter || "";
 
@@ -2278,6 +2307,27 @@ function bestTagged(team, roleKey){
   return tagged.slice().sort(function(a,b){
     return skillAdj(b, role.skill) - skillAdj(a, role.skill) || a.localeCompare(b);
   })[0];
+}
+
+// De facto captain for the schedule / score labels, so nobody has to
+// flip back to the roster to remember who's on which color: the
+// highest-rated setter-tagged player, or the highest-rated member
+// when nobody is tagged setter. "Highest-rated" is Overall adj (the
+// number on the team cards), ties break alphabetically. Recomputed
+// on every render, so swaps, re-rolls, and tag edits update it live.
+function teamCaptain(teamIndex){
+  const team = teams[teamIndex] || [];
+  if(!team.length) return null;
+  const setters = team.filter(function(name){ return hasTag(name, "S"); });
+  const pool = setters.length ? setters : team;
+  return pool.slice().sort(function(a,b){
+    return SNAPSHOT.players[b].adj - SNAPSHOT.players[a].adj || a.localeCompare(b);
+  })[0];
+}
+
+function captainSuffix(teamIndex){
+  const captain = teamCaptain(teamIndex);
+  return captain ? " · capt. " + captain : "";
 }
 
 function ordinal(n){
@@ -3244,7 +3294,7 @@ function scheduleSlotLabel(slot, teamIndex){
   const where = slot.kind === "bye"
     ? "the Round " + (slot.round + 1) + " bye"
     : "Round " + (slot.round + 1) + ", match " + (slot.match + 1);
-  return TEAM_DEFS[teamIndex].name + " (" + where + ")";
+  return TEAM_DEFS[teamIndex].name + captainSuffix(teamIndex) + " (" + where + ")";
 }
 
 function joinRoundList(rounds){
@@ -3329,11 +3379,14 @@ function scheduleChipHtml(slot, teamIndex){
       : ' data-match="' + slot.match + '" data-side="' + slot.side + '"');
   const label = scheduleSlotLabel(slot, teamIndex) +
     (selected ? " — selected, tap another slot to swap" : " — tap to select for a swap");
+  const captain = teamCaptain(teamIndex);
   return '<button type="button" class="schedule-chip' +
     (slot.kind === "bye" ? ' is-bye' : '') + '" data-action="schedule-slot"' + attrs +
     ' aria-pressed="' + String(selected) + '" aria-label="' + escapeHtml(label) + '">' +
     '<span class="schedule-dot" style="background:' + def.color + '" aria-hidden="true"></span>' +
-    escapeHtml(def.name) + '</button>';
+    '<span class="schedule-chip-text"><span>' + escapeHtml(def.name) + '</span>' +
+    (captain ? '<span class="schedule-capt">capt. ' + escapeHtml(captain) + '</span>' : '') +
+    '</span></button>';
 }
 
 function renderSchedule(){
@@ -3383,6 +3436,7 @@ function renderSchedule(){
       '</button>' +
       '<div class="schedule-body"' + (scheduleOpen ? "" : " hidden") + '>' +
         '<p class="schedule-help">Tap a team, then tap another slot — match or bye, any round — to <strong>swap them</strong>. ' +
+        'Each color shows its de facto captain (highest-rated setter, else highest-rated player). ' +
         'Copy teams and Report scores follow this schedule.</p>' +
         selection + rounds + warningBox +
         '<div class="schedule-actions">' +
@@ -3611,6 +3665,42 @@ function parseScoreInput(raw){
   return value >= 0 && value <= 30 ? value : null;
 }
 
+// Team label in a score row: color + captain, tap to expand the
+// roster inline so reporting never needs a trip back to the team cards.
+function scoreTeamButtonHtml(id, side, teamIndex, away){
+  const def = TEAM_DEFS[teamIndex];
+  const captain = teamCaptain(teamIndex);
+  const expanded = Boolean(scoreExpanded[id + ":" + side]);
+  const dot = '<span class="score-dot" style="background:' + def.color + '" aria-hidden="true"></span>';
+  const name = '<span class="score-team-name">' + escapeHtml(def.name) + '</span>';
+  const chevron = '<span class="score-team-chevron" aria-hidden="true">▾</span>';
+  return '<button type="button" class="score-team' + (away ? ' away' : '') +
+    '" data-action="toggle-score-roster" data-match="' + id + '" data-side="' + side +
+    '" aria-expanded="' + String(expanded) + '" aria-controls="score-roster-' + id + '-' + side +
+    '" aria-label="' + escapeHtml(def.name + (captain ? ", captain " + captain : "") +
+      " — tap to show or hide the " + def.name + " roster") + '">' +
+    '<span class="score-team-main">' + (away ? name + chevron + dot : dot + name + chevron) + '</span>' +
+    (captain ? '<span class="score-capt">capt. ' + escapeHtml(captain) + '</span>' : '') +
+  '</button>';
+}
+
+function scoreRosterHtml(id, side, teamIndex){
+  const def = TEAM_DEFS[teamIndex];
+  const captain = teamCaptain(teamIndex);
+  const expanded = Boolean(scoreExpanded[id + ":" + side]);
+  const names = (teams[teamIndex] || []).slice()
+    .sort(function(a,b){ return a.localeCompare(b); })
+    .map(function(name){
+      return name === captain
+        ? '<strong>' + escapeHtml(name) + ' (capt.)</strong>'
+        : escapeHtml(name);
+    }).join(", ");
+  return '<div class="score-roster" id="score-roster-' + id + '-' + side + '"' +
+    (expanded ? '' : ' hidden') + '>' +
+    '<span class="score-dot" style="background:' + def.color + '" aria-hidden="true"></span>' +
+    '<strong>' + escapeHtml(def.name) + ':</strong> ' + names + '</div>';
+}
+
 function renderScores(){
   const key = teams.length ? scoreCompKey() : null;
   if(scoreDraftKey !== key){
@@ -3618,6 +3708,7 @@ function renderScores(){
     scoreDrafts = {};
     scoreConfirm = {};
     scoreMessages = {};
+    scoreExpanded = {};
   }
   const schedule = teams.length ? effectiveSchedule(teams.length) : [];
   const reported = teams.length ? reportedScores() : {};
@@ -3631,7 +3722,7 @@ function renderScores(){
     body = '<p class="scores-help">Generate teams first — the 5 schedule rounds will show up here for score reporting.</p>';
   }else{
     body =
-      '<p class="scores-help">Games are <strong>first to 21</strong>. Reporting logs the score, both rosters, and the round to the Raider Rater match log — <strong>data only: it does not affect Elo ratings or standings</strong>. ' +
+      '<p class="scores-help">Games are <strong>first to 21</strong>. Each color shows its de facto captain (highest-rated setter, else highest-rated player) — <strong>tap a team name to see its players</strong> without scrolling back to the roster. Reporting logs the score, both rosters, and the round to the Raider Rater match log — <strong>data only: it does not affect Elo ratings or standings</strong>. ' +
       'Re-reporting a match appends a correction row. Re-rolling starts a fresh score sheet for the new comp; scores already reported stay in the log.</p>' +
       '<div class="scores-reporter">' +
         '<label for="score-reporter">Reporter</label>' +
@@ -3640,8 +3731,11 @@ function renderScores(){
       schedule.map(function(round, roundIndex){
         const byeText = round.byes.length
           ? '<span class="score-bye">Bye: ' + round.byes.map(function(teamIndex){
+              const captain = teamCaptain(teamIndex);
               return '<span class="score-dot" style="background:' + TEAM_DEFS[teamIndex].color + '" aria-hidden="true"></span>' +
-                escapeHtml(TEAM_DEFS[teamIndex].name);
+                '<span>' + escapeHtml(TEAM_DEFS[teamIndex].name) +
+                (captain ? ' <span class="capt-name">· capt. ' + escapeHtml(captain) + '</span>' : '') +
+                '</span>';
             }).join(", ") + '</span>'
           : "";
         const matches = round.matches.map(function(pair, matchIndex){
@@ -3673,19 +3767,22 @@ function renderScores(){
           }
           return '<div class="score-match' + (saved ? ' is-reported' : '') + '" data-score-match="' + id + '">' +
             '<div class="score-row">' +
-              '<span class="score-team"><span class="score-dot" style="background:' + defA.color + '" aria-hidden="true"></span>' + escapeHtml(defA.name) + '</span>' +
+              scoreTeamButtonHtml(id, "a", pair[0], false) +
               '<input class="score-input" type="number" min="0" max="30" step="1" inputmode="numeric" value="' + escapeHtml(valueA) +
-                '" data-score-input data-match="' + id + '" data-side="a" aria-label="' + escapeHtml(defA.name) + ' score, round ' + (roundIndex + 1) + ' vs ' + escapeHtml(defB.name) + '">' +
+                '" data-score-input data-match="' + id + '" data-side="a" aria-label="' + escapeHtml(defA.name + captainSuffix(pair[0])) + ' score, round ' + (roundIndex + 1) + ' vs ' + escapeHtml(defB.name + captainSuffix(pair[1])) + '">' +
               '<span class="score-dash" aria-hidden="true">–</span>' +
               '<input class="score-input" type="number" min="0" max="30" step="1" inputmode="numeric" value="' + escapeHtml(valueB) +
-                '" data-score-input data-match="' + id + '" data-side="b" aria-label="' + escapeHtml(defB.name) + ' score, round ' + (roundIndex + 1) + ' vs ' + escapeHtml(defA.name) + '">' +
-              '<span class="score-team away">' + escapeHtml(defB.name) + '<span class="score-dot" style="background:' + defB.color + '" aria-hidden="true"></span></span>' +
+                '" data-score-input data-match="' + id + '" data-side="b" aria-label="' + escapeHtml(defB.name + captainSuffix(pair[1])) + ' score, round ' + (roundIndex + 1) + ' vs ' + escapeHtml(defA.name + captainSuffix(pair[0])) + '">' +
+              scoreTeamButtonHtml(id, "b", pair[1], true) +
               '<button type="button" class="score-report-btn' + (armed ? ' confirm' : '') + '" data-action="report-score" data-round="' + roundIndex +
                 '" data-match-index="' + matchIndex + '" data-team-a="' + pair[0] + '" data-team-b="' + pair[1] + '"' +
                 (sending ? ' disabled' : '') +
-                ' aria-label="Report round ' + (roundIndex + 1) + ' score, ' + escapeHtml(defA.name) + ' vs ' + escapeHtml(defB.name) + '">' +
+                ' aria-label="Report round ' + (roundIndex + 1) + ' score, ' + escapeHtml(defA.name + captainSuffix(pair[0])) + ' vs ' + escapeHtml(defB.name + captainSuffix(pair[1])) + '">' +
                 buttonText + '</button>' +
-            '</div>' + status +
+            '</div>' +
+            scoreRosterHtml(id, "a", pair[0]) +
+            scoreRosterHtml(id, "b", pair[1]) +
+            status +
           '</div>';
         }).join("");
         return '<div class="score-round">' +
@@ -5006,6 +5103,15 @@ document.addEventListener("click", function(event){
   if(action === "report-score"){
     reportScore(Number(target.dataset.round), Number(target.dataset.matchIndex),
       [Number(target.dataset.teamA), Number(target.dataset.teamB)]);
+  }
+
+  if(action === "toggle-score-roster"){
+    // In-place toggle (no re-render) so typed scores and focus survive.
+    const key = target.dataset.match + ":" + target.dataset.side;
+    scoreExpanded[key] = !scoreExpanded[key];
+    target.setAttribute("aria-expanded", String(Boolean(scoreExpanded[key])));
+    const roster = document.getElementById(target.getAttribute("aria-controls"));
+    if(roster) roster.hidden = !scoreExpanded[key];
   }
 
   if(action === "share") shareTeams();
