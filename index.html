@@ -1481,7 +1481,7 @@
         <p class="status-line" id="statusLine" aria-live="polite"></p>
       </div>
 
-      <p class="foot">Raider Rater · Raiders Season 7 · 41 players · 8 skills · 33 superlatives<br />Ratings land in the rankings at the morning sync. Every 50 ratings earns a fun fact; every 200 earns a Rating Reveal.</p>
+      <p class="foot">Raider Rater · Raiders Season 7 · 41 players · 8 skills · 37 superlatives<br />Ratings land in the rankings at the morning sync. Every 50 ratings earns a fun fact; every 200 earns a Rating Reveal.</p>
 
       <p class="how-note">Swipe left for the player on the left, right for the player on the right, down for Tie, up for Don’t know — it takes a firm, clearly-directional swipe, so a short or diagonal drag snaps back without voting — or just tap your pick. Touches that start on the card are for swiping; scroll the page from anywhere else. On a keyboard: ← left player, → right player, ↓ tie, ↑ Don’t know (the pair isn’t marked, so it can come back later), D for Hide (the pair is marked as seen, so it won’t come back on this device). Each pick waits about 8 seconds before it's sent, and the Undo button can retract it during that window. Vote anonymously or with your name, and use “Players to leave out” to keep anyone — including yourself — out of your matchups either way. Matchups land in the rankings at the morning sync.</p>
     </div>
@@ -1602,6 +1602,10 @@
         { name: "Dairy King/Queen", q: "Who can finish a gallon of milk the fastest?" },
         { name: "Blademaster", q: "Who would win in a knife fight?" },
         { name: "Best Man/Woman", q: "Who would you entrust to write a speech at your wedding?" },
+        { name: "Hand of midas", q: "Who has a better one handed set?" },
+        { name: "You've got a friend in me", q: "Who would you call if you needed someone to talk to?" },
+        { name: "It's giving, cunt (respectfully)", q: "Who is cuntier (respectfully)?" },
+        { name: "Most Moist", q: "Who sweats more?" },
       ];
       // Rookie of the Year only ever deals these four, whatever the
       // pool filter says.
@@ -1995,7 +1999,7 @@
           if (roster.length >= 2) options.push({ cat: cat, roster: roster });
         });
         if (!options.length) return null;
-        // Favor the categories with the least data so all 33 fill in
+        // Favor the categories with the least data so all 37 fill in
         // evenly: weight falls off with the category's vote total.
         var totalW = 0, weights = [];
         options.forEach(function (o) {
