@@ -632,8 +632,8 @@
   <section class="control-deck" aria-label="Team generator controls">
     <div class="controls-top">
       <div class="segmented session" role="group" aria-label="Session">
-        <button type="button" data-action="session" data-session="2026-12-14" aria-pressed="true">Mon Dec 14</button>
-        <button type="button" data-action="session" data-session="2026-12-21" aria-pressed="false">Mon Dec 21</button>
+        <button type="button" data-action="session" data-session="2026-12-14" aria-pressed="false">Mon Dec 14</button>
+        <button type="button" data-action="session" data-session="2026-12-21" aria-pressed="true">Mon Dec 21</button>
       </div>
       <button type="button" class="generate-btn" id="generate-btn" data-action="generate">♥ Generate teams</button>
     </div>
@@ -764,11 +764,11 @@
     <div class="how-body">
       <ul>
         <li><strong>The format is fixed:</strong> 5 teams, 30 participants, 6 per team. The counter up top tracks X / 30 in — short of 30 it names the bench subs to pull in, over 30 it says how many to move out. Generate still works if real life intervenes (a late drop, a surprise +1), but the teams won’t be 6 each and the “Why these teams?” notes will flag it.</li>
-        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. Jeff, Son, and Alanna are EXT placeholders — unrated, so they default to exactly average (0), but in Player pool you can override each EXT rating from −300 to +300 (Weak −150 / Average 0 / Strong +150 presets) and pin them to a team color or leave them on Auto for the optimizer. Overrides feed team averages, the balance meter, and the notes live, and both settings are remembered on this device.</li>
+        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. EXT players (Jeff, Son, Alanna, Kearnie, Abhi, Matt, Dennis, Claudia, and Paul) are placeholders — unrated, so they default to exactly average (0), but in Player pool you can override each EXT rating from −300 to +300 (Weak −150 / Average 0 / Strong +150 presets) and pin them to a team color or leave them on Auto for the optimizer. Overrides feed team averages, the balance meter, and the notes live, and both settings are remembered on this device.</li>
         <li><strong>Drop-in subs:</strong> “Add drop-in sub” in Player pool creates an unrated (drop-in) slot — name, Men/Women pool, rating slider (−300 to +300), and team pin, exactly like an EXT slot. It starts In for the current session and Out for the other; its row can move it between In / Bench / Out per session, and Remove deletes it. Drop-ins save on this device and travel in share links. If the name you type matches a rostered player (or an existing EXT/drop-in), no duplicate is created: that player is set In using their real ratings and tags, and their row gains the slider/pin as optional overrides (“Use real rating” clears an override, “Unlink drop-in” removes the controls).</li>
         <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
         <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
-        <li><strong>Attendance</strong> comes from the CLR sheet snapshot (Dec 14) for Dec 14 and Dec 21, with subs on the bench to fill up to 30. Jeff, Son, and Alanna (EXT) are in by default on Dec 14 and out on Dec 21, and Dana dropped out for Dec 14, so Dec 14 starts at 26 in (23 rated + 3 EXT) and pulling the 4 bench subs makes a perfect 30. Tap players in or out for late changes, then re-roll.</li>
+        <li><strong>Attendance</strong> comes from the CLR sheet, with subs on the bench to fill up to 30. The Dec 21 finale lineup (synced Dec 21) starts at 26 in — 19 rated plus 7 EXT (Kearnie, Abhi, Son, Matt, Dennis, Claudia, Paul) — with Amanda, Andy, and Neil on the bench. That is 29, <strong>one short of 30</strong>: pull one BYE player from Out or add a drop-in sub before generating the final teams. Dec 14 is kept as played (26 in, 4 bench subs). Tap players in or out for late changes, then re-roll.</li>
         <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once (unless you override it, below). Copy teams stays clean for WhatsApp; sharing a comp is the separate Share teams button.</li>
         <li><strong>Game schedule:</strong> “Game schedule” under the teams shows the 5 rounds. Tap a team chip, then tap another slot — a match side or a bye, in any round — to swap them. Any arrangement is allowed, even a team playing twice in a round or sitting out twice; soft warnings flag duplicates, repeat/missing pairings, and bye imbalance against the round-robin ideal, but nothing blocks you. “Reset to round-robin” restores the auto schedule. A custom schedule is remembered per session on this device, survives re-rolls (the colors are the slots), travels in share links, and drives both the Copy teams schedule block and the Report scores rounds.</li>
         <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, EXT/drop-in rating overrides and pins, the drop-in subs themselves, and any custom game schedule — into the link itself. Importing replaces this device’s drop-ins with the shared set; a matched rostered player travels as themselves, not a duplicate. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you (older long links still import too), and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, average unpinned EXTs, no drop-ins, and the auto round-robin schedule.</li>
@@ -779,7 +779,7 @@
   </details>
 
   <footer>
-    <span>Ratings snapshot Dec 12 · attendance from CLR sheet Dec 14</span>
+    <span>Ratings snapshot Dec 12 · attendance from CLR sheet Dec 21</span>
     <span class="heart" aria-hidden="true">♥</span>
     <span>Pool-adjusted Overall · Men and Women rated separately</span>
   </footer>
@@ -1454,6 +1454,102 @@ const SNAPSHOT = {
    },
    "overall": 1000.0,
    "adj": 0
+  },
+  "Kearnie": {
+   "pool": "Men",
+   "ext": true,
+   "skills": {
+    "Serving": 1000.0,
+    "Passing": 1000.0,
+    "Setting": 1000.0,
+    "Hitting": 1000.0,
+    "Blocking": 1000.0,
+    "Digging": 1000.0,
+    "Communication": 1000.0,
+    "Energy": 1000.0
+   },
+   "overall": 1000.0,
+   "adj": 0
+  },
+  "Abhi": {
+   "pool": "Men",
+   "ext": true,
+   "skills": {
+    "Serving": 1000.0,
+    "Passing": 1000.0,
+    "Setting": 1000.0,
+    "Hitting": 1000.0,
+    "Blocking": 1000.0,
+    "Digging": 1000.0,
+    "Communication": 1000.0,
+    "Energy": 1000.0
+   },
+   "overall": 1000.0,
+   "adj": 0
+  },
+  "Matt": {
+   "pool": "Men",
+   "ext": true,
+   "skills": {
+    "Serving": 1000.0,
+    "Passing": 1000.0,
+    "Setting": 1000.0,
+    "Hitting": 1000.0,
+    "Blocking": 1000.0,
+    "Digging": 1000.0,
+    "Communication": 1000.0,
+    "Energy": 1000.0
+   },
+   "overall": 1000.0,
+   "adj": 0
+  },
+  "Dennis": {
+   "pool": "Men",
+   "ext": true,
+   "skills": {
+    "Serving": 1000.0,
+    "Passing": 1000.0,
+    "Setting": 1000.0,
+    "Hitting": 1000.0,
+    "Blocking": 1000.0,
+    "Digging": 1000.0,
+    "Communication": 1000.0,
+    "Energy": 1000.0
+   },
+   "overall": 1000.0,
+   "adj": 0
+  },
+  "Claudia": {
+   "pool": "Women",
+   "ext": true,
+   "skills": {
+    "Serving": 1000.0,
+    "Passing": 1000.0,
+    "Setting": 1000.0,
+    "Hitting": 1000.0,
+    "Blocking": 1000.0,
+    "Digging": 1000.0,
+    "Communication": 1000.0,
+    "Energy": 1000.0
+   },
+   "overall": 1000.0,
+   "adj": 0
+  },
+  "Paul": {
+   "pool": "Men",
+   "ext": true,
+   "skills": {
+    "Serving": 1000.0,
+    "Passing": 1000.0,
+    "Setting": 1000.0,
+    "Hitting": 1000.0,
+    "Blocking": 1000.0,
+    "Digging": 1000.0,
+    "Communication": 1000.0,
+    "Energy": 1000.0
+   },
+   "overall": 1000.0,
+   "adj": 0
   }
  },
  "sessions": {
@@ -1506,57 +1602,70 @@ const SNAPSHOT = {
     "Neil",
     "Jared",
     "luis g",
-    "Harrison"
+    "Harrison",
+    "Kearnie",
+    "Abhi",
+    "Matt",
+    "Dennis",
+    "Claudia",
+    "Paul"
    ]
   },
   "2026-12-21": {
    "in": [
     "George",
     "Jameson",
-    "Cassey",
     "Ayo",
     "Travis",
     "Tyler",
     "YB",
-    "Qian",
     "Frankie",
     "Christian",
     "Isaac",
-    "John",
     "Charley",
     "Feibien",
     "Eric",
     "Dylan",
     "Jeremy",
     "Sid",
-    "Eileen",
     "Laura",
-    "Tung",
     "Michael S",
     "luis g",
-    "Harrison"
+    "Harrison",
+    "Kearnie",
+    "Abhi",
+    "Son",
+    "Matt",
+    "Dennis",
+    "Claudia",
+    "Paul"
    ],
-   "subs": [],
+   "subs": [
+    "Amanda",
+    "Andy",
+    "Neil"
+   ],
    "out": [
     "Tori",
-    "Dana",
     "Ryan",
-    "Amanda",
+    "Cassey",
+    "Qian",
+    "John",
+    "Eileen",
+    "Tung",
+    "Anu",
+    "Dana",
     "Leah",
     "Michael W",
     "Katrina",
-    "Andy",
     "Monique",
     "Andrii",
     "James L",
     "Connie",
     "Scarlett",
-    "Neil",
     "Jared",
-    "Anu",
     "Oliver",
     "Jeff",
-    "Son",
     "Alanna"
    ]
   }
@@ -1627,7 +1736,9 @@ BASE_PLAYER_ORDER.forEach(function(name){
   BASE_RATINGS[name] = {adj:player.adj, overall:player.overall, skills:Object.assign({}, player.skills)};
 });
 const DROPIN_NAME_MAX = 30;
-const DROPIN_MAX = 20;
+// Share links pack player indices in 6 bits (64 slots): 50 rostered/EXT
+// players leave room for 14 drop-ins.
+const DROPIN_MAX = 14;
 const DROPIN_CATEGORIES = ["in","sub","out"];
 // Known aliases for rostered players (normalized key -> roster name).
 const PLAYER_ALIASES = {
@@ -1743,7 +1854,7 @@ const SCORE_STORAGE_KEY = "raider-matchmaker:scores:v1";
 // Bump when the embedded attendance snapshot changes: saved session pools
 // from an older snapshot are discarded so the new sheet defaults apply,
 // while role tags, EXT overrides/pins, and still-valid locks are preserved.
-const POOL_SNAPSHOT_VERSION = "2026-12-14-sheet-dana-drop-alanna-ext";
+const POOL_SNAPSHOT_VERSION = "2026-12-21-finale-sheet-29-one-short";
 
 const els = {
   generateBtn: document.getElementById("generate-btn"),
@@ -1806,7 +1917,7 @@ let linkedDropIns = new Set(
     return BASE_PLAYER_ORDER.indexOf(name) !== -1 && !SNAPSHOT.players[name].ext;
   })
 );
-let currentSession = "2026-12-14";
+let currentSession = "2026-12-21";
 let currentView = "teams";
 // Always 5 teams now; a teamCount saved by an older version is ignored
 // here and overwritten with 5 on the next save (same storage key).
@@ -2179,9 +2290,12 @@ function renderCounter(selected){
     }else if(bench.length > need){
       els.counterNote.innerHTML = "· pull " + need + " from bench: " + benchNames;
     }else if(bench.length){
-      els.counterNote.innerHTML = "· bench " + benchNames + " + " + (need - bench.length) + " more from Out";
+      const short = need - bench.length;
+      els.counterNote.innerHTML = "· <strong>" + short + " short even with the bench</strong> — pull " +
+        benchNames + ", then " + short + " more from Out (BYE) or add a drop-in";
     }else{
-      els.counterNote.innerHTML = "· need " + need + " more from Out (Player pool)";
+      els.counterNote.innerHTML = "· <strong>" + need + " short</strong> — pull " + need +
+        " from Out (BYE, in Player pool) or add a drop-in";
     }
   }else{
     const over = count - TARGET_PLAYERS;
@@ -3896,7 +4010,7 @@ function reportScore(roundIndex, matchIndex, pair){
 // defaults, role tags vs the rating defaults, EXT/drop-in overrides
 // and pins only when non-default, the schedule only when overridden,
 // drop-in definitions only when any exist. Teams are 30-odd 6-bit
-// player indices (44 rostered + up to 20 drop-ins = 64 slots) with a
+// player indices (50 rostered/EXT + up to 14 drop-ins = 64 slots) with a
 // lock bit per rostered player. A typical comp is ~50 characters of
 // code instead of the v1 link's 600+.
 // Payload v1 (#c=..., base64url JSON) still imports forever:
@@ -4634,7 +4748,8 @@ function restoreSavedComp(){
     // EXT), so discard them and generate fresh from the new sheet
     // defaults — but keep locks for players still in that session.
     // EXT overrides/pins and role tags are restored separately above.
-    if(SESSION_DATES.indexOf(store.session) !== -1) currentSession = store.session;
+    // Land on the Dec 21 finale, the session this snapshot synced.
+    currentSession = "2026-12-21";
     locks = {};
     if(Array.isArray(store.comp.locks)){
       store.comp.locks.forEach(function(entry){
