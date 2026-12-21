@@ -651,7 +651,7 @@
     </div>
     <div class="controls-sub">
       <div class="counter is-under" id="participant-counter" role="status" aria-live="polite" aria-label="Participants, 5 teams of 6">
-        <span class="counter-main" id="counter-main">26<span class="counter-target">/30 in</span></span>
+        <span class="counter-main" id="counter-main">27<span class="counter-target">/30 in</span></span>
         <span class="counter-note" id="counter-note"></span>
       </div>
       <button type="button" class="sync-btn" id="sync-btn" data-action="sync-sheet">↻ Sync roster from sheet</button>
@@ -779,11 +779,11 @@
     <div class="how-body">
       <ul>
         <li><strong>The format is fixed:</strong> 5 teams, 30 participants, 6 per team. The counter up top tracks X / 30 in — short of 30 it names the bench subs to pull in, over 30 it says how many to move out. Generate still works if real life intervenes (a late drop, a surprise +1), but the teams won’t be 6 each and the “Why these teams?” notes will flag it.</li>
-        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. EXT players (Jeff, Son, Alanna, Kearnie, Abhi, Matt, Dennis, Claudia, and Paul) are placeholders — unrated, so they default to exactly average (0), but in Player pool you can override each EXT rating from −300 to +300 (Weak −150 / Average 0 / Strong +150 presets) and pin them to a team color or leave them on Auto for the optimizer. Overrides feed team averages, the balance meter, and the notes live, and both settings are remembered on this device. Under each slider, “Level ≈ …” names the rated player in the same Men/Women pool — checked in or on the bench for the current session — whose rating is closest to the slider, with “or below” / “or above” when the slider sits outside that group’s range; it updates as you slide.</li>
+        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. EXT players (Jeff, Son, Alanna, Kearnie, Abhi, Matt, Dennis, Claudia, Paul, and Klara) are placeholders — unrated, so they default to exactly average (0), but in Player pool you can override each EXT rating from −300 to +300 (Weak −150 / Average 0 / Strong +150 presets) and pin them to a team color or leave them on Auto for the optimizer. Overrides feed team averages, the balance meter, and the notes live, and both settings are remembered on this device. Under each slider, “Level ≈ …” names the rated player in the same Men/Women pool — checked in or on the bench for the current session — whose rating is closest to the slider, with “or below” / “or above” when the slider sits outside that group’s range; it updates as you slide.</li>
         <li><strong>Drop-in subs:</strong> “Add drop-in sub” in Player pool creates an unrated (drop-in) slot — name, Men/Women pool, rating slider (−300 to +300), and team pin, exactly like an EXT slot. It starts In for the current session and Out for the other; its row can move it between In / Bench / Out per session, and Remove deletes it. Drop-ins save on this device and travel in share links. If the name you type matches a rostered player (or an existing EXT/drop-in), no duplicate is created: that player is set In using their real ratings and tags, and their row gains the slider/pin as optional overrides (“Use real rating” clears an override, “Unlink drop-in” removes the controls).</li>
         <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
         <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
-        <li><strong>Attendance</strong> comes from the CLR sheet, with subs on the bench to fill up to 30. The Dec 21 finale lineup (synced Dec 21) starts at 26 in — 19 rated plus 7 EXT (Kearnie, Abhi, Son, Matt, Dennis, Claudia, Paul) — with Amanda, Andy, and Neil on the bench. That is 29, <strong>one short of 30</strong>: pull one BYE player from Out or add a drop-in sub before generating the final teams. Dec 14 is kept as played (26 in, 4 bench subs). <strong>Sync roster from sheet</strong> up top pulls today’s column from the live Season 7 Schedule sheet (blank = in, SUB = bench, DROP/BYE = out, EXT rows = EXT slots) and replaces that session’s roster on this device, keeping role tags, EXT rating sliders/pins, and locks that still apply; ratings stay on the embedded snapshot. Tap players in or out for late changes, then re-roll.</li>
+        <li><strong>Attendance</strong> comes from the CLR sheet, with subs on the bench to fill up to 30. The Dec 21 finale lineup (synced Dec 21) starts at 27 in — 19 rated plus 8 EXT (Kearnie, Abhi, Son, Matt, Dennis, Claudia, Paul, Klara) — with Amanda, Andy, and Neil on the bench. Bench subs don’t count toward the 30 until they’re pulled in, so the counter reads 27/30: <strong>pull all three bench subs for a full 30</strong> before generating the final teams. The sync status line reports X/30 the same way — players actually in, bench listed separately. Dec 14 is kept as played (26 in, 4 bench subs). <strong>Sync roster from sheet</strong> up top pulls today’s column from the live Season 7 Schedule sheet (blank = in, SUB = bench, DROP/BYE = out, EXT rows = EXT slots) and replaces that session’s roster on this device, keeping role tags, EXT rating sliders/pins, and locks that still apply; ratings stay on the embedded snapshot. Tap players in or out for late changes, then re-roll.</li>
         <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once (unless you override it, below). Copy teams stays clean for WhatsApp; sharing a comp is the separate Share teams button.</li>
         <li><strong>Game schedule:</strong> “Game schedule” under the teams shows the 5 rounds. Tap a team chip, then tap another slot — a match side or a bye, in any round — to swap them. Any arrangement is allowed, even a team playing twice in a round or sitting out twice; soft warnings flag duplicates, repeat/missing pairings, and bye imbalance against the round-robin ideal, but nothing blocks you. “Reset to round-robin” restores the auto schedule. A custom schedule is remembered per session on this device, survives re-rolls (the colors are the slots), travels in share links, and drives both the Copy teams schedule block and the Report scores rounds.</li>
         <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, EXT/drop-in rating overrides and pins, the drop-in subs themselves, and any custom game schedule — into the link itself. Importing replaces this device’s drop-ins with the shared set; a matched rostered player travels as themselves, not a duplicate. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live comp sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you (older long links still import too), and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, average unpinned EXTs, no drop-ins, and the auto round-robin schedule.</li>
@@ -1565,6 +1565,22 @@ const SNAPSHOT = {
    },
    "overall": 1000.0,
    "adj": 0
+  },
+  "Klara": {
+   "pool": "Women",
+   "ext": true,
+   "skills": {
+    "Serving": 1000.0,
+    "Passing": 1000.0,
+    "Setting": 1000.0,
+    "Hitting": 1000.0,
+    "Blocking": 1000.0,
+    "Digging": 1000.0,
+    "Communication": 1000.0,
+    "Energy": 1000.0
+   },
+   "overall": 1000.0,
+   "adj": 0
   }
  },
  "sessions": {
@@ -1623,7 +1639,8 @@ const SNAPSHOT = {
     "Matt",
     "Dennis",
     "Claudia",
-    "Paul"
+    "Paul",
+    "Klara"
    ]
   },
   "2026-12-21": {
@@ -1653,7 +1670,8 @@ const SNAPSHOT = {
     "Matt",
     "Dennis",
     "Claudia",
-    "Paul"
+    "Paul",
+    "Klara"
    ],
    "subs": [
     "Amanda",
@@ -1759,9 +1777,9 @@ BASE_PLAYER_ORDER.forEach(function(name){
   BASE_RATINGS[name] = {adj:player.adj, overall:player.overall, skills:Object.assign({}, player.skills)};
 });
 const DROPIN_NAME_MAX = 30;
-// Share links pack player indices in 6 bits (64 slots): 50 rostered/EXT
-// players leave room for 14 drop-ins.
-const DROPIN_MAX = 14;
+// Share links pack player indices in 6 bits (64 slots): 51 rostered/EXT
+// players leave room for 13 drop-ins.
+const DROPIN_MAX = 13;
 const DROPIN_CATEGORIES = ["in","sub","out"];
 // Known aliases for rostered players (normalized key -> roster name).
 const PLAYER_ALIASES = {
@@ -1887,7 +1905,7 @@ const SCORE_STORAGE_KEY = "raider-matchmaker:scores:v1";
 // Bump when the embedded attendance snapshot changes: saved session pools
 // from an older snapshot are discarded so the new sheet defaults apply,
 // while role tags, EXT overrides/pins, and still-valid locks are preserved.
-const POOL_SNAPSHOT_VERSION = "2026-12-21-finale-sheet-29-one-short";
+const POOL_SNAPSHOT_VERSION = "2026-12-21-finale-sheet-27-in-8-ext";
 // Manual roster sync: the CLR sheet is publicly readable, so the button
 // fetches the live Season 7 Schedule tab as CSV (Google echoes the
 // origin, so this works cross-origin in the browser) and applies
@@ -4121,7 +4139,7 @@ function reportScore(roundIndex, matchIndex, pair){
 // defaults, role tags vs the rating defaults, EXT/drop-in overrides
 // and pins only when non-default, the schedule only when overridden,
 // drop-in definitions only when any exist. Teams are 30-odd 6-bit
-// player indices (50 rostered/EXT + up to 14 drop-ins = 64 slots) with a
+// player indices (51 rostered/EXT + up to 13 drop-ins = 64 slots) with a
 // lock bit per rostered player. A typical comp is ~50 characters of
 // code instead of the v1 link's 600+.
 // Payload v1 (#c=..., base64url JSON) still imports forever:
@@ -4404,7 +4422,9 @@ function unpackCompV2(bytes){
   if(sessionIndex >= SESSION_DATES.length) throw new Error("bad session");
 
   const dropInCount = reader.readVarint();
-  if(dropInCount > DROPIN_MAX) throw new Error("too many drop-ins");
+  // +1: a legacy link (below) may carry one since-embedded EXT as a
+  // drop-in def on top of today's drop-in cap.
+  if(dropInCount > DROPIN_MAX + 1) throw new Error("too many drop-ins");
   const rawDropIns = [];
   for(let i = 0; i < dropInCount; i++){
     const nameLength = reader.readVarint();
@@ -4419,19 +4439,58 @@ function unpackCompV2(bytes){
     });
     rawDropIns.push({name:utf8Decode(nameBytes), pool:pool, cats:cats});
   }
-  const defs = sanitizeDropInList(rawDropIns);
+  // Legacy links: the sender's roster predated an EXT slot that is
+  // embedded now (Klara synced as a drop-in on Dec 21 before she got
+  // her own slot), so she travels as a drop-in def. Fold her back
+  // onto her embedded index and shift the remaining drop-ins up, so
+  // those links still import with the same teams. Roster indices
+  // never move — new EXT slots are only ever appended.
+  const legacyIndexByPosition = {};
+  const legacyNames = new Set();
+  rawDropIns.forEach(function(def, position){
+    const key = normalizeNameKey(def.name);
+    const match = BASE_PLAYER_ORDER.filter(function(name){
+      return normalizeNameKey(name) === key;
+    })[0];
+    if(match && SNAPSHOT.players[match].ext){
+      if(legacyNames.has(match)) throw new Error("bad drop-in");
+      legacyNames.add(match);
+      legacyIndexByPosition[position] = BASE_PLAYER_ORDER.indexOf(match);
+    }
+  });
+  const legacyCount = legacyNames.size;
+  const defs = sanitizeDropInList(rawDropIns.filter(function(def, position){
+    return legacyIndexByPosition[position] == null;
+  }));
   // Indices below are roster + these defs in order; if any def was
   // invalid the mapping is ambiguous, so reject the whole link.
-  if(defs.length !== rawDropIns.length) throw new Error("bad drop-in");
+  if(defs.length !== rawDropIns.length - legacyCount){
+    throw new Error("bad drop-in");
+  }
+  // The sender's roster was shorter by exactly the folded EXT slots.
+  const senderBaseCount = BASE_PLAYER_ORDER.length - legacyCount;
+  const senderTotalPlayers = senderBaseCount + rawDropIns.length;
   const totalPlayers = BASE_PLAYER_ORDER.length + defs.length;
+  function mapSenderIndex(index){
+    if(index < senderBaseCount) return index;
+    const position = index - senderBaseCount;
+    if(legacyIndexByPosition[position] != null){
+      return legacyIndexByPosition[position];
+    }
+    let defPosition = 0;
+    for(let i = 0; i < position; i++){
+      if(legacyIndexByPosition[i] == null) defPosition++;
+    }
+    return BASE_PLAYER_ORDER.length + defPosition;
+  }
   function readIndex(){
     const index = reader.read(6);
-    if(index >= totalPlayers) throw new Error("bad player index");
-    return index;
+    if(index >= senderTotalPlayers) throw new Error("bad player index");
+    return mapSenderIndex(index);
   }
   function readCount(){
     const count = reader.readVarint();
-    if(count > totalPlayers) throw new Error("count too large");
+    if(count > senderTotalPlayers) throw new Error("count too large");
     return count;
   }
 
@@ -5523,10 +5582,21 @@ function sheetSyncStatusText(sync){
       when.getMonth() === now.getMonth() && when.getDate() === now.getDate()
     ? time
     : when.toLocaleDateString([], {month:"short", day:"numeric"}) + ", " + time;
-  const total = sync.counts.in + sync.counts.bench + sync.counts.ext;
+  // X/30 is players actually in (rated in + EXT in) — bench subs are
+  // reported separately and never count toward the 30 until pulled in,
+  // matching the counter up top and the teams that get generated.
+  const inCount = sync.counts.in + sync.counts.ext;
+  const need = TARGET_PLAYERS - inCount;
+  let hint = "";
+  if(need > 0 && sync.counts.bench > 0){
+    hint = sync.counts.bench >= need
+      ? " (pull " + need + " bench for " + TARGET_PLAYERS + ")"
+      : " (pull " + sync.counts.bench + " bench, still " +
+        (need - sync.counts.bench) + " short)";
+  }
   return "Synced " + sync.dateLabel + " roster · " + sync.counts.in + " in · " +
     sync.counts.bench + " bench · " + sync.counts.ext + " EXT · " +
-    total + "/" + TARGET_PLAYERS + " · " + stamp;
+    inCount + "/" + TARGET_PLAYERS + " in" + hint + " · " + stamp;
 }
 
 function renderSheetSync(){
