@@ -138,6 +138,15 @@
   .role-sep{color:var(--faint);font-weight:700}
   .warning-box{display:none;margin-top:7px;padding:5px 9px;border:1px solid rgba(255,93,93,.48);background:rgba(255,93,93,.1);border-radius:8px;color:#ffd7d2;font-size:12.5px;line-height:1.35}
   .warning-box.show{display:block}
+  .sync-btn{
+    flex:0 0 auto;min-height:44px;border:1px solid rgba(94,224,138,.65);border-radius:11px;padding:8px 13px;
+    background:rgba(94,224,138,.12);color:#d9f7e3;font-size:14px;font-weight:900;white-space:nowrap;
+  }
+  .sync-btn:hover:not(:disabled){background:rgba(94,224,138,.22)}
+  .sync-btn:disabled{opacity:.6;cursor:wait}
+  .sync-status{margin-top:7px;color:var(--green);font-size:13px;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums}
+  .sync-status[hidden]{display:none}
+  .sync-status.is-error{color:#ffb3aa}
   .view-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 16px;padding:5px;background:rgba(6,20,35,.72);border:1px solid var(--line-soft);border-radius:14px}
   .view-tabs button{min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:900;font-size:15px}
   .view-tabs button[aria-selected="true"]{background:var(--panel-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
@@ -642,8 +651,10 @@
         <span class="counter-main" id="counter-main">26<span class="counter-target">/30 in</span></span>
         <span class="counter-note" id="counter-note"></span>
       </div>
+      <button type="button" class="sync-btn" id="sync-btn" data-action="sync-sheet">↻ Sync roster from sheet</button>
       <span class="role-summary" id="role-summary" aria-label="Selected role tag counts"></span>
     </div>
+    <div class="sync-status" id="sync-status" role="status" aria-live="polite" hidden></div>
     <div class="warning-box" id="warning-box" role="status" aria-live="polite"></div>
   </section>
 
@@ -680,7 +691,7 @@
           <h3>Share / import comp</h3>
           <button type="button" class="small-btn" data-action="close-share-panel">Close</button>
         </div>
-        <p class="share-help">Anyone opening your link sees <strong>these exact teams</strong> — session, pool, locks, role tags, EXT/drop-in ratings and pins, any drop-in subs, and any custom game schedule included. They can swap, re-roll, or edit the pool, then <strong>Share again</strong> to send their version back. No live sync: the link <em>is</em> the comp.</p>
+        <p class="share-help">Anyone opening your link sees <strong>these exact teams</strong> — session, pool, locks, role tags, EXT/drop-in ratings and pins, any drop-in subs, and any custom game schedule included. They can swap, re-roll, or edit the pool, then <strong>Share again</strong> to send their version back. No live comp sync: the link <em>is</em> the comp.</p>
         <label class="share-label" for="share-link">Share link</label>
         <div class="share-row">
           <input id="share-link" type="text" readonly autocomplete="off" spellcheck="false" aria-label="Share link — tap to select, Share teams copies it">
@@ -768,10 +779,10 @@
         <li><strong>Drop-in subs:</strong> “Add drop-in sub” in Player pool creates an unrated (drop-in) slot — name, Men/Women pool, rating slider (−300 to +300), and team pin, exactly like an EXT slot. It starts In for the current session and Out for the other; its row can move it between In / Bench / Out per session, and Remove deletes it. Drop-ins save on this device and travel in share links. If the name you type matches a rostered player (or an existing EXT/drop-in), no duplicate is created: that player is set In using their real ratings and tags, and their row gains the slider/pin as optional overrides (“Use real rating” clears an override, “Unlink drop-in” removes the controls).</li>
         <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
         <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
-        <li><strong>Attendance</strong> comes from the CLR sheet, with subs on the bench to fill up to 30. The Dec 21 finale lineup (synced Dec 21) starts at 26 in — 19 rated plus 7 EXT (Kearnie, Abhi, Son, Matt, Dennis, Claudia, Paul) — with Amanda, Andy, and Neil on the bench. That is 29, <strong>one short of 30</strong>: pull one BYE player from Out or add a drop-in sub before generating the final teams. Dec 14 is kept as played (26 in, 4 bench subs). Tap players in or out for late changes, then re-roll.</li>
+        <li><strong>Attendance</strong> comes from the CLR sheet, with subs on the bench to fill up to 30. The Dec 21 finale lineup (synced Dec 21) starts at 26 in — 19 rated plus 7 EXT (Kearnie, Abhi, Son, Matt, Dennis, Claudia, Paul) — with Amanda, Andy, and Neil on the bench. That is 29, <strong>one short of 30</strong>: pull one BYE player from Out or add a drop-in sub before generating the final teams. Dec 14 is kept as played (26 in, 4 bench subs). <strong>Sync roster from sheet</strong> up top pulls today’s column from the live Season 7 Schedule sheet (blank = in, SUB = bench, DROP/BYE = out, EXT rows = EXT slots) and replaces that session’s roster on this device, keeping role tags, EXT rating sliders/pins, and locks that still apply; ratings stay on the embedded snapshot. Tap players in or out for late changes, then re-roll.</li>
         <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once (unless you override it, below). Copy teams stays clean for WhatsApp; sharing a comp is the separate Share teams button.</li>
         <li><strong>Game schedule:</strong> “Game schedule” under the teams shows the 5 rounds. Tap a team chip, then tap another slot — a match side or a bye, in any round — to swap them. Any arrangement is allowed, even a team playing twice in a round or sitting out twice; soft warnings flag duplicates, repeat/missing pairings, and bye imbalance against the round-robin ideal, but nothing blocks you. “Reset to round-robin” restores the auto schedule. A custom schedule is remembered per session on this device, survives re-rolls (the colors are the slots), travels in share links, and drives both the Copy teams schedule block and the Report scores rounds.</li>
-        <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, EXT/drop-in rating overrides and pins, the drop-in subs themselves, and any custom game schedule — into the link itself. Importing replaces this device’s drop-ins with the shared set; a matched rostered player travels as themselves, not a duplicate. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you (older long links still import too), and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, average unpinned EXTs, no drop-ins, and the auto round-robin schedule.</li>
+        <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, EXT/drop-in rating overrides and pins, the drop-in subs themselves, and any custom game schedule — into the link itself. Importing replaces this device’s drop-ins with the shared set; a matched rostered player travels as themselves, not a duplicate. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live comp sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you (older long links still import too), and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, average unpinned EXTs, no drop-ins, and the auto round-robin schedule.</li>
         <li><strong>Reporting scores:</strong> “Report scores” under the teams lists the 5 schedule rounds — the auto round-robin, or your custom override if you set one (bye team shown each round) — with a score box per side. Every color in the schedule and score rows carries its de facto captain — the highest-rated setter-tagged player, or the highest-rated member if nobody is tagged setter — recomputed live as teams change, and tapping a team name in a score row expands its players inline. Games are first to 21, so it warns if neither side has 21 or the score is tied, but a capped/deuce score can still be sent by tapping “Confirm”. Reporting logs the session date, round, team colors, score, both rosters, and your reporter name (optional, remembered on this device) to the Raider Rater match log. It is <strong>data only — scores do not affect Elo ratings or standings</strong>. Reported scores are remembered on this device for these exact teams, so a reload keeps the ✓s; re-rolling starts a fresh score sheet for the new comp while already-reported scores stay in the log. Fixing a score appends a correction row rather than editing the old one.</li>
         <li><strong>The insight notes</strong> recompute live when you swap players — including the random-draw baseline, which is simulated from the same pool and team sizes.</li>
       </ul>
@@ -1712,6 +1723,14 @@ const ROLE_BITS = {S:1, MB:2, L:4};
 // snapshot index. Share links point at the public Matchmaker page so
 // recipients land on the same tool.
 const SESSION_DATES = Object.keys(SNAPSHOT.sessions);
+// Pristine embedded "in" lists, captured before drop-ins register or a
+// manual sheet sync replaces a session roster. Share links pack pool
+// diffs against these, so a roster synced on the sender's device still
+// lands exactly on a fresh device that only has the embedded defaults.
+const EMBEDDED_SESSION_IN = {};
+SESSION_DATES.forEach(function(date){
+  EMBEDDED_SESSION_IN[date] = SNAPSHOT.sessions[date].in.slice();
+});
 // Drop-in subs are user-created EXT slots merged into SNAPSHOT.players
 // (ext + dropIn flags), appended after the rostered players so every
 // existing path — optimizer, averages, copy, share indices — treats
@@ -1767,6 +1786,14 @@ function isDropIn(name){
 function dropInDef(name){
   return dropIns.filter(function(def){ return def.name === name; })[0] || null;
 }
+// A sheet EXT name with no embedded slot rides the drop-in machinery
+// (slider/pin, persistence, share links) but keeps its EXT label on
+// this device. Share links don't carry the flag, so a recipient sees
+// that slot labelled drop-in — same player, same rating and pin.
+function isSheetExt(name){
+  const def = dropInDef(name);
+  return Boolean(def && def.sheetExt);
+}
 // Defensive validation for stored/imported drop-in definitions.
 function sanitizeDropInDef(raw, takenKeys){
   if(!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
@@ -1784,7 +1811,9 @@ function sanitizeDropInDef(raw, takenKeys){
       : (raw.cats && typeof raw.cats === "object" ? raw.cats[date] : null);
     return DROPIN_CATEGORIES.indexOf(value) !== -1 ? value : "out";
   });
-  return {name:name, pool:raw.pool === "Women" ? "Women" : "Men", cats:cats};
+  const def = {name:name, pool:raw.pool === "Women" ? "Women" : "Men", cats:cats};
+  if(raw.sheetExt === true) def.sheetExt = true;
+  return def;
 }
 function sanitizeDropInList(raw){
   const defs = [];
@@ -1855,6 +1884,13 @@ const SCORE_STORAGE_KEY = "raider-matchmaker:scores:v1";
 // from an older snapshot are discarded so the new sheet defaults apply,
 // while role tags, EXT overrides/pins, and still-valid locks are preserved.
 const POOL_SNAPSHOT_VERSION = "2026-12-21-finale-sheet-29-one-short";
+// Manual roster sync: the CLR sheet is publicly readable, so the button
+// fetches the live Season 7 Schedule tab as CSV (Google echoes the
+// origin, so this works cross-origin in the browser) and applies
+// today's column over the embedded attendance. Ratings are not in this
+// sheet and stay on the embedded snapshot. Nothing syncs on its own —
+// a fresh device starts from the embedded defaults until the tap.
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1Q0SIZ5TafZCFgtEWi8HHUHLpi_Rgv9Qdl1Pk_VkI31A/gviz/tq?tqx=out:csv&sheet=Season%207%20Schedule";
 
 const els = {
   generateBtn: document.getElementById("generate-btn"),
@@ -1862,6 +1898,8 @@ const els = {
   counterMain: document.getElementById("counter-main"),
   counterNote: document.getElementById("counter-note"),
   roleSummary: document.getElementById("role-summary"),
+  syncBtn: document.getElementById("sync-btn"),
+  syncStatus: document.getElementById("sync-status"),
   warningBox: document.getElementById("warning-box"),
   poolTabCount: document.getElementById("pool-tab-count"),
   teamsTitle: document.getElementById("teams-title"),
@@ -1926,6 +1964,15 @@ let tagsTouched = Boolean(store.tags && typeof store.tags === "object");
 let tags = tagsTouched ? normalizeTags(store.tags) : defaultTags();
 let selectedBySession = {};
 const savedPoolsCurrent = store.poolSnapshotVersion === POOL_SNAPSHOT_VERSION;
+// A manually synced roster persists per session on this device, on the
+// same terms as the saved pools: a new embedded attendance snapshot
+// (version bump) supersedes it. Lists go back on before the selection
+// below, so the saved pool (sync plus any taps since) still wins.
+// sanitize/restore live with the sheet-sync section below (hoisted).
+let sheetSyncs = savedPoolsCurrent ? sanitizeSheetSyncs(store.sheetSyncs) : {};
+restoreSheetSyncLists();
+let sheetSyncBusy = false;
+let sheetSyncError = null; // {session, text} — shown until the next tap
 Object.keys(SNAPSHOT.sessions).forEach(function(date){
   const saved = savedPoolsCurrent && store.pools && Array.isArray(store.pools[date]) ? store.pools[date] : null;
   selectedBySession[date] = new Set((saved || SNAPSHOT.sessions[date].in).filter(function(name){
@@ -2071,6 +2118,7 @@ function saveStore(){
       tags: tagsTouched ? tags : null,
       poolSnapshotVersion: POOL_SNAPSHOT_VERSION,
       pools: pools,
+      sheetSyncs: sheetSyncs,
       teamCount: teamCount,
       extOverrides: extOverrides,
       extPins: extPins,
@@ -2196,7 +2244,7 @@ function setExtPin(name, teamIndex){
 // "Jeff (EXT +80)", "Test Sub (drop-in +100)". A matched rostered
 // player keeps their plain name — they are themselves.
 function extLabel(name){
-  return isDropIn(name) ? "drop-in" : "EXT";
+  return isDropIn(name) && !isSheetExt(name) ? "drop-in" : "EXT";
 }
 
 function displayName(name){
@@ -2329,6 +2377,7 @@ function renderControls(){
   // Share can use it synchronously (encoding is async — see
   // refreshShareUrl).
   refreshShareUrl();
+  renderSheetSync();
   renderWarnings();
   // Every state change funnels through a render, so persisting here
   // keeps pools/tags/EXT/comp on this device always in step — an
@@ -2853,7 +2902,7 @@ function extSubText(name, category){
   const pinText = pin == null ? 'Auto placement' : 'pinned ' + TEAM_DEFS[pin].name;
   if(isExt(name)){
     const value = extOverride(name);
-    return (isDropIn(name) ? 'Drop-in' : 'EXT') + ' · unrated · ' +
+    return (isDropIn(name) && !isSheetExt(name) ? 'Drop-in' : 'EXT') + ' · unrated · ' +
       (value === 0 ? 'average 0' : 'rating ' + formatAdj(value)) + ' · ' +
       pinText + ' · ' + category;
   }
@@ -2925,7 +2974,7 @@ function extControlsHtml(name){
   return '<div class="ext-controls">' +
     '<div>' +
       '<label class="ext-control-label" for="' + sliderId + '">' +
-        (ext ? (isDropIn(name) ? 'Drop-in' : 'EXT') + ' rating override' : 'Rating override (real ' + formatAdj(BASE_RATINGS[name].adj) + ')') +
+        (ext ? (isDropIn(name) && !isSheetExt(name) ? 'Drop-in' : 'EXT') + ' rating override' : 'Rating override (real ' + formatAdj(BASE_RATINGS[name].adj) + ')') +
         ' · ' + escapeHtml(name) + '</label>' +
       '<div class="ext-rating-row">' +
         '<input type="range" id="' + sliderId + '" data-ext-rating="' + escapeHtml(name) + '" min="' + EXT_RATING_MIN +
@@ -4157,15 +4206,17 @@ function defaultTagMaskForIndex(index){
   return defaultTagMasks()[BASE_PLAYER_ORDER[index]] || 0;
 }
 
-// Sheet-default selection for a session, as player indices into
-// roster + the given drop-in defs: snapshot "in" list plus drop-ins
-// whose category for the session is "in". The snapshot lists mutate
-// as drop-ins register, but rostered names are never added/removed,
-// so filtering to the roster recovers the pristine defaults.
+// Embedded-default selection for a session, as player indices into
+// roster + the given drop-in defs: the pristine embedded "in" list
+// plus drop-ins whose category for the session is "in". The live
+// session lists mutate (drop-ins, manual sheet syncs), but both ends
+// of a share link diff against EMBEDDED_SESSION_IN, so a roster one
+// device synced from the sheet still reproduces exactly on a fresh
+// device that never tapped sync.
 function defaultSelectedIndices(date, defs){
   const sessionIndex = SESSION_DATES.indexOf(date);
   const indices = new Set();
-  SNAPSHOT.sessions[date].in.forEach(function(name){
+  EMBEDDED_SESSION_IN[date].forEach(function(name){
     const index = BASE_PLAYER_ORDER.indexOf(name);
     if(index !== -1) indices.add(index);
   });
@@ -5156,6 +5207,381 @@ function submitDropIn(){
   showDropInNote(note);
 }
 
+// ---- Manual sheet sync: live Season 7 Schedule roster ----
+// The tap fetches the public sheet as CSV and applies today's column
+// (else the latest column on/before today, else the last one) over
+// that session's embedded roster: blank = in, SUB = bench, DROP/BYE
+// (and anything else) = out, EXT rows below the numbered roster = EXT
+// slots for the date. Names match the rated roster trimmed and
+// case-insensitively ("Dana ", "Scarlett " with a "BYE " value);
+// unrated numbered names (Jade/Nicole/Audrey) stay out of the pools,
+// as in the embedded snapshot. Role tags, EXT sliders/pins, and locks
+// that still apply are untouched; a brand-new EXT name gets an
+// average (0), unpinned slot. Any failure leaves the roster as it was
+// — the parse and every check finish before anything mutates.
+function sheetSyncFailure(kind){
+  const error = new Error("sheet sync: " + kind);
+  error.sheetSyncKind = kind;
+  return error;
+}
+
+function parseCsv(text){
+  const source = String(text == null ? "" : text).replace(/^\uFEFF/, "");
+  const rows = [];
+  let row = [], field = "", quoted = false;
+  for(let i = 0; i < source.length; i++){
+    const char = source[i];
+    if(quoted){
+      if(char === '"'){
+        if(source[i + 1] === '"'){ field += '"'; i++; }
+        else quoted = false;
+      }else field += char;
+    }else if(char === '"' && field === ""){
+      quoted = true;
+    }else if(char === ","){
+      row.push(field); field = "";
+    }else if(char === "\n" || char === "\r"){
+      if(char === "\r" && source[i + 1] === "\n") i++;
+      row.push(field); field = "";
+      rows.push(row); row = [];
+    }else field += char;
+  }
+  if(field !== "" || row.length){ row.push(field); rows.push(row); }
+  return rows;
+}
+
+function sheetCell(row, index){
+  return String(row && row[index] != null ? row[index] : "").trim();
+}
+
+// New EXT names go through the drop-in name rules (share links and
+// storage included), so sheet punctuation is folded away first:
+// "Qian's +1?" becomes "Qian's plus 1".
+function cleanSheetExtName(raw){
+  let name = String(raw || "").trim().replace(/\s+/g, " ")
+    .replace(/\+/g, "plus ")
+    .replace(/[^\p{L}\p{N} .'-]+/gu, " ")
+    .replace(/\s+/g, " ").trim()
+    .replace(/^[^\p{L}\p{N}]+/u, "");
+  if(name.length > DROPIN_NAME_MAX) name = name.slice(0, DROPIN_NAME_MAX).trim();
+  return /^[\p{L}\p{N}][\p{L}\p{N} .'-]*$/u.test(name) ? name : "";
+}
+
+function parseSheetRoster(text, today){
+  const rows = parseCsv(text);
+  // Date header: the row carrying the session columns (10/5, 10/12,
+  // … 12/21). Scheduling notes mention dates too, but never as a row
+  // of bare M/D cells, so the row with the most of them is the header.
+  let header = null;
+  rows.forEach(function(row, rowIndex){
+    const columns = [];
+    row.forEach(function(cell, col){
+      const match = /^(\d{1,2})\/(\d{1,2})$/.exec(String(cell).trim());
+      if(match) columns.push({col:col, month:Number(match[1]), day:Number(match[2])});
+    });
+    if(columns.length >= 3 && (!header || columns.length > header.columns.length)){
+      header = {row:rowIndex, columns:columns};
+    }
+  });
+  if(!header) throw sheetSyncFailure("parse");
+
+  let nameCol = 1;
+  for(let r = 0; r <= header.row; r++){
+    (rows[r] || []).forEach(function(cell, col){
+      if(String(cell).trim().toLowerCase() === "name") nameCol = col;
+    });
+  }
+  const numberCol = nameCol > 0 ? nameCol - 1 : 0;
+
+  // The sheet's M/D columns belong to this season, whatever today's
+  // year is — a tap in January still lands on the Dec 21 finale.
+  const seasonYear = Number(SESSION_DATES[SESSION_DATES.length - 1].slice(0, 4));
+  const columns = header.columns.filter(function(column){
+    const date = new Date(seasonYear, column.month - 1, column.day);
+    column.time = date.getTime();
+    column.dateLabel = column.month + "/" + column.day;
+    column.dateIso = seasonYear + "-" +
+      String(column.month).padStart(2, "0") + "-" + String(column.day).padStart(2, "0");
+    return date.getMonth() === column.month - 1 && date.getDate() === column.day;
+  });
+  if(!columns.length) throw sheetSyncFailure("parse");
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  let chosen = null;
+  columns.forEach(function(column){
+    if(column.time <= todayStart && (!chosen || column.time >= chosen.time)) chosen = column;
+  });
+  if(!chosen) chosen = columns[columns.length - 1];
+
+  const ratedIn = [], bench = [], out = [], ext = [];
+  const seen = new Set();
+  function claim(name){
+    const key = normalizeNameKey(name);
+    if(seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }
+  function addExtMatch(match){
+    if(!claim(match)) return;
+    if(isExt(match)) ext.push({name:match, isNew:false, pool:null});
+    else ratedIn.push(match); // a rostered player in an EXT row is just in
+  }
+
+  const numbered = [];
+  rows.forEach(function(row, rowIndex){
+    if(rowIndex > header.row && /^\d+$/.test(sheetCell(row, numberCol)) &&
+       sheetCell(row, nameCol)){
+      numbered.push(rowIndex);
+    }
+  });
+  let matched = 0;
+  numbered.forEach(function(rowIndex){
+    const row = rows[rowIndex];
+    const match = findPlayerMatch(sheetCell(row, nameCol));
+    if(!match || !claim(match)) return; // unrated names stay out of the pools
+    matched++;
+    const value = sheetCell(row, chosen.col).toUpperCase();
+    if(value === ""){
+      if(isExt(match)) ext.push({name:match, isNew:false, pool:null});
+      else ratedIn.push(match);
+    }else if(value === "SUB") bench.push(match);
+    else out.push(match); // DROP, BYE, LATE DROP, anything else written in
+  });
+
+  // EXT rows sit below the numbered roster; only a cell that actually
+  // says EXT for this date counts, which also skips the summary and
+  // legend rows underneath them.
+  const lastNumbered = numbered.length ? numbered[numbered.length - 1] : header.row;
+  for(let r = lastNumbered + 1; r < rows.length; r++){
+    const row = rows[r];
+    const rawName = sheetCell(row, nameCol);
+    if(!rawName || sheetCell(row, chosen.col).toUpperCase() !== "EXT") continue;
+    const match = findPlayerMatch(rawName);
+    if(match){ addExtMatch(match); continue; }
+    const cleaned = cleanSheetExtName(rawName);
+    if(!cleaned) continue;
+    const rematch = findPlayerMatch(cleaned);
+    if(rematch){ addExtMatch(rematch); continue; }
+    if(!claim(cleaned)) continue;
+    // The sheet flags women with a TRUE cell on their row; no flag
+    // defaults to the Men pool, same as a fresh drop-in.
+    const women = row.some(function(cell){ return String(cell).trim() === "TRUE"; });
+    ext.push({name:cleaned, isNew:true, pool:women ? "Women" : "Men"});
+  }
+
+  if(matched < 10 || !(ratedIn.length + bench.length + ext.length)){
+    throw sheetSyncFailure("parse");
+  }
+  return {
+    dateLabel:chosen.dateLabel, dateIso:chosen.dateIso,
+    in:ratedIn, bench:bench, out:out, ext:ext
+  };
+}
+
+function sanitizeSheetSyncs(raw){
+  const syncs = {};
+  if(!raw || typeof raw !== "object" || Array.isArray(raw)) return syncs;
+  SESSION_DATES.forEach(function(date){
+    const entry = raw[date];
+    if(!entry || typeof entry !== "object" || Array.isArray(entry)) return;
+    if(typeof entry.dateLabel !== "string" ||
+       !/^\d{1,2}\/\d{1,2}$/.test(entry.dateLabel)) return;
+    if(!Number.isFinite(entry.syncedAt)) return;
+    if(!["in","bench","ext"].every(function(key){
+      return entry.counts && Number.isInteger(entry.counts[key]) && entry.counts[key] >= 0;
+    })) return;
+    const seen = new Set();
+    const lists = {};
+    ["in","subs","out"].forEach(function(key){
+      const names = entry.lists && Array.isArray(entry.lists[key]) ? entry.lists[key] : [];
+      lists[key] = names.filter(function(name){
+        if(typeof name !== "string" || seen.has(name) ||
+           !Object.prototype.hasOwnProperty.call(SNAPSHOT.players, name)) return false;
+        seen.add(name);
+        return true;
+      });
+    });
+    if(!lists.in.length) return;
+    syncs[date] = {
+      dateLabel:entry.dateLabel,
+      dateIso:typeof entry.dateIso === "string" ? entry.dateIso : date,
+      syncedAt:entry.syncedAt,
+      counts:{in:entry.counts.in, bench:entry.counts.bench, ext:entry.counts.ext},
+      lists:lists
+    };
+  });
+  return syncs;
+}
+
+function restoreSheetSyncLists(){
+  SESSION_DATES.forEach(function(date){
+    const sync = sheetSyncs[date];
+    if(!sync) return;
+    const previous = SNAPSHOT.sessions[date];
+    const lists = {
+      in:sync.lists.in.slice(), subs:sync.lists.subs.slice(), out:sync.lists.out.slice()
+    };
+    const assigned = new Set(lists.in.concat(lists.subs, lists.out));
+    // Anyone the sync never saw (a drop-in added since) keeps the
+    // place registration just gave them instead of vanishing.
+    PLAYER_ORDER.forEach(function(name){
+      if(assigned.has(name)) return;
+      const list = ["in","subs","out"].filter(function(key){
+        return previous[key].indexOf(name) !== -1;
+      })[0] || "out";
+      lists[list].push(name);
+    });
+    SNAPSHOT.sessions[date] = lists;
+    // Drop-in categories carry the user's edits since the sync (the
+    // In / Bench / Out chips), so they win over the synced lists.
+    dropIns.forEach(function(def){
+      placeInSessionList(def.name, date, def.cats[SESSION_DATES.indexOf(date)]);
+    });
+  });
+}
+
+function sheetSyncStatusText(sync){
+  const when = new Date(sync.syncedAt);
+  const now = new Date();
+  const time = when.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+  const stamp = when.getFullYear() === now.getFullYear() &&
+      when.getMonth() === now.getMonth() && when.getDate() === now.getDate()
+    ? time
+    : when.toLocaleDateString([], {month:"short", day:"numeric"}) + ", " + time;
+  const total = sync.counts.in + sync.counts.bench + sync.counts.ext;
+  return "Synced " + sync.dateLabel + " roster · " + sync.counts.in + " in · " +
+    sync.counts.bench + " bench · " + sync.counts.ext + " EXT · " +
+    total + "/" + TARGET_PLAYERS + " · " + stamp;
+}
+
+function renderSheetSync(){
+  els.syncBtn.disabled = sheetSyncBusy;
+  els.syncBtn.textContent = sheetSyncBusy ? "Syncing…" : "↻ Sync roster from sheet";
+  if(sheetSyncError && sheetSyncError.session === currentSession){
+    els.syncStatus.textContent = sheetSyncError.text;
+    els.syncStatus.classList.add("is-error");
+    els.syncStatus.hidden = false;
+  }else if(sheetSyncs[currentSession]){
+    els.syncStatus.textContent = sheetSyncStatusText(sheetSyncs[currentSession]);
+    els.syncStatus.classList.remove("is-error");
+    els.syncStatus.hidden = false;
+  }else{
+    els.syncStatus.textContent = "";
+    els.syncStatus.hidden = true;
+  }
+}
+
+function applySheetSync(parsed){
+  const newExt = parsed.ext.filter(function(entry){ return entry.isNew; });
+  if(dropIns.length + newExt.length > DROPIN_MAX) throw sheetSyncFailure("capacity");
+  // A synced column that is one of this tool's sessions lands there
+  // (and the view follows it); any other column applies to the session
+  // on screen, with its own date in the status line.
+  const target = SESSION_DATES.indexOf(parsed.dateIso) !== -1
+    ? parsed.dateIso : currentSession;
+  const switching = target !== currentSession;
+  const sessionIndex = SESSION_DATES.indexOf(target);
+
+  newExt.forEach(function(entry){
+    const cats = SESSION_DATES.map(function(date){
+      return date === target ? "in" : "out";
+    });
+    registerDropIn({name:entry.name, pool:entry.pool, cats:cats, sheetExt:true});
+    tags[entry.name] = [];
+    setExtOverride(entry.name, 0); // Average, unpinned, until a hand moves it
+  });
+
+  const extNames = parsed.ext.map(function(entry){ return entry.name; });
+  const inList = parsed.in.concat(extNames);
+  const subs = parsed.bench.slice();
+  const assigned = new Set(inList.concat(subs, parsed.out));
+  // Everyone the column doesn't place — EXT slots sitting this date
+  // out, manual drop-ins, anyone missing from the sheet — is Out, so
+  // the pool sections always account for every player exactly once.
+  const outList = parsed.out.concat(PLAYER_ORDER.filter(function(name){
+    return !assigned.has(name);
+  }));
+  SNAPSHOT.sessions[target] = {in:inList, subs:subs, out:outList};
+  dropIns.forEach(function(def){
+    def.cats[sessionIndex] = inList.indexOf(def.name) !== -1 ? "in"
+      : subs.indexOf(def.name) !== -1 ? "sub" : "out";
+  });
+  // Bench subs stay on the bench, exactly like the embedded defaults:
+  // the counter names who to pull in to reach 30.
+  selectedBySession[target] = new Set(inList);
+  sheetSyncs[target] = {
+    dateLabel:parsed.dateLabel, dateIso:parsed.dateIso, syncedAt:Date.now(),
+    counts:{in:parsed.in.length, bench:subs.length, ext:extNames.length},
+    lists:{in:inList.slice(), subs:subs.slice(), out:outList.slice()}
+  };
+  sheetSyncError = null;
+  const status = sheetSyncStatusText(sheetSyncs[target]);
+
+  if(switching){
+    // Same landing as tapping the session button, teams and all.
+    currentSession = target;
+    locks = {};
+    selectedSwap = null;
+    selectedScheduleSlot = null;
+    poolStale = false;
+    saveStore();
+    renderAll();
+    generateTeams();
+  }else{
+    Object.keys(locks).forEach(function(name){
+      if(!selectedBySession[target].has(name)) delete locks[name];
+    });
+    // Teams are never silently re-rolled: an unchanged roster keeps
+    // the comp exactly as arranged, a changed one flags the stale bar
+    // and leaves the re-roll to you.
+    poolStale = teams.length > 0 && computePoolStale();
+    saveStore();
+    renderAll();
+    if(!teams.length) generateTeams();
+  }
+  announce(status + (poolStale
+    ? ". Player pool changed — re-roll to rebuild these teams." : "."));
+}
+
+async function syncRosterFromSheet(){
+  if(sheetSyncBusy) return;
+  sheetSyncBusy = true;
+  sheetSyncError = null;
+  renderSheetSync();
+  try{
+    let text;
+    const controller = window.AbortController ? new AbortController() : null;
+    const timer = controller
+      ? window.setTimeout(function(){ controller.abort(); }, 15000) : null;
+    try{
+      const response = await fetch(SHEET_CSV_URL + "&_=" + Date.now(), {
+        cache:"no-store", credentials:"omit",
+        signal:controller ? controller.signal : undefined
+      });
+      if(!response.ok) throw sheetSyncFailure("fetch");
+      text = await response.text();
+    }catch(error){
+      throw error && error.sheetSyncKind ? error : sheetSyncFailure("fetch");
+    }finally{
+      if(timer) window.clearTimeout(timer);
+    }
+    applySheetSync(parseSheetRoster(text, new Date()));
+  }catch(error){
+    const kind = error && error.sheetSyncKind;
+    sheetSyncError = {
+      session:currentSession,
+      text:kind === "capacity"
+        ? "The sheet has more new EXT names than this tool can hold — roster unchanged."
+        : kind === "parse"
+          ? "Couldn’t read a roster from the sheet — roster unchanged."
+          : "Couldn’t reach the sheet — roster unchanged. Check your connection and try again."
+    };
+    announce(sheetSyncError.text);
+  }finally{
+    sheetSyncBusy = false;
+    renderSheetSync();
+  }
+}
+
 document.addEventListener("click", function(event){
   const target = event.target.closest("[data-action]");
   if(!target) return;
@@ -5182,6 +5608,8 @@ document.addEventListener("click", function(event){
     currentView = "teams";
     renderView();
   }
+
+  if(action === "sync-sheet") syncRosterFromSheet();
 
   if(action === "copy") copyTeams();
 
