@@ -650,8 +650,8 @@
       <button type="button" class="generate-btn" id="generate-btn" data-action="generate">♥ Generate teams</button>
     </div>
     <div class="controls-sub">
-      <div class="counter is-under" id="participant-counter" role="status" aria-live="polite" aria-label="Participants, 5 teams of 6">
-        <span class="counter-main" id="counter-main">27<span class="counter-target">/30 in</span></span>
+      <div class="counter is-exact" id="participant-counter" role="status" aria-live="polite" aria-label="Participants, 5 teams of 6">
+        <span class="counter-main" id="counter-main">30<span class="counter-target">/30 in</span></span>
         <span class="counter-note" id="counter-note"></span>
       </div>
       <button type="button" class="sync-btn" id="sync-btn" data-action="sync-sheet">↻ Sync roster from sheet</button>
@@ -719,7 +719,7 @@
     <section class="panel" id="panel-pool" role="tabpanel" aria-labelledby="tab-pool" hidden>
       <div class="pool-head">
         <h2>Player pool</h2>
-        <p>Check players in or out for this session — 30 in makes five teams of six. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag. EXT and drop-in rows also carry a rating slider and a team pin, so an unrated guest can be placed by hand. The “Level ≈ …” line under each slider names the closest-rated player in their pool who is checked in or on the bench this session, so you can judge the slider against someone you know.</p>
+        <p>Check players in or out for this session — 30 in makes five teams of six. SUBs auto-pull in on sync up to 30; anyone left on the bench can be checked in by hand. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag. EXT and drop-in rows also carry a rating slider and a team pin, so an unrated guest can be placed by hand. The “Level ≈ …” line under each slider names the closest-rated player in their pool who is checked in or on the bench this session, so you can judge the slider against someone you know.</p>
       </div>
       <div class="pool-tools">
         <label class="sr-only" for="pool-search">Search players</label>
@@ -778,12 +778,12 @@
     <summary><span class="heart" aria-hidden="true">♥</span> How it works — ratings, optimizer &amp; tags</summary>
     <div class="how-body">
       <ul>
-        <li><strong>The format is fixed:</strong> 5 teams, 30 participants, 6 per team. The counter up top tracks X / 30 in — short of 30 it names the bench subs to pull in, over 30 it says how many to move out. Generate still works if real life intervenes (a late drop, a surprise +1), but the teams won’t be 6 each and the “Why these teams?” notes will flag it.</li>
+        <li><strong>The format is fixed:</strong> 5 teams, 30 participants, 6 per team. The counter up top tracks X / 30 in — sync auto-pulls SUBs in up to 30, and if you move someone out by hand it names any bench subs left to pull back in; over 30 it says how many to move out. Generate still works if real life intervenes (a late drop, a surprise +1), but the teams won’t be 6 each and the “Why these teams?” notes will flag it.</li>
         <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. EXT players (Jeff, Son, Alanna, Kearnie, Abhi, Matt, Dennis, Claudia, Paul, and Klara) are placeholders — unrated, so they default to exactly average (0), but in Player pool you can override each EXT rating from −300 to +300 (Weak −150 / Average 0 / Strong +150 presets) and pin them to a team color or leave them on Auto for the optimizer. Overrides feed team averages, the balance meter, and the notes live, and both settings are remembered on this device. Under each slider, “Level ≈ …” names the rated player in the same Men/Women pool — checked in or on the bench for the current session — whose rating is closest to the slider, with “or below” / “or above” when the slider sits outside that group’s range; it updates as you slide.</li>
         <li><strong>Drop-in subs:</strong> “Add drop-in sub” in Player pool creates an unrated (drop-in) slot — name, Men/Women pool, rating slider (−300 to +300), and team pin, exactly like an EXT slot. It starts In for the current session and Out for the other; its row can move it between In / Bench / Out per session, and Remove deletes it. Drop-ins save on this device and travel in share links. If the name you type matches a rostered player (or an existing EXT/drop-in), no duplicate is created: that player is set In using their real ratings and tags, and their row gains the slider/pin as optional overrides (“Use real rating” clears an override, “Unlink drop-in” removes the controls).</li>
         <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
         <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
-        <li><strong>Attendance</strong> comes from the CLR sheet, with subs on the bench to fill up to 30. The Dec 21 finale lineup (synced Dec 21) starts at 27 in — 19 rated plus 8 EXT (Kearnie, Abhi, Son, Matt, Dennis, Claudia, Paul, Klara) — with Amanda, Andy, and Neil on the bench. Bench subs don’t count toward the 30 until they’re pulled in, so the counter reads 27/30: <strong>pull all three bench subs for a full 30</strong> before generating the final teams. The sync status line reports X/30 the same way — players actually in, bench listed separately. Dec 14 is kept as played (26 in, 4 bench subs). <strong>Sync roster from sheet</strong> up top pulls today’s column from the live Season 7 Schedule sheet (blank = in, SUB = bench, DROP/BYE = out, EXT rows = EXT slots) and replaces that session’s roster on this device, keeping role tags, EXT rating sliders/pins, and locks that still apply; ratings stay on the embedded snapshot. Tap players in or out for late changes, then re-roll.</li>
+        <li><strong>Attendance</strong> comes from the CLR sheet. On sync, blank = in, SUB = bench, DROP/BYE = out, and EXT rows = EXT slots — then <strong>SUBs auto-pull in, in sheet order, until the roster reaches 30</strong> (never over 30; SUBs left over stay on the bench, and if the roster is already at 30 or more, none pull). The Dec 21 finale defaults match that sync outcome: <strong>30 in</strong> — 19 rated, Amanda, Andy, and Neil auto-pulled from SUB, plus 8 EXT (Kearnie, Abhi, Son, Matt, Dennis, Claudia, Paul, Klara) — with 0 on the bench. The sync status line shows how many SUBs were pulled in and any bench remaining, and X/30 always means players actually in. Dec 14 is kept as played (26 in, 4 bench subs). <strong>Sync roster from sheet</strong> up top pulls today’s column from the live Season 7 Schedule sheet and replaces that session’s roster on this device, keeping role tags, EXT rating sliders/pins, and locks that still apply; ratings stay on the embedded snapshot. After syncing you can still tap anyone in or out by hand — re-syncing re-applies the auto-pull — and teams never silently re-roll: a changed roster flags stale until you re-roll.</li>
         <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once (unless you override it, below). Copy teams stays clean for WhatsApp; sharing a comp is the separate Share teams button.</li>
         <li><strong>Game schedule:</strong> “Game schedule” under the teams shows the 5 rounds. Tap a team chip, then tap another slot — a match side or a bye, in any round — to swap them. Any arrangement is allowed, even a team playing twice in a round or sitting out twice; soft warnings flag duplicates, repeat/missing pairings, and bye imbalance against the round-robin ideal, but nothing blocks you. “Reset to round-robin” restores the auto schedule. A custom schedule is remembered per session on this device, survives re-rolls (the colors are the slots), travels in share links, and drives both the Copy teams schedule block and the Report scores rounds.</li>
         <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, EXT/drop-in rating overrides and pins, the drop-in subs themselves, and any custom game schedule — into the link itself. Importing replaces this device’s drop-ins with the shared set; a matched rostered player travels as themselves, not a duplicate. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live comp sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you (older long links still import too), and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, average unpinned EXTs, no drop-ins, and the auto round-robin schedule.</li>
@@ -1664,6 +1664,9 @@ const SNAPSHOT = {
     "Michael S",
     "luis g",
     "Harrison",
+    "Amanda",
+    "Andy",
+    "Neil",
     "Kearnie",
     "Abhi",
     "Son",
@@ -1673,11 +1676,7 @@ const SNAPSHOT = {
     "Paul",
     "Klara"
    ],
-   "subs": [
-    "Amanda",
-    "Andy",
-    "Neil"
-   ],
+   "subs": [],
    "out": [
     "Tori",
     "Ryan",
@@ -1745,13 +1744,20 @@ const ROLE_BITS = {S:1, MB:2, L:4};
 // snapshot index. Share links point at the public Matchmaker page so
 // recipients land on the same tool.
 const SESSION_DATES = Object.keys(SNAPSHOT.sessions);
-// Pristine embedded "in" lists, captured before drop-ins register or a
-// manual sheet sync replaces a session roster. Share links pack pool
-// diffs against these, so a roster synced on the sender's device still
-// lands exactly on a fresh device that only has the embedded defaults.
-const EMBEDDED_SESSION_IN = {};
+// Share-link pool diffs pack against a frozen baseline "in" list per
+// session — the embedded defaults as they stood when the v2 format
+// shipped, captured here before drop-ins register or a manual sheet
+// sync replaces a session roster. Dec 21's baseline still has Amanda,
+// Andy, and Neil on the bench (they only moved In when sync learned to
+// auto-pull SUBs), so links shared before that change still import
+// exactly, and links shared now still import on the previous version.
+// Never update this baseline when the embedded defaults change.
+const SHARE_BASELINE_IN = {};
 SESSION_DATES.forEach(function(date){
-  EMBEDDED_SESSION_IN[date] = SNAPSHOT.sessions[date].in.slice();
+  SHARE_BASELINE_IN[date] = SNAPSHOT.sessions[date].in.filter(function(name){
+    return !(date === "2026-12-21" &&
+      ["Amanda", "Andy", "Neil"].indexOf(name) !== -1);
+  });
 });
 // Drop-in subs are user-created EXT slots merged into SNAPSHOT.players
 // (ext + dropIn flags), appended after the rostered players so every
@@ -1905,12 +1911,14 @@ const SCORE_STORAGE_KEY = "raider-matchmaker:scores:v1";
 // Bump when the embedded attendance snapshot changes: saved session pools
 // from an older snapshot are discarded so the new sheet defaults apply,
 // while role tags, EXT overrides/pins, and still-valid locks are preserved.
-const POOL_SNAPSHOT_VERSION = "2026-12-21-finale-sheet-27-in-8-ext";
+const POOL_SNAPSHOT_VERSION = "2026-12-21-finale-sheet-30-in-3-sub-pulled-8-ext";
 // Manual roster sync: the CLR sheet is publicly readable, so the button
 // fetches the live Season 7 Schedule tab as CSV (Google echoes the
 // origin, so this works cross-origin in the browser) and applies
 // today's column over the embedded attendance. Ratings are not in this
-// sheet and stay on the embedded snapshot. Nothing syncs on its own —
+// sheet and stay on the embedded snapshot. SUBs auto-pull in (sheet
+// order) until the roster reaches 30; leftovers stay on the bench.
+// Nothing syncs on its own —
 // a fresh device starts from the embedded defaults until the tap.
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1Q0SIZ5TafZCFgtEWi8HHUHLpi_Rgv9Qdl1Pk_VkI31A/gviz/tq?tqx=out:csv&sheet=Season%207%20Schedule";
 
@@ -2417,8 +2425,8 @@ function renderCounter(selected){
       els.counterNote.innerHTML = "· <strong>" + short + " short even with the bench</strong> — pull " +
         benchNames + ", then " + short + " more from Out (BYE) or add a drop-in";
     }else{
-      els.counterNote.innerHTML = "· <strong>" + need + " short</strong> — pull " + need +
-        " from Out (BYE, in Player pool) or add a drop-in";
+      els.counterNote.innerHTML = "· <strong>" + need + " short</strong> — re-check players " +
+        "in Player pool or add a drop-in";
     }
   }else{
     const over = count - TARGET_PLAYERS;
@@ -2737,6 +2745,9 @@ function renderInsight(){
       " per team.</strong> Size parity across all five sides, so no team carries an extra player and the averages below compare like with like.</li>";
   }else{
     const diff = flat.length - TARGET_PLAYERS;
+    const benchAvailable = SNAPSHOT.sessions[currentSession].subs.some(function(name){
+      return flat.indexOf(name) === -1;
+    });
     const diffText = diff < 0
       ? Math.abs(diff) + " short of " + TARGET_PLAYERS
       : diff > 0
@@ -2745,7 +2756,8 @@ function renderInsight(){
     sizeBullet = '<li class="warn"><strong>Not ' + TEAM_SIZE + ' per team:</strong> ' + flat.length +
       " players across 5 teams (sizes " + sizes.join("·") + "), " + diffText +
       ". Averages compare per player so the balance math still holds, but court time and sub rotation won’t be even — " +
-      (diff < 0 ? "pull from the bench" : diff > 0 ? "move someone out" : "even the sizes up") +
+      (diff < 0 ? (benchAvailable ? "pull from the bench" : "add players in Player pool")
+        : diff > 0 ? "move someone out" : "even the sizes up") +
       " and re-roll for a full " + TARGET_PLAYERS + ".</li>";
   }
 
@@ -3134,8 +3146,8 @@ function renderPool(){
   '</section>';
 
   html += '<section class="pool-section" aria-labelledby="pool-bench-heading">' +
-    '<div class="section-head"><h3 id="pool-bench-heading">Bench · subs</h3><span>' + (session.subs.length ? session.subs.length + ' available to add' : 'No subs listed') + '</span></div>' +
-    (subs.length ? '<div class="pool-list">' + subs.map(function(name){ return poolRowHtml(name, "Sub"); }).join("") + '</div>' : '<div class="empty-state">' + (poolFilter ? 'No matching subs.' : 'No subs for this session.') + '</div>') +
+    '<div class="section-head"><h3 id="pool-bench-heading">Bench · subs</h3><span>' + (session.subs.length ? session.subs.length + ' available to add' : 'None on bench') + '</span></div>' +
+    (subs.length ? '<div class="pool-list">' + subs.map(function(name){ return poolRowHtml(name, "Sub"); }).join("") + '</div>' : '<div class="empty-state">' + (poolFilter ? 'No matching subs.' : 'No subs on bench.') + '</div>') +
   '</section>';
 
   html += '<details class="pool-section" ' + (poolFilter ? 'open' : '') + '>' +
@@ -4286,17 +4298,17 @@ function defaultTagMaskForIndex(index){
   return defaultTagMasks()[BASE_PLAYER_ORDER[index]] || 0;
 }
 
-// Embedded-default selection for a session, as player indices into
-// roster + the given drop-in defs: the pristine embedded "in" list
+// Share-baseline selection for a session, as player indices into
+// roster + the given drop-in defs: the frozen SHARE_BASELINE_IN list
 // plus drop-ins whose category for the session is "in". The live
-// session lists mutate (drop-ins, manual sheet syncs), but both ends
-// of a share link diff against EMBEDDED_SESSION_IN, so a roster one
-// device synced from the sheet still reproduces exactly on a fresh
-// device that never tapped sync.
+// session lists mutate (drop-ins, manual sheet syncs) and the
+// embedded defaults move, but both ends of a share link diff against
+// the same frozen baseline, so any roster — synced, auto-pulled, or
+// hand-edited — reproduces exactly on the recipient's device.
 function defaultSelectedIndices(date, defs){
   const sessionIndex = SESSION_DATES.indexOf(date);
   const indices = new Set();
-  EMBEDDED_SESSION_IN[date].forEach(function(name){
+  SHARE_BASELINE_IN[date].forEach(function(name){
     const index = BASE_PLAYER_ORDER.indexOf(name);
     if(index !== -1) indices.add(index);
   });
@@ -4330,7 +4342,7 @@ function packCompV2(){
   writer.writeVarint(linked.length);
   linked.forEach(function(index){ writer.write(index, 6); });
 
-  // Pool diffs vs sheet defaults, per session.
+  // Pool diffs vs the frozen share baseline, per session.
   SESSION_DATES.forEach(function(date){
     const defaults = defaultSelectedIndices(date, dropIns);
     const diffs = [];
@@ -5347,7 +5359,8 @@ function submitDropIn(){
 // (else the latest column on/before today, else the last one) over
 // that session's embedded roster: blank = in, SUB = bench, DROP/BYE
 // (and anything else) = out, EXT rows below the numbered roster = EXT
-// slots for the date. Names match the rated roster trimmed and
+// slots for the date. SUBs then auto-pull in, in sheet order, until
+// In reaches 30 (never over; leftovers stay bench). Names match the rated roster trimmed and
 // case-insensitively ("Dana ", "Scarlett " with a "BYE " value);
 // unrated numbered names (Jade/Nicole/Audrey) stay out of the pools,
 // as in the embedded snapshot. Role tags, EXT sliders/pins, and locks
@@ -5524,6 +5537,8 @@ function sanitizeSheetSyncs(raw){
     if(!["in","bench","ext"].every(function(key){
       return entry.counts && Number.isInteger(entry.counts[key]) && entry.counts[key] >= 0;
     })) return;
+    const pulled = entry.counts.pulled == null ? 0 : entry.counts.pulled;
+    if(!Number.isInteger(pulled) || pulled < 0) return;
     const seen = new Set();
     const lists = {};
     ["in","subs","out"].forEach(function(key){
@@ -5540,7 +5555,8 @@ function sanitizeSheetSyncs(raw){
       dateLabel:entry.dateLabel,
       dateIso:typeof entry.dateIso === "string" ? entry.dateIso : date,
       syncedAt:entry.syncedAt,
-      counts:{in:entry.counts.in, bench:entry.counts.bench, ext:entry.counts.ext},
+      counts:{in:entry.counts.in, pulled:pulled,
+        bench:entry.counts.bench, ext:entry.counts.ext},
       lists:lists
     };
   });
@@ -5582,21 +5598,24 @@ function sheetSyncStatusText(sync){
       when.getMonth() === now.getMonth() && when.getDate() === now.getDate()
     ? time
     : when.toLocaleDateString([], {month:"short", day:"numeric"}) + ", " + time;
-  // X/30 is players actually in (rated in + EXT in) — bench subs are
-  // reported separately and never count toward the 30 until pulled in,
-  // matching the counter up top and the teams that get generated.
-  const inCount = sync.counts.in + sync.counts.ext;
-  const need = TARGET_PLAYERS - inCount;
+  // Post-auto-pull state: X/30 is players actually in (rated in +
+  // SUBs pulled in + EXT), matching the counter up top and the teams
+  // that get generated. Bench is only named when SUBs remain on it.
+  const pulled = sync.counts.pulled || 0;
+  const inCount = sync.counts.in + pulled + sync.counts.ext;
   let hint = "";
-  if(need > 0 && sync.counts.bench > 0){
-    hint = sync.counts.bench >= need
-      ? " (pull " + need + " bench for " + TARGET_PLAYERS + ")"
-      : " (pull " + sync.counts.bench + " bench, still " +
-        (need - sync.counts.bench) + " short)";
+  if(inCount < TARGET_PLAYERS){
+    hint = " (still " + (TARGET_PLAYERS - inCount) + " short)";
+  }else if(inCount > TARGET_PLAYERS){
+    hint = " (" + (inCount - TARGET_PLAYERS) + " over)";
   }
-  return "Synced " + sync.dateLabel + " roster · " + sync.counts.in + " in · " +
-    sync.counts.bench + " bench · " + sync.counts.ext + " EXT · " +
-    inCount + "/" + TARGET_PLAYERS + " in" + hint + " · " + stamp;
+  const segments = [sync.counts.in + " in"];
+  if(pulled > 0) segments.push(pulled + " SUB pulled in");
+  segments.push(sync.counts.ext + " EXT");
+  if(sync.counts.bench > 0) segments.push(sync.counts.bench + " bench");
+  segments.push(inCount + "/" + TARGET_PLAYERS + " in" + hint);
+  return "Synced " + sync.dateLabel + " roster · " +
+    segments.join(" · ") + " · " + stamp;
 }
 
 function renderSheetSync(){
@@ -5637,8 +5656,14 @@ function applySheetSync(parsed){
   });
 
   const extNames = parsed.ext.map(function(entry){ return entry.name; });
-  const inList = parsed.in.concat(extNames);
-  const subs = parsed.bench.slice();
+  // Auto-pull SUBs in, in sheet order (parsed.bench is sheet order),
+  // until In reaches 30 — never over: a roster already at 30+ pulls
+  // none, and SUBs left over stay on the bench.
+  const pullCount = Math.max(0, Math.min(parsed.bench.length,
+    TARGET_PLAYERS - parsed.in.length - extNames.length));
+  const pulled = parsed.bench.slice(0, pullCount);
+  const subs = parsed.bench.slice(pullCount);
+  const inList = parsed.in.concat(pulled, extNames);
   const assigned = new Set(inList.concat(subs, parsed.out));
   // Everyone the column doesn't place — EXT slots sitting this date
   // out, manual drop-ins, anyone missing from the sheet — is Out, so
@@ -5651,12 +5676,14 @@ function applySheetSync(parsed){
     def.cats[sessionIndex] = inList.indexOf(def.name) !== -1 ? "in"
       : subs.indexOf(def.name) !== -1 ? "sub" : "out";
   });
-  // Bench subs stay on the bench, exactly like the embedded defaults:
-  // the counter names who to pull in to reach 30.
+  // Selection is exactly the post-pull In list; anyone can still be
+  // tapped in or out by hand afterwards, and a re-sync re-applies
+  // the auto-pull from the sheet.
   selectedBySession[target] = new Set(inList);
   sheetSyncs[target] = {
     dateLabel:parsed.dateLabel, dateIso:parsed.dateIso, syncedAt:Date.now(),
-    counts:{in:parsed.in.length, bench:subs.length, ext:extNames.length},
+    counts:{in:parsed.in.length, pulled:pulled.length,
+      bench:subs.length, ext:extNames.length},
     lists:{in:inList.slice(), subs:subs.slice(), out:outList.slice()}
   };
   sheetSyncError = null;
