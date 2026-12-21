@@ -528,6 +528,9 @@
   .ext-hint{margin:0;color:var(--faint);font-size:12.5px;line-height:1.4}
   .ext-chip.danger-chip{border-color:rgba(255,93,93,.55);color:#ffb3aa}
   .ext-chip.danger-chip:hover{border-color:var(--danger);color:#ffd7d2;background:rgba(255,93,93,.12)}
+  .ext-level{margin:6px 0 8px;color:var(--faint);font-size:12.5px;font-weight:750;line-height:1.35}
+  .ext-level strong{color:var(--muted);font-weight:900}
+  .dropin-panel .ext-level{margin:6px 0 10px}
   .add-dropin-btn{
     min-height:48px;border:1px solid rgba(56,214,232,.65);border-radius:12px;padding:10px 14px;
     background:rgba(56,214,232,.13);color:#d8f7fc;font-weight:900;white-space:nowrap;
@@ -716,7 +719,7 @@
     <section class="panel" id="panel-pool" role="tabpanel" aria-labelledby="tab-pool" hidden>
       <div class="pool-head">
         <h2>Player pool</h2>
-        <p>Check players in or out for this session — 30 in makes five teams of six. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag. EXT and drop-in rows also carry a rating slider and a team pin, so an unrated guest can be placed by hand.</p>
+        <p>Check players in or out for this session — 30 in makes five teams of six. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag. EXT and drop-in rows also carry a rating slider and a team pin, so an unrated guest can be placed by hand. The “Level ≈ …” line under each slider names the closest-rated player in their pool who is checked in or on the bench this session, so you can judge the slider against someone you know.</p>
       </div>
       <div class="pool-tools">
         <label class="sr-only" for="pool-search">Search players</label>
@@ -733,7 +736,7 @@
           <h3>Add drop-in sub</h3>
           <button type="button" class="small-btn" data-action="add-dropin-close">Close</button>
         </div>
-        <p class="dropin-help">A new name becomes an unrated <strong>(drop-in)</strong> slot with the rating and pin below. If the name matches a rostered player, no duplicate is made — they’re set In with <strong>their real ratings</strong>, and the slider/pin become optional overrides.</p>
+        <p class="dropin-help">A new name becomes an unrated <strong>(drop-in)</strong> slot with the rating and pin below. The “Level ≈ …” line under the rating names the closest-rated player in that pool who is checked in or on the bench this session. If the name matches a rostered player, no duplicate is made — they’re set In with <strong>their real ratings</strong>, and the slider/pin become optional overrides.</p>
         <label class="share-label" for="dropin-name">Name</label>
         <input class="dropin-name" id="dropin-name" type="text" list="roster-names" maxlength="30" placeholder="e.g. Test Sub" autocomplete="off" spellcheck="false">
         <datalist id="roster-names"></datalist>
@@ -748,6 +751,7 @@
           <input type="range" id="dropin-rating" min="-300" max="300" step="10" value="0" aria-label="Drop-in rating slider" aria-valuetext="0">
           <input type="number" class="ext-rating-num" id="dropin-rating-num" min="-300" max="300" step="10" value="0" aria-label="Drop-in rating value">
         </div>
+        <p class="ext-level" id="dropin-level"></p>
         <div class="ext-chip-row">
           <button type="button" class="ext-chip" data-action="dropin-form-preset" data-value="-150" aria-pressed="false">Weak −150</button>
           <button type="button" class="ext-chip" data-action="dropin-form-preset" data-value="0" aria-pressed="true">Average 0</button>
@@ -775,7 +779,7 @@
     <div class="how-body">
       <ul>
         <li><strong>The format is fixed:</strong> 5 teams, 30 participants, 6 per team. The counter up top tracks X / 30 in — short of 30 it names the bench subs to pull in, over 30 it says how many to move out. Generate still works if real life intervenes (a late drop, a surprise +1), but the teams won’t be 6 each and the “Why these teams?” notes will flag it.</li>
-        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. EXT players (Jeff, Son, Alanna, Kearnie, Abhi, Matt, Dennis, Claudia, and Paul) are placeholders — unrated, so they default to exactly average (0), but in Player pool you can override each EXT rating from −300 to +300 (Weak −150 / Average 0 / Strong +150 presets) and pin them to a team color or leave them on Auto for the optimizer. Overrides feed team averages, the balance meter, and the notes live, and both settings are remembered on this device.</li>
+        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. EXT players (Jeff, Son, Alanna, Kearnie, Abhi, Matt, Dennis, Claudia, and Paul) are placeholders — unrated, so they default to exactly average (0), but in Player pool you can override each EXT rating from −300 to +300 (Weak −150 / Average 0 / Strong +150 presets) and pin them to a team color or leave them on Auto for the optimizer. Overrides feed team averages, the balance meter, and the notes live, and both settings are remembered on this device. Under each slider, “Level ≈ …” names the rated player in the same Men/Women pool — checked in or on the bench for the current session — whose rating is closest to the slider, with “or below” / “or above” when the slider sits outside that group’s range; it updates as you slide.</li>
         <li><strong>Drop-in subs:</strong> “Add drop-in sub” in Player pool creates an unrated (drop-in) slot — name, Men/Women pool, rating slider (−300 to +300), and team pin, exactly like an EXT slot. It starts In for the current session and Out for the other; its row can move it between In / Bench / Out per session, and Remove deletes it. Drop-ins save on this device and travel in share links. If the name you type matches a rostered player (or an existing EXT/drop-in), no duplicate is created: that player is set In using their real ratings and tags, and their row gains the slider/pin as optional overrides (“Use real rating” clears an override, “Unlink drop-in” removes the controls).</li>
         <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
         <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
@@ -1928,6 +1932,7 @@ const els = {
   dropInMatchNote: document.getElementById("dropin-match-note"),
   dropInRating: document.getElementById("dropin-rating"),
   dropInRatingNum: document.getElementById("dropin-rating-num"),
+  dropInLevel: document.getElementById("dropin-level"),
   dropInPinRow: document.getElementById("dropin-pin-row"),
   dropInError: document.getElementById("dropin-error"),
   dropInNote: document.getElementById("dropin-note"),
@@ -2190,15 +2195,67 @@ function hasManualControls(name){
   return isExt(name) || linkedDropIns.has(name);
 }
 
+// Roster reference for a sub's slider: the rated player in the same
+// Men/Women pool, checked in or on the bench for the current session,
+// whose real adj is closest to the slider's effective adj — so "+150"
+// reads as "about Isaac's level" instead of a bare number. Real
+// (base) ratings are used, so a matched player's own override never
+// moves the yardstick, and the sub themself is excluded. If nobody
+// rated in that pool is in or benched, the whole rated pool is the
+// yardstick. Ties break alphabetically; outside the group's range
+// the nearest player is still named, flagged "or below"/"or above".
+// Derived on render only — nothing new is stored or shared.
+function levelReference(pool, effectiveAdj, excludeName){
+  const bench = SNAPSHOT.sessions[currentSession].subs;
+  const rated = BASE_PLAYER_ORDER.filter(function(name){
+    const player = SNAPSHOT.players[name];
+    return !player.ext && player.pool === pool && name !== excludeName;
+  });
+  let candidates = rated.filter(function(name){
+    return selectedBySession[currentSession].has(name) ||
+      bench.indexOf(name) !== -1;
+  });
+  if(!candidates.length) candidates = rated;
+  if(!candidates.length) return null;
+  let best = null;
+  let min = Infinity, max = -Infinity;
+  candidates.forEach(function(name){
+    const adj = BASE_RATINGS[name].adj;
+    if(adj < min) min = adj;
+    if(adj > max) max = adj;
+    const diff = Math.abs(adj - effectiveAdj);
+    if(!best || diff < best.diff ||
+       (diff === best.diff && name.localeCompare(best.name) < 0)){
+      best = {name:name, adj:adj, diff:diff};
+    }
+  });
+  best.qualifier = effectiveAdj < min ? "or below"
+    : effectiveAdj > max ? "or above" : "";
+  return best;
+}
+
+function levelReferenceText(ref){
+  if(!ref) return "";
+  return "Level ≈ " + ref.name + " (" + formatAdj(ref.adj) + ")" +
+    (ref.qualifier ? " " + ref.qualifier : "");
+}
+
+function levelReferenceHtml(ref){
+  if(!ref) return "";
+  return "Level ≈ <strong>" + escapeHtml(ref.name) + "</strong> (" +
+    formatAdj(ref.adj) + ")" + (ref.qualifier ? " " + ref.qualifier : "");
+}
+
 // The override is written onto the player's adj/overall/skills, so the
-// optimizer, team averages, balance meter, and notes all read it through
-// the same paths as a rated player — no parallel rating math. With no
-// override, a matched rostered player is restored to their real values.
+// optimizer, team averages, balance meter, captain pick, and notes all
+// read it through the same paths as a rated player — no parallel rating
+// math. With no override, a matched rostered player is restored to
+// real values.
 function applyExtOverride(name){
   const player = SNAPSHOT.players[name];
   if(!player) return;
-  if(Object.prototype.hasOwnProperty.call(extOverrides, name)){
-    const value = extOverrides[name];
+  if(Object.prototype.hasOwnProperty.call(extOverrides, name) || isExt(name)){
+    const value = extOverride(name);
     player.adj = value;
     player.overall = 1000 + value;
     Object.keys(player.skills).forEach(function(skill){
@@ -2643,8 +2700,10 @@ function renderInsight(){
         : ", pinned to " + TEAM_DEFS[pin].name + (teamIndex === pin ? "" : " (currently on " + TEAM_DEFS[teamIndex].name + " — re-roll to apply the pin)");
       if(isExt(name)){
         const value = extOverride(name);
+        const counted = value === 0
+          ? "exactly average (0)" : "your " + formatAdj(value) + " override";
         return "<strong>" + displayNameHtml(name) + "</strong> is unrated, counted at " +
-          (value === 0 ? "exactly average (0)" : "your " + formatAdj(value) + " override") + pinText;
+          counted + pinText;
       }
       return "<strong>" + displayNameHtml(name) + "</strong> matched a rostered player, counted at " +
         (hasRatingOverride(name)
@@ -2918,6 +2977,7 @@ function extControlsHtml(name){
   const value = manualRatingValue(name);
   const pin = extPin(name);
   const ext = isExt(name);
+  const level = levelReference(SNAPSHOT.players[name].pool, value, name);
   const sliderId = 'ext-rating-' + PLAYER_INDEX[name];
   const step = ext ? EXT_RATING_STEP : 1;
   const presets = [
@@ -2979,11 +3039,13 @@ function extControlsHtml(name){
       '<div class="ext-rating-row">' +
         '<input type="range" id="' + sliderId + '" data-ext-rating="' + escapeHtml(name) + '" min="' + EXT_RATING_MIN +
           '" max="' + EXT_RATING_MAX + '" step="' + step + '" value="' + value +
-          '" aria-label="' + escapeHtml(name) + ' rating slider" aria-valuetext="' + formatAdj(value) + '">' +
+          '" aria-label="' + escapeHtml(name) + ' rating slider" aria-valuetext="' +
+            escapeHtml(formatAdj(value) + ", " + levelReferenceText(level)) + '">' +
         '<input type="number" class="ext-rating-num" data-ext-rating-num="' + escapeHtml(name) + '" min="' + EXT_RATING_MIN +
           '" max="' + EXT_RATING_MAX + '" step="' + step + '" value="' + value +
           '" aria-label="' + escapeHtml(name) + ' rating value">' +
       '</div>' +
+      '<p class="ext-level" data-ext-level>' + levelReferenceHtml(level) + '</p>' +
       '<div class="ext-chip-row">' + presets + realChip + '</div>' +
     '</div>' +
     '<div>' +
@@ -5025,11 +5087,25 @@ function showDropInNote(message){
   showToast(message);
 }
 
+// The form's Level line follows the slider, the pool chips, and a
+// typed name that matches someone already in the pool (their pool is
+// the yardstick then, and they are never their own reference).
+function updateDropInLevel(){
+  const value = clampExtRating(els.dropInRating.value);
+  const match = findPlayerMatch(els.dropInName.value);
+  const pool = match ? SNAPSHOT.players[match].pool : dropInFormPool;
+  const level = levelReference(pool, value, match);
+  els.dropInLevel.innerHTML = levelReferenceHtml(level);
+  els.dropInRating.setAttribute("aria-valuetext",
+    formatAdj(value) + ", " + levelReferenceText(level));
+}
+
 function renderDropInForm(){
   document.querySelectorAll('[data-action="dropin-form-pool"]').forEach(function(chip){
     chip.setAttribute("aria-pressed", String(chip.dataset.pool === dropInFormPool));
   });
   const value = clampExtRating(els.dropInRating.value);
+  updateDropInLevel();
   document.querySelectorAll('[data-action="dropin-form-preset"]').forEach(function(chip){
     chip.setAttribute("aria-pressed", String(Number(chip.dataset.value) === value));
   });
@@ -5882,14 +5958,24 @@ function syncExtRow(name, source){
     if(nameEl) nameEl.innerHTML = displayNameHtml(name);
     const subEl = row.querySelector(".pool-sub");
     if(subEl) subEl.textContent = extSubText(name, row.dataset.category || "In");
+    // The number beside the name is the effective rating the
+    // balancer counts for this slot.
+    const effective = SNAPSHOT.players[name].adj;
     const adjEl = row.querySelector(".pool-adj");
     if(adjEl){
-      adjEl.textContent = formatAdj(value);
-      adjEl.className = "pool-adj " + adjClass(value);
+      adjEl.textContent = formatAdj(effective);
+      adjEl.className = "pool-adj " + adjClass(effective);
     }
     row.querySelectorAll('[data-action="ext-preset"]').forEach(function(chip){
       chip.setAttribute("aria-pressed", String(Number(chip.dataset.value) === value));
     });
+    const level = levelReference(SNAPSHOT.players[name].pool, value, name);
+    const levelEl = row.querySelector("[data-ext-level]");
+    if(levelEl) levelEl.innerHTML = levelReferenceHtml(level);
+    if(slider){
+      slider.setAttribute("aria-valuetext",
+        formatAdj(value) + ", " + levelReferenceText(level));
+    }
     row.dataset.searchName = displayName(name).toLowerCase();
   }
 }
@@ -5956,6 +6042,7 @@ els.dropInPanel.addEventListener("submit", function(event){
 els.dropInName.addEventListener("input", function(){
   els.dropInError.hidden = true;
   updateDropInMatchNote();
+  updateDropInLevel();
 });
 
 function syncDropInFormRating(source){
