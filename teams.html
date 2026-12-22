@@ -4227,8 +4227,8 @@ function reportScore(roundIndex, matchIndex, pair){
   // Read the live inputs (drafts mirror them, but autofill/paste can
   // outrun the input event), falling back to the draft values.
   const row = els.scoresPanel.querySelector('[data-score-match="' + id + '"]');
-  const inputA = row ? row.querySelector('[data-side="a"]') : null;
-  const inputB = row ? row.querySelector('[data-side="b"]') : null;
+  const inputA = row ? row.querySelector('[data-score-input][data-side="a"]') : null;
+  const inputB = row ? row.querySelector('[data-score-input][data-side="b"]') : null;
   const draft = scoreDrafts[id] || {};
   const rawA = inputA ? inputA.value : (draft.a || "");
   const rawB = inputB ? inputB.value : (draft.b || "");
