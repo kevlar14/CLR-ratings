@@ -528,6 +528,26 @@
   .ext-hint{margin:0;color:var(--faint);font-size:12.5px;line-height:1.4}
   .ext-chip.danger-chip{border-color:rgba(255,93,93,.55);color:#ffb3aa}
   .ext-chip.danger-chip:hover{border-color:var(--danger);color:#ffd7d2;background:rgba(255,93,93,.12)}
+  /* Roster team pins: a compact toggle on the sub line expands the
+     same Auto + color chips EXT rows show, so rows stay one line
+     tall until a pin is being set. */
+  .pool-row.pin-open{flex-wrap:wrap}
+  .pin-toggle{
+    display:inline-flex;align-items:center;gap:6px;min-height:26px;margin-left:7px;
+    padding:2px 9px;border:1px solid var(--line);border-radius:999px;background:#07182b;
+    color:var(--muted);font-size:12px;font-weight:850;vertical-align:middle;white-space:nowrap;
+  }
+  .pin-toggle:hover{color:var(--ink);border-color:var(--orange)}
+  .pin-toggle[aria-expanded="true"]{border-color:var(--orange);color:var(--ink)}
+  .pin-toggle.is-pinned{border-color:rgba(56,214,232,.55);color:#d8f7fc}
+  .pin-toggle .chip-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.65);flex:0 0 auto}
+  .pin-controls{flex:1 1 100%;display:grid;gap:8px;padding:10px 4px 4px;border-top:1px dashed var(--line-soft)}
+  .pin-tag{
+    display:inline-flex;align-items:center;gap:5px;margin-left:7px;padding:1px 7px;
+    border:1px solid var(--team-color,var(--line));border-radius:999px;
+    color:var(--muted);font-size:11px;font-weight:850;white-space:nowrap;vertical-align:middle;
+  }
+  .pin-tag .chip-dot{width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.65);flex:0 0 auto}
   .ext-level{margin:6px 0 8px;color:var(--faint);font-size:12.5px;font-weight:750;line-height:1.35}
   .ext-level strong{color:var(--muted);font-weight:900}
   .dropin-panel .ext-level{margin:6px 0 10px}
@@ -622,7 +642,7 @@
   }
   @media print{
     body{background:#fff;color:#111}
-    .control-deck,.view-tabs,.copy-btn,.share-btn,.import-btn,.share-panel,.shared-banner,.toast,.lock-btn,.pool-tools,.pool-actions,.back-link,.how-card,.dropin-panel,.dropin-note,.scores-card,.schedule-help,.schedule-selection,.schedule-actions,.schedule-chevron{display:none!important}
+    .control-deck,.view-tabs,.copy-btn,.share-btn,.import-btn,.share-panel,.shared-banner,.toast,.lock-btn,.pool-tools,.pool-actions,.back-link,.how-card,.dropin-panel,.dropin-note,.scores-card,.schedule-help,.schedule-selection,.schedule-actions,.schedule-chevron,.pin-toggle,.pin-controls{display:none!important}
     .team-card,.balance-card,.schedule-card{break-inside:avoid;box-shadow:none}
   }
 </style>
@@ -694,7 +714,7 @@
           <h3>Share / import comp</h3>
           <button type="button" class="small-btn" data-action="close-share-panel">Close</button>
         </div>
-        <p class="share-help">Anyone opening your link sees <strong>these exact teams</strong> — session, pool, locks, role tags, EXT/drop-in ratings and pins, any drop-in subs, and any custom game schedule included. They can swap, re-roll, or edit the pool, then <strong>Share again</strong> to send their version back. No live comp sync: the link <em>is</em> the comp.</p>
+        <p class="share-help">Anyone opening your link sees <strong>these exact teams</strong> — session, pool, locks, role tags, EXT/drop-in ratings, team pins (roster, EXT, and drop-in), any drop-in subs, and any custom game schedule included. They can swap, re-roll, or edit the pool, then <strong>Share again</strong> to send their version back. No live comp sync: the link <em>is</em> the comp.</p>
         <label class="share-label" for="share-link">Share link</label>
         <div class="share-row">
           <input id="share-link" type="text" readonly autocomplete="off" spellcheck="false" aria-label="Share link — tap to select, Share teams copies it">
@@ -719,7 +739,7 @@
     <section class="panel" id="panel-pool" role="tabpanel" aria-labelledby="tab-pool" hidden>
       <div class="pool-head">
         <h2>Player pool</h2>
-        <p>Check players in or out for this session — 30 in makes five teams of six. SUBs auto-pull in on sync up to 30; anyone left on the bench can be checked in by hand. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag. EXT and drop-in rows also carry a rating slider and a team pin, so an unrated guest can be placed by hand. The “Level ≈ …” line under each slider names the closest-rated player in their pool who is checked in or on the bench this session, so you can judge the slider against someone you know.</p>
+        <p>Check players in or out for this session — 30 in makes five teams of six. SUBs auto-pull in on sync up to 30; anyone left on the bench can be checked in by hand. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag. Every row can be <strong>pinned to a team color</strong> before generating (the “Pin: Auto” button on roster rows; EXT and drop-in rows show the same pin chips under their rating slider), so the optimizer builds around anyone who must land on a specific side. The “Level ≈ …” line under each slider names the closest-rated player in their pool who is checked in or on the bench this session, so you can judge the slider against someone you know.</p>
       </div>
       <div class="pool-tools">
         <label class="sr-only" for="pool-search">Search players</label>
@@ -770,7 +790,7 @@
         <button type="button" class="small-btn" data-action="reset-pool" id="reset-pool-btn-2">Reset this session’s pool</button>
         <button type="button" class="small-btn" data-action="reset-tags" id="reset-tags-btn">Reset role tags to rating defaults</button>
       </div>
-      <p class="save-note">Pool choices, role tags, EXT/drop-in rating overrides and team pins, drop-in subs, and the current teams save on this device. First-run tags come from the top eight Setting, Blocking, and Digging ratings.</p>
+      <p class="save-note">Pool choices, role tags, EXT/drop-in rating overrides, team pins (roster, EXT, and drop-in), drop-in subs, and the current teams save on this device. First-run tags come from the top eight Setting, Blocking, and Digging ratings.</p>
     </section>
   </main>
 
@@ -782,11 +802,12 @@
         <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. EXT players (Jeff, Son, Alanna, Kearnie, Abhi, Matt, Dennis, Claudia, Paul, and Klara) are placeholders — unrated, so they default to exactly average (0), but in Player pool you can override each EXT rating from −300 to +300 (Weak −150 / Average 0 / Strong +150 presets) and pin them to a team color or leave them on Auto for the optimizer. Overrides feed team averages, the balance meter, and the notes live, and both settings are remembered on this device. Under each slider, “Level ≈ …” names the rated player in the same Men/Women pool — checked in or on the bench for the current session — whose rating is closest to the slider, with “or below” / “or above” when the slider sits outside that group’s range; it updates as you slide.</li>
         <li><strong>Drop-in subs:</strong> “Add drop-in sub” in Player pool creates an unrated (drop-in) slot — name, Men/Women pool, rating slider (−300 to +300), and team pin, exactly like an EXT slot. It starts In for the current session and Out for the other; its row can move it between In / Bench / Out per session, and Remove deletes it. Drop-ins save on this device and travel in share links. If the name you type matches a rostered player (or an existing EXT/drop-in), no duplicate is created: that player is set In using their real ratings and tags, and their row gains the slider/pin as optional overrides (“Use real rating” clears an override, “Unlink drop-in” removes the controls).</li>
         <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
+        <li><strong>Team pins</strong> pre-assign any player — rated roster, EXT, or drop-in — to a team color before generating: tap “Pin: Auto” on their Player pool row and pick a color (Auto hands placement back to the optimizer). Pins are honored on every Generate / re-roll exactly like locks, save per session on this device, survive a roster sync, and travel in share links. <strong>Pin vs lock:</strong> a pin sets the team in advance, a lock freezes a player where a roll put them — setting a pin clears that player’s lock, and once someone is pinned their team-card lock button manages the pin instead (tap to unpin, or pin them to the team they’re shown on); a manual swap or move carries the pin along. If more players are fixed to one team than it has spots (say 7 pinned to Red at 30 in), the counter area warns before you generate; if you generate anyway, pins are kept ahead of locks and the lowest-rated extra player(s) are placed by the optimizer instead — the result names who moved, and unpinning someone lets you choose who stays.</li>
         <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
-        <li><strong>Attendance</strong> comes from the CLR sheet. On sync, blank = in, SUB = bench, DROP/BYE = out, and EXT rows = EXT slots — then <strong>SUBs auto-pull in, in sheet order, until the roster reaches 30</strong> (never over 30; SUBs left over stay on the bench, and if the roster is already at 30 or more, none pull). The Dec 21 finale defaults match that sync outcome: <strong>30 in</strong> — 19 rated, Amanda, Andy, and Neil auto-pulled from SUB, plus 8 EXT (Kearnie, Abhi, Son, Matt, Dennis, Claudia, Paul, Klara) — with 0 on the bench. The sync status line shows how many SUBs were pulled in and any bench remaining, and X/30 always means players actually in. Dec 14 is kept as played (26 in, 4 bench subs). <strong>Sync roster from sheet</strong> up top pulls today’s column from the live Season 7 Schedule sheet and replaces that session’s roster on this device, keeping role tags, EXT rating sliders/pins, and locks that still apply; ratings stay on the embedded snapshot. After syncing you can still tap anyone in or out by hand — re-syncing re-applies the auto-pull — and teams never silently re-roll: a changed roster flags stale until you re-roll.</li>
+        <li><strong>Attendance</strong> comes from the CLR sheet. On sync, blank = in, SUB = bench, DROP/BYE = out, and EXT rows = EXT slots — then <strong>SUBs auto-pull in, in sheet order, until the roster reaches 30</strong> (never over 30; SUBs left over stay on the bench, and if the roster is already at 30 or more, none pull). The Dec 21 finale defaults match that sync outcome: <strong>30 in</strong> — 19 rated, Amanda, Andy, and Neil auto-pulled from SUB, plus 8 EXT (Kearnie, Abhi, Son, Matt, Dennis, Claudia, Paul, Klara) — with 0 on the bench. The sync status line shows how many SUBs were pulled in and any bench remaining, and X/30 always means players actually in. Dec 14 is kept as played (26 in, 4 bench subs). <strong>Sync roster from sheet</strong> up top pulls today’s column from the live Season 7 Schedule sheet and replaces that session’s roster on this device, keeping role tags, EXT rating sliders, team pins (roster and EXT, matched by name), and locks that still apply; ratings stay on the embedded snapshot. After syncing you can still tap anyone in or out by hand — re-syncing re-applies the auto-pull — and teams never silently re-roll: a changed roster flags stale until you re-roll.</li>
         <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once (unless you override it, below). Copy teams stays clean for WhatsApp; sharing a comp is the separate Share teams button.</li>
         <li><strong>Game schedule:</strong> “Game schedule” under the teams shows the 5 rounds. Tap a team chip, then tap another slot — a match side or a bye, in any round — to swap them. Any arrangement is allowed, even a team playing twice in a round or sitting out twice; soft warnings flag duplicates, repeat/missing pairings, and bye imbalance against the round-robin ideal, but nothing blocks you. “Reset to round-robin” restores the auto schedule. A custom schedule is remembered per session on this device, survives re-rolls (the colors are the slots), travels in share links, and drives both the Copy teams schedule block and the Report scores rounds.</li>
-        <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, EXT/drop-in rating overrides and pins, the drop-in subs themselves, and any custom game schedule — into the link itself. Importing replaces this device’s drop-ins with the shared set; a matched rostered player travels as themselves, not a duplicate. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live comp sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you (older long links still import too), and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, average unpinned EXTs, no drop-ins, and the auto round-robin schedule.</li>
+        <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, EXT/drop-in rating overrides, team pins for roster/EXT/drop-in players, the drop-in subs themselves, and any custom game schedule — into the link itself. Importing replaces this device’s drop-ins with the shared set; a matched rostered player travels as themselves, not a duplicate. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live comp sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you (older long links still import too), and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, no team pins, average EXTs, no drop-ins, and the auto round-robin schedule.</li>
         <li><strong>Reporting scores:</strong> “Report scores” under the teams lists the 5 schedule rounds — the auto round-robin, or your custom override if you set one (bye team shown each round) — with a score box per side. Every color in the schedule and score rows carries its de facto captain — the highest-rated setter-tagged player, or the highest-rated member if nobody is tagged setter — recomputed live as teams change, and tapping a team name in a score row expands its players inline. Games are first to 21, so it warns if neither side has 21 or the score is tied, but a capped/deuce score can still be sent by tapping “Confirm”. Reporting logs the session date, round, team colors, score, both rosters, and your reporter name (optional, remembered on this device) to the Raider Rater match log. It is <strong>data only — scores do not affect Elo ratings or standings</strong>. Reported scores are remembered on this device for these exact teams, so a reload keeps the ✓s; re-rolling starts a fresh score sheet for the new comp while already-reported scores stay in the log. Fixing a score appends a correction row rather than editing the old one.</li>
         <li><strong>The insight notes</strong> recompute live when you swap players — including the random-draw baseline, which is simulated from the same pool and team sizes.</li>
       </ul>
@@ -2010,8 +2031,10 @@ Object.keys(SNAPSHOT.sessions).forEach(function(date){
     return Object.prototype.hasOwnProperty.call(SNAPSHOT.players, name);
   }));
 });
-// EXT manual slots: rating overrides persist per EXT player, team pins
-// persist per session (null/absent = Auto, optimizer decides).
+// EXT manual slots: rating overrides persist per EXT player. Team pins
+// persist per session for any player — rated roster, EXT, or drop-in
+// (null/absent = Auto, optimizer decides) — under the original
+// extPins storage key, so older saves keep working.
 let extOverrides = {};
 let extPins = {};
 PLAYER_ORDER.forEach(function(name){
@@ -2030,7 +2053,7 @@ Object.keys(SNAPSHOT.sessions).forEach(function(date){
   if(savedPins && typeof savedPins === "object"){
     Object.keys(savedPins).forEach(function(name){
       const index = savedPins[name];
-      if(hasManualControls(name) &&
+      if(Object.prototype.hasOwnProperty.call(SNAPSHOT.players, name) &&
          Number.isInteger(index) && index >= 0 && index < TEAM_COUNT){
         extPins[date][name] = index;
       }
@@ -2054,6 +2077,9 @@ let selectedSwap = null;
 let poolStale = false;
 let hasGenerated = false;
 let poolFilter = "";
+// Roster rows whose team-pin chips are expanded (in-memory only;
+// the pins themselves persist per session in extPins).
+let pinRowOpen = new Set();
 let resetTagsArmed = false;
 let copyTimer = null;
 let insightOpen = true;
@@ -2216,7 +2242,9 @@ function manualRatingValue(name){
   return isExt(name) ? 0 : BASE_RATINGS[name].adj;
 }
 
-// EXT slots and matched rostered players carry slider/pin controls.
+// EXT slots and matched rostered players carry rating-slider controls
+// (plus always-visible pin chips). Plain roster players carry pins
+// too, via the collapsed Pin toggle — pins are not gated on this.
 function hasManualControls(name){
   return isExt(name) || linkedDropIns.has(name);
 }
@@ -2491,8 +2519,49 @@ function teamWarnings(){
   return warnings;
 }
 
+// Pins + locks fixed to a team beyond the spots it can get. Team
+// sizes are base or base+1 (6 each at 30 in); a team fixed past
+// base+1 can never fit, and more teams fixed past base than there
+// are +1 spots means one of them trims. The optimizer keeps pins
+// ahead of locks and places the lowest-rated extras itself — this
+// warning is what keeps that from being silent.
+function pinConflictWarnings(){
+  const selected = selectedNames();
+  if(selected.length < teamCount) return [];
+  const base = Math.floor(selected.length / teamCount);
+  const remainder = selected.length % teamCount;
+  const fixed = TEAM_DEFS.map(function(){ return {pins:0, locks:0}; });
+  selected.forEach(function(name){
+    const pin = extPin(name);
+    if(pin != null) fixed[pin].pins += 1;
+    else if(Number.isInteger(locks[name]) && locks[name] >= 0 && locks[name] < teamCount){
+      fixed[locks[name]].locks += 1;
+    }
+  });
+  const totals = fixed.map(function(entry){ return entry.pins + entry.locks; });
+  const overBase = totals.filter(function(total){ return total > base; }).length;
+  const impossible = totals.some(function(total){ return total > base + 1; });
+  if(!impossible && overBase <= remainder) return [];
+  const parts = [];
+  totals.forEach(function(total,index){
+    if(total <= base) return;
+    const entry = fixed[index];
+    const detail = entry.locks
+      ? entry.pins + " pin" + (entry.pins === 1 ? "" : "s") + " + " +
+        entry.locks + " lock" + (entry.locks === 1 ? "" : "s")
+      : entry.pins + " pin" + (entry.pins === 1 ? "" : "s");
+    parts.push(total + " fixed to " + TEAM_DEFS[index].name + " (" + detail + ")");
+  });
+  const spots = remainder === 0
+    ? base + " spots per team"
+    : "team sizes of " + base + "–" + (base + 1);
+  return [parts.join(", ") + " but only " + spots +
+    " — on Generate, pins are kept first and the lowest-rated extra player(s) " +
+    "will be placed by the optimizer instead. Unpin/unlock someone to choose who stays"];
+}
+
 function renderWarnings(){
-  const warnings = shortageWarnings().concat(poolStale ? [] : teamWarnings());
+  const warnings = shortageWarnings().concat(pinConflictWarnings(), poolStale ? [] : teamWarnings());
   els.warningBox.innerHTML = warnings.length ? "⚠ " + warnings.map(escapeHtml).join(" · ") : "";
   els.warningBox.classList.toggle("show", warnings.length > 0);
 }
@@ -2892,8 +2961,37 @@ function renderInsight(){
     bullets.push(bullet);
   }
 
+  // Roster pins (EXT/linked pins are covered in the manual-slots
+  // bullet above): honored ones, plus any pin the current teams
+  // don't reflect yet — set after the roll, or trimmed because the
+  // team was over-pinned.
+  const rosterPins = flat.filter(function(name){
+    return !hasManualControls(name) && extPin(name) != null;
+  });
+  const pinsHonored = rosterPins.filter(function(name){
+    return teamOf(name) === extPin(name);
+  });
+  const pinsPending = rosterPins.filter(function(name){
+    return teamOf(name) !== extPin(name);
+  });
+  if(pinsHonored.length){
+    bullets.push(pinsHonored.length + " team pin" + (pinsHonored.length === 1 ? "" : "s") + " honored: " +
+      pinsHonored.slice(0,4).map(function(name){
+        return "<strong>" + displayNameHtml(name) + "</strong> → " + TEAM_DEFS[extPin(name)].name;
+      }).join(", ") + (pinsHonored.length > 4 ? ", …" : "") + ". Everything else balanced around them.");
+  }
+  if(pinsPending.length){
+    bullets.push('<li class="warn"><strong>Pin not applied:</strong> ' +
+      pinsPending.slice(0,4).map(function(name){
+        return "<strong>" + displayNameHtml(name) + "</strong> is pinned to " +
+          TEAM_DEFS[extPin(name)].name + " but currently on " + TEAM_DEFS[teamOf(name)].name;
+      }).join(", ") + (pinsPending.length > 4 ? ", …" : "") +
+      " — re-roll to apply, unless that team is over-pinned (the counter area warns).</li>");
+  }
+
   const activeLocks = Object.keys(locks).filter(function(name){
-    return flat.indexOf(name) !== -1 && locks[name] >= 0 && locks[name] < teams.length;
+    return flat.indexOf(name) !== -1 && locks[name] >= 0 && locks[name] < teams.length &&
+      extPin(name) == null;
   });
   if(activeLocks.length){
     bullets.push(activeLocks.length + " lock" + (activeLocks.length === 1 ? "" : "s") + " honored: " +
@@ -2909,7 +3007,9 @@ function renderInsight(){
         '<span class="insight-chevron" aria-hidden="true">▾</span>' +
       '</button>' +
       '<div class="insight-body"' + (insightOpen ? "" : " hidden") + '><ul>' + sizeBullet +
-        bullets.map(function(bullet){ return "<li>" + bullet + "</li>"; }).join("") +
+        bullets.map(function(bullet){
+          return bullet.indexOf("<li") === 0 ? bullet : "<li>" + bullet + "</li>";
+        }).join("") +
       '</ul></div>' +
     '</section>';
 }
@@ -2945,14 +3045,25 @@ function renderTeams(){
     const headerAttrs = move ? ' type="button" data-action="move-team" data-team="' + index + '" aria-label="Move ' + escapeHtml(selectedSwap) + ' to ' + def.name + '"' : "";
     const players = sortTeam(team).map(function(name){
       const player = SNAPSHOT.players[name];
-      const pinnedHere = hasManualControls(name) && extPin(name) === index;
+      const pin = extPin(name);
+      const pinnedHere = pin === index;
       const locked = locks[name] === index || pinnedHere;
-      const lockLabel = hasManualControls(name)
+      // A pinned player's lock button manages the pin (unpin, or move
+      // the pin to this team); EXT/linked slots always work that way.
+      const pinManaged = hasManualControls(name) || pin != null;
+      const lockLabel = pinManaged
         ? (pinnedHere ? 'Unpin ' + name + ' from ' + def.name + ' (back to Auto)' : 'Pin ' + name + ' to ' + def.name)
         : ((locked ? 'Unlock ' : 'Lock ') + name + ' on ' + def.name);
+      const pinTag = pinnedHere
+        ? '<span class="pin-tag" title="Pinned to ' + def.name + '">pinned</span>'
+        : (pin != null
+          ? '<span class="pin-tag" style="--team-color:' + TEAM_DEFS[pin].color + '" title="Pinned to ' +
+            TEAM_DEFS[pin].name + ' — re-roll to apply"><span class="chip-dot" style="background:' +
+            TEAM_DEFS[pin].color + '" aria-hidden="true"></span>pinned ' + TEAM_DEFS[pin].name + '</span>'
+          : "");
       return '<li class="team-player' + (selectedSwap === name ? ' selected' : '') + '">' +
         '<button type="button" class="player-main" data-action="team-player" data-name="' + escapeHtml(name) + '" aria-pressed="' + String(selectedSwap === name) + '" aria-label="' + (selectedSwap && selectedSwap !== name ? 'Swap ' + escapeHtml(selectedSwap) + ' with ' + escapeHtml(name) : 'Select ' + escapeHtml(name) + ' to swap') + '">' +
-          '<span class="player-name">' + displayNameHtml(name) + '</span>' + badgesHtml(name) +
+          '<span class="player-name">' + displayNameHtml(name) + '</span>' + badgesHtml(name) + pinTag +
           '<span class="player-adj ' + adjClass(player.adj) + '">' + formatAdj(player.adj) + '</span>' +
         '</button>' +
         '<button type="button" class="lock-btn" data-action="lock" data-name="' + escapeHtml(name) + '" data-team="' + index + '" aria-pressed="' + String(locked) + '" aria-label="' + escapeHtml(lockLabel) + '" title="' + escapeHtml(lockLabel) + '">' + lockIcon(locked) + '</button>' +
@@ -3003,6 +3114,33 @@ function extSubText(name, category){
     ' · ' + pinText;
 }
 
+// Auto + 5 team colors, shared verbatim by EXT/drop-in rows and
+// roster rows — same chips, same ext-pin action, same persistence.
+function pinChipsHtml(name){
+  const pin = extPin(name);
+  return '<button type="button" class="ext-chip pin-chip" data-action="ext-pin" data-name="' + escapeHtml(name) +
+      '" data-team="auto" aria-pressed="' + String(pin == null) +
+      '" aria-label="Let the optimizer place ' + escapeHtml(name) + ' (Auto)">Auto</button>' +
+    TEAM_DEFS.map(function(def,index){
+      return '<button type="button" class="ext-chip pin-chip" data-action="ext-pin" data-name="' + escapeHtml(name) +
+        '" data-team="' + index + '" aria-pressed="' + String(pin === index) +
+        '" aria-label="Pin ' + escapeHtml(name) + ' to ' + def.name + '">' +
+        '<span class="chip-dot" style="background:' + def.color + '" aria-hidden="true"></span>' + def.name + '</button>';
+    }).join("");
+}
+
+// Roster pin controls, expanded from the row's Pin toggle: chips only,
+// no rating slider — a rated player's rating is never overridden here.
+function pinControlsHtml(name){
+  return '<div class="pin-controls">' +
+    '<div>' +
+      '<span class="ext-control-label" id="pin-label-' + PLAYER_INDEX[name] + '">Team placement · ' + escapeHtml(name) + '</span>' +
+      '<div class="ext-chip-row" role="group" aria-labelledby="pin-label-' + PLAYER_INDEX[name] + '">' + pinChipsHtml(name) + '</div>' +
+    '</div>' +
+    '<p class="ext-hint">A pinned team is honored on Generate / re-roll; Auto lets the optimizer decide. Setting a pin clears any lock on ' + escapeHtml(name) + '.</p>' +
+  '</div>';
+}
+
 function extControlsHtml(name){
   const value = manualRatingValue(name);
   const pin = extPin(name);
@@ -3024,15 +3162,7 @@ function extControlsHtml(name){
       '" aria-label="Clear the rating override for ' + escapeHtml(name) + ' and use their real rating">Use real rating ' +
       formatAdj(BASE_RATINGS[name].adj) + '</button>'
     : "";
-  const pinChips = '<button type="button" class="ext-chip pin-chip" data-action="ext-pin" data-name="' + escapeHtml(name) +
-      '" data-team="auto" aria-pressed="' + String(pin == null) +
-      '" aria-label="Let the optimizer place ' + escapeHtml(name) + ' (Auto)">Auto</button>' +
-    TEAM_DEFS.map(function(def,index){
-      return '<button type="button" class="ext-chip pin-chip" data-action="ext-pin" data-name="' + escapeHtml(name) +
-        '" data-team="' + index + '" aria-pressed="' + String(pin === index) +
-        '" aria-label="Pin ' + escapeHtml(name) + ' to ' + def.name + '">' +
-        '<span class="chip-dot" style="background:' + def.color + '" aria-hidden="true"></span>' + def.name + '</button>';
-    }).join("");
+  const pinChips = pinChipsHtml(name);
   let statusBlock = "";
   if(isDropIn(name)){
     const def = dropInDef(name);
@@ -3098,16 +3228,31 @@ function poolRowHtml(name, category){
     const active = hasTag(name, role.key);
     return '<button type="button" class="tag-chip tag-' + role.key + '" data-action="tag" data-name="' + escapeHtml(name) + '" data-role="' + role.key + '" aria-pressed="' + String(active) + '" aria-label="' + (active ? 'Remove ' : 'Add ') + role.label + ' tag for ' + escapeHtml(name) + '" title="' + role.label + '">' + role.key + '</button>';
   }).join("");
+  // Roster rows carry a collapsed pin toggle on the sub line; the
+  // chips expand under the row only while a pin is being set.
+  const pin = manual ? null : extPin(name);
+  const pinOpen = !manual && pinRowOpen.has(name);
+  const pinToggle = manual ? "" :
+    '<button type="button" class="pin-toggle' + (pin != null ? ' is-pinned' : '') +
+      '" data-action="pin-toggle" data-name="' + escapeHtml(name) +
+      '" aria-expanded="' + String(pinOpen) +
+      '" aria-label="Team pin for ' + escapeHtml(name) + ', currently ' +
+        (pin == null ? 'Auto' : 'pinned to ' + TEAM_DEFS[pin].name) + '. Tap to change">' +
+      (pin != null
+        ? '<span class="chip-dot" style="background:' + TEAM_DEFS[pin].color + '" aria-hidden="true"></span>Pinned ' + TEAM_DEFS[pin].name
+        : 'Pin: Auto') +
+      ' <span aria-hidden="true">' + (pinOpen ? '▴' : '▾') + '</span></button>';
   return '<div class="pool-row' + (included ? ' included' : '') + (manual ? ' ext-row' : '') +
+      (pinOpen ? ' pin-open' : '') +
       '" data-pool-row="' + escapeHtml(name) + '" data-category="' + escapeHtml(category) + '" data-search-name="' + escapeHtml(displayName(name).toLowerCase()) + '">' +
     '<button type="button" class="toggle-player" data-action="toggle-player" data-name="' + escapeHtml(name) + '" aria-pressed="' + String(included) + '" aria-label="' + (included ? 'Remove ' : 'Add ') + escapeHtml(name) + (included ? ' from' : ' to') + ' the pool">✓</button>' +
     '<div class="pool-identity" data-action="toggle-player" data-name="' + escapeHtml(name) + '">' +
       '<span class="pool-name">' + displayNameHtml(name) + '</span>' +
-      '<span class="pool-sub">' + (manual ? extSubText(name, category) : player.pool + ' · ' + category) + '</span>' +
+      '<span class="pool-sub">' + (manual ? extSubText(name, category) : player.pool + ' · ' + category + pinToggle) + '</span>' +
     '</div>' +
     '<span class="pool-adj ' + adjClass(player.adj) + '">' + formatAdj(player.adj) + '</span>' +
     '<span class="tag-chips" aria-label="Role tags for ' + escapeHtml(name) + '">' + chips + '</span>' +
-    (manual ? extControlsHtml(name) : '') +
+    (manual ? extControlsHtml(name) : (pinOpen ? pinControlsHtml(name) : '')) +
   '</div>';
 }
 
@@ -3306,11 +3451,10 @@ function generateTeams(){
       lockedByTeam[index].push(name);
     }
   });
-  // EXT/drop-in/matched team pins are honored exactly like locks
-  // (several pinned to the same team included); a pin wins over any
-  // stale lock for that player.
+  // Team pins — roster, EXT, drop-in, matched — are honored exactly
+  // like locks (several pinned to the same team included); a pin wins
+  // over any stale lock for that player.
   selected.forEach(function(name){
-    if(!hasManualControls(name)) return;
     const pin = extPin(name);
     if(pin == null) return;
     for(let i = 0; i < teamCount; i++){
@@ -3321,16 +3465,24 @@ function generateTeams(){
 
   const sizes = targetSizes(selected, lockedByTeam);
   const lockedNames = new Set();
-  let ignoredLocks = 0;
+  // Over-fixed teams trim to size: pins survive ahead of locks, and
+  // within each group the highest-rated stay — so the lowest-rated
+  // extra lock (then pin) is placed by the optimizer instead. The
+  // counter-area warning flags this before Generate; the names are
+  // announced after, so a dropped pin is never silent.
+  const droppedPins = [];
+  const droppedLocks = [];
   lockedByTeam.forEach(function(team,index){
-    // Pinned manual slots survive trimming ahead of ordinary locks.
     team.sort(function(a,b){
-      const aPinned = hasManualControls(a) && extPin(a) === index ? 1 : 0;
-      const bPinned = hasManualControls(b) && extPin(b) === index ? 1 : 0;
+      const aPinned = extPin(a) === index ? 1 : 0;
+      const bPinned = extPin(b) === index ? 1 : 0;
       return bPinned - aPinned || SNAPSHOT.players[b].adj - SNAPSHOT.players[a].adj;
     });
     if(team.length > sizes[index]){
-      ignoredLocks += team.length - sizes[index];
+      team.slice(sizes[index]).forEach(function(name){
+        if(extPin(name) === index) droppedPins.push(name);
+        else droppedLocks.push(name);
+      });
       lockedByTeam[index] = team.slice(0, sizes[index]);
     }
     lockedByTeam[index].forEach(function(name){ lockedNames.add(name); });
@@ -3374,7 +3526,18 @@ function generateTeams(){
   renderPool();
   const averages = teams.map(teamAverage);
   const spread = Math.max.apply(null, averages) - Math.min.apply(null, averages);
-  announce("Teams generated. Average spread " + spread.toFixed(1) + " points." + (ignoredLocks ? " " + ignoredLocks + " lock could not fit the team sizes." : ""));
+  let overflowNote = "";
+  if(droppedPins.length){
+    overflowNote += " " + droppedPins.join(", ") +
+      " could not fit their pinned team (over-pinned) and " +
+      (droppedPins.length === 1 ? "was" : "were") + " placed by the optimizer.";
+  }
+  if(droppedLocks.length){
+    overflowNote += " " + droppedLocks.length + " lock" +
+      (droppedLocks.length === 1 ? "" : "s") + " (" + droppedLocks.join(", ") +
+      ") could not fit the team sizes.";
+  }
+  announce("Teams generated. Average spread " + spread.toFixed(1) + " points." + overflowNote);
 }
 
 function matchSchedule(teamTotal){
@@ -4383,10 +4546,13 @@ function packCompV2(){
     writer.write(extOverride(name) - EXT_RATING_MIN, 10);
   });
 
-  // Team pins, per session; absent = Auto.
+  // Team pins, per session; absent = Auto. Roster pins ride the same
+  // section EXT pins always used — a 6-bit player index (roster
+  // indices already fit; no new slots) + 3-bit team, ~9 bits a pin —
+  // so the format is unchanged and older links import as before.
   SESSION_DATES.forEach(function(date){
     const pins = Object.keys(extPins[date] || {}).filter(function(name){
-      return hasManualControls(name) &&
+      return PLAYER_INDEX[name] != null &&
         Number.isInteger(extPins[date][name]) &&
         extPins[date][name] >= 0 && extPins[date][name] < TEAM_COUNT;
     });
@@ -4802,7 +4968,6 @@ function computePoolStale(){
   if(flat.some(function(name){ return !selected.has(name); })) return true;
   // A pin that disagrees with the current roster needs a re-roll.
   return flat.some(function(name){
-    if(!hasManualControls(name)) return false;
     const pin = extPin(name);
     if(pin == null) return false;
     return teams.findIndex(function(team){ return team.indexOf(name) !== -1; }) !== pin;
@@ -4874,7 +5039,7 @@ function applyComp(payload){
         if(!Array.isArray(entry) || !validPlayerIndex(entry[0])) return;
         const name = PLAYER_ORDER[entry[0]];
         const teamIndex = entry[1];
-        if(hasManualControls(name) && Number.isInteger(teamIndex) &&
+        if(Number.isInteger(teamIndex) &&
            teamIndex >= 0 && teamIndex < TEAM_COUNT){
           extPins[date][name] = teamIndex;
         }
@@ -4894,6 +5059,11 @@ function applyComp(payload){
   const cleanedTeams = sanitizeTeams(payload.t);
   teams = cleanedTeams || [];
   locks = sanitizeLocks(payload.l, teams);
+  // Pin wins over lock: a shared comp carrying both for one player
+  // (only possible from a hand-edited or older link) keeps the pin.
+  Object.keys(locks).forEach(function(name){
+    if(extPin(name) != null) delete locks[name];
+  });
   // Exact teams win over the pool list: anyone rostered is in.
   teams.flat().forEach(function(name){
     selectedBySession[currentSession].add(name);
@@ -5107,11 +5277,11 @@ function swapPlayers(first, second){
   teams[secondTeam][secondIndex] = first;
   if(Object.prototype.hasOwnProperty.call(locks, first)) locks[first] = secondTeam;
   if(Object.prototype.hasOwnProperty.call(locks, second)) locks[second] = firstTeam;
-  // A pinned EXT slot follows a manual swap, so a re-roll keeps the
-  // placement the user just chose instead of snapping back.
+  // A pin follows a manual swap, so a re-roll keeps the placement
+  // the user just chose instead of snapping back.
   let pinChanged = false;
-  if(hasManualControls(first) && extPin(first) != null){ setExtPin(first, secondTeam); pinChanged = true; }
-  if(hasManualControls(second) && extPin(second) != null){ setExtPin(second, firstTeam); pinChanged = true; }
+  if(extPin(first) != null){ setExtPin(first, secondTeam); pinChanged = true; }
+  if(extPin(second) != null){ setExtPin(second, firstTeam); pinChanged = true; }
   if(pinChanged) saveStore();
   teams = teams.map(sortTeam);
   selectedSwap = null;
@@ -5126,12 +5296,12 @@ function moveSelectedTo(teamIndex){
   teams[sourceIndex] = teams[sourceIndex].filter(function(name){ return name !== selectedSwap; });
   teams[teamIndex].push(selectedSwap);
   if(Object.prototype.hasOwnProperty.call(locks, selectedSwap)) locks[selectedSwap] = teamIndex;
-  if(hasManualControls(selectedSwap) && extPin(selectedSwap) != null){
+  if(extPin(selectedSwap) != null){
     setExtPin(selectedSwap, teamIndex);
     saveStore();
   }
   const moved = selectedSwap;
-  const pinFollowed = hasManualControls(moved) && extPin(moved) === teamIndex;
+  const pinFollowed = extPin(moved) === teamIndex;
   selectedSwap = null;
   teams = teams.map(sortTeam);
   renderTeams();
@@ -5275,14 +5445,15 @@ function unlinkDropIn(name){
   if(!linkedDropIns.has(name)) return;
   linkedDropIns.delete(name);
   clearRatingOverride(name);
-  SESSION_DATES.forEach(function(date){
-    if(extPins[date]) delete extPins[date][name];
-  });
+  // The pin stays: roster players carry pins natively now, so
+  // unlinking only drops the slider override controls.
+  const pin = extPin(name);
   poolStale = computePoolStale();
   saveStore();
   renderAll();
   showDropInNote("Unlinked " + name + " — back to their real rating (" +
-    formatAdj(BASE_RATINGS[name].adj) + "), no pin.");
+    formatAdj(BASE_RATINGS[name].adj) + ")" +
+    (pin != null ? "; pin to " + TEAM_DEFS[pin].name + " kept." : "."));
 }
 
 function submitDropIn(){
@@ -5755,6 +5926,19 @@ async function syncRosterFromSheet(){
   }
 }
 
+// Pool re-renders rebuild the row DOM; put focus back on the pin
+// control that was just used so keyboard/tap flow isn't lost.
+function focusPoolControl(action, name, team){
+  const controls = els.poolSections.querySelectorAll("[data-action=\"" + action + "\"]");
+  for(let i = 0; i < controls.length; i++){
+    if(controls[i].dataset.name === name &&
+       (team == null || controls[i].dataset.team === String(team))){
+      controls[i].focus({preventScroll:true});
+      return;
+    }
+  }
+}
+
 document.addEventListener("click", function(event){
   const target = event.target.closest("[data-action]");
   if(!target) return;
@@ -5942,14 +6126,22 @@ document.addEventListener("click", function(event){
     announce(displayName(name) + " rating set to " + formatAdj(value) + ".");
   }
 
+  if(action === "pin-toggle"){
+    const name = target.dataset.name;
+    if(pinRowOpen.has(name)) pinRowOpen.delete(name);
+    else pinRowOpen.add(name);
+    renderPool();
+    focusPoolControl("pin-toggle", name);
+  }
+
   if(action === "ext-pin"){
     const name = target.dataset.name;
     const pin = target.dataset.team === "auto" ? null : Number(target.dataset.team);
     setExtPin(name, pin);
     delete locks[name];
     saveStore();
-    // Current teams stay valid for copy unless the pin moves the EXT
-    // off the team they are on — then a re-roll is needed to apply it.
+    // Current teams stay valid for copy unless the pin moves the
+    // player off the team they are on — then a re-roll is needed.
     if(pin != null && teams.length){
       const currentTeam = teams.findIndex(function(team){ return team.indexOf(name) !== -1; });
       if(currentTeam !== -1 && currentTeam !== pin) poolStale = true;
@@ -5957,6 +6149,7 @@ document.addEventListener("click", function(event){
     renderControls();
     renderTeams();
     renderPool();
+    focusPoolControl("ext-pin", name, target.dataset.team);
     announce(pin == null
       ? name + " set to Auto placement."
       : name + " pinned to " + TEAM_DEFS[pin].name + ". Generate or re-roll to apply.");
@@ -6008,9 +6201,10 @@ document.addEventListener("click", function(event){
   if(action === "lock"){
     const name = target.dataset.name;
     const teamIndex = Number(target.dataset.team);
-    if(hasManualControls(name)){
-      // For a manual slot the lock button is the pin: lock = pin to this
-      // team (persisted for the session), unlock = back to Auto.
+    if(hasManualControls(name) || extPin(name) != null){
+      // For a manual slot — and any pinned player — the lock button is
+      // the pin: lock = pin to this team (persisted for the session),
+      // unlock = back to Auto.
       const unpin = extPin(name) === teamIndex;
       setExtPin(name, unpin ? null : teamIndex);
       delete locks[name];
