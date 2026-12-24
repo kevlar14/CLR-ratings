@@ -56,3 +56,7 @@ CHROME=/path/to/chromium node tests/browser.cjs
 ```
 
 The browser test uses synthetic private ratings and intercepts all browser requests. It does not send real votes, submit scores or read live sheets.
+
+## Optional private league pilot
+
+The [Apps Script pilot](apps-script/README.md) adds an invite-only voting interface, server-checked reveal credits, team balancing and organizer standings. A [Python importer](sync/README.md) connects its private workbook to the organizer’s existing Elo script. Deploying the static site leaves both inactive.
