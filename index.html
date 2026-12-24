@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'sha256-KcHOBp2958f/8dz1a2m8/P2PTihQA98i1vJEIsAiGLQ=' 'sha256-U8Oh6X9qX0EeQCYryvHi0j8nWK0XVY1H+JqBdxhEaPU=' 'sha256-3QOmfgMSFec1kAQNU+MdDhSEtUi0+pyef2md7Bdh+Jo=' 'sha256-R2kXQlS6zZ3wskIjuOpHinQw7Hu880cCl8vaRiS/ZfY='; script-src-attr 'none'; img-src data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'none'; connect-src https://docs.google.com/forms/">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'sha256-KcHOBp2958f/8dz1a2m8/P2PTihQA98i1vJEIsAiGLQ=' 'sha256-U8Oh6X9qX0EeQCYryvHi0j8nWK0XVY1H+JqBdxhEaPU=' 'sha256-JzDXTMStEzxeal2m9ta2x0gPD+gUEXBnYj6rcFk5x2Q=' 'sha256-R2kXQlS6zZ3wskIjuOpHinQw7Hu880cCl8vaRiS/ZfY='; script-src-attr 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'none'; connect-src https://docs.google.com/forms/">
     <script>if (window === window.top) document.documentElement.hidden = false;</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
@@ -80,6 +80,8 @@
          masthead reserves in the flow never changes and nothing below
          it jumps as it compacts or expands. */
       .masthead {
+        --face-x: 0em;
+        --face-y: 0em;
         --mast-size: clamp(2rem, 10.8vw, 4.4rem);
         --mast-size-compact: clamp(1.45rem, 6.2vw, 2.1rem);
         position: sticky;
@@ -126,9 +128,21 @@
         font-weight: 800;
         font-size: 1.12em;
         line-height: 1;
-        color: var(--accent);
+        background-color: var(--accent);
+        color: transparent;
+        -webkit-background-clip: text;
+        background-clip: text;
+        background-repeat: no-repeat;
+        background-size: 0.9em 0.9em;
+        -webkit-text-stroke: 0.014em var(--accent);
         animation: vowel-bob 2.2s ease-in-out infinite alternate;
+        will-change: transform;
       }
+      .masthead .vf-a1 { background-image: url(photos/header-a1.jpg); background-position: calc(-0.22em + var(--face-x)) calc(0.13em + var(--face-y)); animation-delay: 0s; }
+      .masthead .vf-i  { background-image: url(photos/header-i.jpg);  background-position: calc(30% + var(--face-x)) calc(0.02em + var(--face-y)); animation-delay: -0.32s; }
+      .masthead .vf-r2 { background-image: url(photos/header-r2.jpg); background-size: 0.75em 0.75em; background-position: calc(-0.05em + var(--face-x)) calc(0.08em + var(--face-y)); animation-delay: -0.64s; }
+      .masthead .vf-a2 { background-image: url(photos/header-a2.jpg); background-position: calc(-0.21em + var(--face-x)) calc(0.06em + var(--face-y)); animation-delay: -0.96s; }
+      .masthead .vf-e2 { background-image: url(photos/jeremy.jpg); background-position: calc(54% + var(--face-x)) calc(0.02em + var(--face-y)); animation-delay: -1.28s; }
       @keyframes vowel-bob {
         from { transform: translateY(0.018em) rotate(-0.8deg); }
         to { transform: translateY(-0.022em) rotate(0.8deg); }
@@ -721,6 +735,17 @@
         font-size: 2.4rem;
         font-weight: 700;
       }
+      .player-photo {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-user-drag: none;
+      }
       .player-name {
         font-family: "Barlow Condensed", "Barlow", sans-serif;
         font-size: clamp(1.5rem, 6.5vw, 2rem);
@@ -1090,7 +1115,7 @@
 
       <h1 class="masthead" id="masthead" aria-label="Raider Rater">
         <span class="festive-lights" aria-hidden="true"><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span></span>
-        <span aria-hidden="true" style="display:contents"><span class="mast-letter" style="--i:0;--sag:0.35">R<svg class="santa-hat" viewBox="0 0 64 50" aria-hidden="true" focusable="false"><path d="M7 41C12 24 24 10 40 6c8-2 15 2 14 9-1 6-7 9-13 8 4 5 6 11 5 18Z" fill="#c1272d"/><circle cx="54" cy="17" r="7.5" fill="#ffffff"/><rect x="3" y="39" width="47" height="10" rx="5" fill="#ffffff" stroke="rgba(16,24,40,0.12)"/></svg></span><span class="mast-letter vowel" style="--i:1;--sag:0.48">A</span><span class="mast-letter vowel" style="--i:2;--sag:0.61">I</span><span class="mast-letter" style="--i:3;--sag:0.74">D</span><span class="mast-letter" style="--i:4;--sag:0.87">E</span><span class="mast-letter vowel" style="--i:5;--sag:1">R</span><span class="word-gap"></span><span class="mast-letter" style="--i:6;--sag:0.87">R</span><span class="mast-letter vowel" style="--i:7;--sag:0.74">A</span><span class="mast-letter" style="--i:8;--sag:0.61">T</span><span class="mast-letter vowel" style="--i:9;--sag:0.48">E</span><span class="mast-letter" style="--i:10;--sag:0.35">R</span></span>
+        <span aria-hidden="true" style="display:contents"><span class="mast-letter" style="--i:0;--sag:0.35">R<svg class="santa-hat" viewBox="0 0 64 50" aria-hidden="true" focusable="false"><path d="M7 41C12 24 24 10 40 6c8-2 15 2 14 9-1 6-7 9-13 8 4 5 6 11 5 18Z" fill="#c1272d"/><circle cx="54" cy="17" r="7.5" fill="#ffffff"/><rect x="3" y="39" width="47" height="10" rx="5" fill="#ffffff" stroke="rgba(16,24,40,0.12)"/></svg></span><span class="mast-letter vowel vf-a1" style="--i:1;--sag:0.48">A</span><span class="mast-letter vowel vf-i" style="--i:2;--sag:0.61">I</span><span class="mast-letter" style="--i:3;--sag:0.74">D</span><span class="mast-letter" style="--i:4;--sag:0.87">E</span><span class="mast-letter vowel vf-r2" style="--i:5;--sag:1">R</span><span class="word-gap"></span><span class="mast-letter" style="--i:6;--sag:0.87">R</span><span class="mast-letter vowel vf-a2" style="--i:7;--sag:0.74">A</span><span class="mast-letter" style="--i:8;--sag:0.61">T</span><span class="mast-letter vowel vf-e2" style="--i:9;--sag:0.48">E</span><span class="mast-letter" style="--i:10;--sag:0.35">R</span></span>
       </h1>
 
 
@@ -1712,6 +1737,67 @@
         return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
       }
 
+      // Load the same portrait set regardless of which pairs the voter sees.
+      var portraits = new Map();
+      var portraitFiles = {
+        "Amanda": "photos/amanda.jpg",
+        "Andrii": "photos/andrii.jpg",
+        "Andy": "photos/andy.jpg",
+        "Anu": "photos/anu.jpg",
+        "Ayo": "photos/ayo.jpg",
+        "Cassey": "photos/cassey.jpg",
+        "Charley": "photos/charley.jpg",
+        "Christian": "photos/christian.jpg",
+        "Connie": "photos/connie.jpg",
+        "Dana": "photos/dana.jpg",
+        "Dylan": "photos/dylan.jpg",
+        "Eileen": "photos/eileen.jpg",
+        "Feibien": "photos/feibien.jpg",
+        "Frankie": "photos/frankie.jpg",
+        "George": "photos/george.jpg",
+        "Harrison": "photos/harrison.jpg",
+        "Isaac": "photos/isaac.jpg",
+        "James L": "photos/james-l.jpg",
+        "Jared": "photos/jared.jpg",
+        "Jeremy": "photos/jeremy.jpg",
+        "John": "photos/john.jpg",
+        "Katrina": "photos/katrina.jpg",
+        "Leah": "photos/leah.jpg",
+        "luis g": "photos/luis-g.jpg",
+        "Michael S": "photos/michael-s.jpg",
+        "Michael W": "photos/michael-w.jpg",
+        "Monique": "photos/monique.jpg",
+        "Neil": "photos/neil.jpg",
+        "Oliver": "photos/oliver.jpg",
+        "Qian": "photos/qian.jpg",
+        "Ryan": "photos/ryan.jpg",
+        "Scarlett": "photos/scarlett.jpg",
+        "Sid": "photos/sid.jpg",
+        "Tori": "photos/tori.jpg",
+        "Travis": "photos/travis.jpg",
+        "Tung": "photos/tung.jpg",
+        "Tyler": "photos/tyler.jpg",
+        "YB": "photos/yb.jpg"
+      };
+      Object.keys(portraitFiles).forEach(function (name) {
+        var photo = new Image();
+        photo.className = "player-photo";
+        photo.alt = "";
+        photo.draggable = false;
+        photo.hidden = true;
+        photo.addEventListener("load", function () { photo.hidden = false; });
+        photo.src = portraitFiles[name];
+        portraits.set(name, photo);
+      });
+
+      function setAvatar(initialEl, name) {
+        initialEl.textContent = initials(name);
+        var photo = portraits.get(name);
+        // The initials remain visible while the photo loads or if it fails.
+        initialEl.parentElement.replaceChildren(initialEl);
+        if (photo) initialEl.after(photo);
+      }
+
       function sameMatchup(x, y) {
         return x && y && x.pool === y.pool && x.skill === y.skill &&
           ((x.a === y.a && x.b === y.b) || (x.a === y.b && x.b === y.a));
@@ -1801,8 +1887,8 @@
         els.skillNameWrap.classList.toggle("xlong", titleLen > 26);
         els.nameA.textContent = current.a;
         els.nameB.textContent = current.b;
-        els.initialA.textContent = initials(current.a);
-        els.initialB.textContent = initials(current.b);
+        setAvatar(els.initialA, current.a);
+        setAvatar(els.initialB, current.b);
         els.hintA.textContent = current.a;
         els.hintB.textContent = current.b;
         els.tagA.textContent = "◀ " + current.a;
@@ -2432,6 +2518,95 @@
           }
         }, { passive: true });
         update(); // a reload can restore a mid-page scroll position
+      })();
+
+      (function mastheadFacesFollowPointer() {
+        if (!window.matchMedia || !window.requestAnimationFrame) return;
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var masthead = document.querySelector(".masthead");
+        if (!masthead) return;
+
+        var MAX_X = 0.075; // em, at the left/right viewport edge
+        var MAX_Y = 0.05;  // em, at the top/bottom viewport edge
+        var curX = 0, curY = 0;       // current offset, em
+        var targetX = 0, targetY = 0; // where the faces are glancing, em
+        var pointer = null;           // last {x, y, type} awaiting a frame
+        var lastMouse = null;         // resting cursor spot, for scroll
+        var rafId = null;
+        var lastTime = 0;
+
+        function clampUnit(v) { return v < -1 ? -1 : (v > 1 ? 1 : v); }
+
+        function schedule() {
+          if (rafId === null) rafId = window.requestAnimationFrame(tick);
+        }
+
+        function tick(now) {
+          rafId = null;
+          if (pointer) {
+            var rect = masthead.getBoundingClientRect();
+            var cx = rect.left + rect.width / 2;
+            var cy = rect.top + rect.height / 2;
+            targetX = clampUnit((pointer.x - cx) / Math.max(window.innerWidth / 2, 1)) * MAX_X;
+            targetY = clampUnit((pointer.y - cy) / Math.max(window.innerHeight / 2, 1)) * MAX_Y;
+            pointer = null;
+          }
+          // Time-based smoothing so the glide feels the same at any
+          // refresh rate (~90ms time constant: responsive, not twitchy).
+          var dt = lastTime ? Math.min(now - lastTime, 100) : 16;
+          lastTime = now;
+          var alpha = 1 - Math.exp(-dt / 90);
+          curX += (targetX - curX) * alpha;
+          curY += (targetY - curY) * alpha;
+          if (Math.abs(targetX - curX) < 0.0004) curX = targetX;
+          if (Math.abs(targetY - curY) < 0.0004) curY = targetY;
+          masthead.style.setProperty("--face-x", curX.toFixed(4) + "em");
+          masthead.style.setProperty("--face-y", curY.toFixed(4) + "em");
+          if (curX !== targetX || curY !== targetY || pointer) {
+            schedule();
+          } else {
+            lastTime = 0;
+          }
+        }
+
+        function track(e) {
+          if (reduced.matches) return;
+          pointer = { x: e.clientX, y: e.clientY, type: e.pointerType || "mouse" };
+          if (pointer.type === "mouse") lastMouse = pointer;
+          schedule();
+        }
+
+        function release(e) {
+          // A lifted finger stops being watched; a mouse is still
+          // there after a click, so it keeps their attention.
+          if (e && e.pointerType === "mouse") return;
+          pointer = null;
+          lastMouse = null;
+          targetX = 0;
+          targetY = 0;
+          schedule();
+        }
+
+        reduced.addEventListener("change", function () {
+          if (!reduced.matches) return;
+          if (rafId !== null) window.cancelAnimationFrame(rafId);
+          rafId = pointer = lastMouse = null;
+          lastTime = curX = curY = targetX = targetY = 0;
+          masthead.style.removeProperty("--face-x");
+          masthead.style.removeProperty("--face-y");
+        });
+
+        window.addEventListener("pointermove", track, { passive: true });
+        window.addEventListener("pointerdown", track, { passive: true });
+        window.addEventListener("pointerup", release, { passive: true });
+        window.addEventListener("pointercancel", release, { passive: true });
+        document.documentElement.addEventListener("mouseleave", release);
+        window.addEventListener("blur", release);
+        // Scrolling moves the masthead under a stationary cursor:
+        // re-aim at the same spot so the glance stays honest.
+        window.addEventListener("scroll", function () {
+          if (lastMouse) { pointer = lastMouse; schedule(); }
+        }, { passive: true });
       })();
     </script>
     <script>

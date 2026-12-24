@@ -15,13 +15,13 @@ def policy(page, scripts):
         digest = hashlib.sha256(script.encode()).digest()
         hashes.append("'sha256-" + base64.b64encode(digest).decode() + "'")
     rules = ["default-src 'none'", "base-uri 'none'", "object-src 'none'",
-             "script-src " + " ".join(hashes), "script-src-attr 'none'", "img-src data:"]
+             "script-src " + " ".join(hashes), "script-src-attr 'none'"]
     if page == "index.html":
-        rules += ["style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        rules += ["img-src 'self' data:", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
                   "font-src https://fonts.gstatic.com", "form-action 'none'",
                   "connect-src https://docs.google.com/forms/"]
     else:
-        rules += ["style-src 'self' 'unsafe-inline'", "form-action 'none'",
+        rules += ["img-src data:", "style-src 'self' 'unsafe-inline'", "form-action 'none'",
                   "connect-src https://docs.google.com/forms/ https://docs.google.com/spreadsheets/"]
     return '<meta http-equiv="Content-Security-Policy" content="' + "; ".join(rules) + '">'
 
@@ -33,6 +33,14 @@ def check(page):
     assert len(scripts) == html.count("<script") > 0
     assert not re.search(r"\b(?:RATINGS|SUPERLATIVE_RATINGS|SUPERLATIVE_WINS|PLAYER_PHOTOS)\s*=", html)
     assert "data:image/" not in html
+    if page == "index.html":
+        portraits, _ = json.JSONDecoder().raw_decode(html.split("var portraitFiles = ")[1])
+        pools, _ = json.JSONDecoder().raw_decode(html.split("var POOLS = ")[1])
+        assert set(portraits) <= {name for pool in pools.values() for name in pool}
+        header = re.findall(r"background-image: url\((photos/[^)]+)\)", html)
+        assert len(header) == 5
+        assets = set(portraits.values()) | set(header)
+        assert assets == {p.relative_to(ROOT).as_posix() for p in (ROOT / "photos").glob("*.jpg")}
     if page == "teams.html":
         roster, _ = json.JSONDecoder().raw_decode(html.split("const SNAPSHOT = ")[1])
         assert set(roster) == {"players", "sessions", "skills"}

@@ -1,6 +1,6 @@
 # Raider Rater
 
-This repository publishes two static pages. Anyone can read the source, roster, pools, attendance and public role tags. Keep the ranking sheet, exports, sync code with credentials and personal photos outside this repository.
+This repository publishes two static pages. The source, roster, pools, attendance, role tags and photos in `photos/` are public. Keep the ranking sheet, exports, credentials and any private photos outside this repository.
 
 ## Voting
 
@@ -40,7 +40,7 @@ The new link format uses a new roster order. Old links and saved lineups use inc
 ## Publishing checklist
 
 1. Stop any external job that commits ratings or old page templates. Keep future exports private. Sync only approved public roster changes here.
-2. Confirm the public roster, roles and attendance are approved for publication. Check sharing permissions on Google Forms, response sheets and the attendance sheet. Keep responses private.
+2. Confirm the public roster, roles, photos and attendance are approved for publication. Check sharing permissions on Google Forms, response sheets and the attendance sheet. Keep responses private.
 3. Treat form submissions as untrusted. The private sync must validate player membership, matchup eligibility, winner choices, dates and scores, and handle text as literal data. Names and browser counters cannot establish identity. Enforce authentication, duplicate checks and rate limits at a trusted service before accepting votes when integrity matters. Retire the public form path when that service takes over.
 4. Review older releases, cached pages, commits and PRs separately. Updating these files cannot recall published copies. Coordinate any [history cleanup](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) with the owner.
 5. Run the checks below before publishing. On a host with response header control, set `Content-Security-Policy: frame-ancestors 'none'` in the HTTP response. The Pages versions hide the UI when framed.
