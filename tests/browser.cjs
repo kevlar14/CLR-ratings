@@ -22,6 +22,10 @@ async function run(browser) {
     if(asset) return route.fulfill({
       contentType: asset.endsWith(".css") ? "text/css" : "text/html", body:fixture(asset)
     });
+    const photo = req.url().slice(origin.length);
+    if(req.url().startsWith(origin) && /^photos\/[a-z0-9-]+\.jpg$/.test(photo)) {
+      return route.fulfill({contentType:"image/jpeg", path:path.join(__dirname,"..",photo)});
+    }
     if(req.method() === "POST") {
       if(!req.url().startsWith("https://docs.google.com/forms/") || req.headers().referer){
         errors.push("Unexpected form destination or referrer");
@@ -50,7 +54,30 @@ async function run(browser) {
     await page.reload();
     assert.equal(await page.evaluate(() => anonymous && !localStorage.raiderH2HRaterName &&
       !localStorage.raiderH2HRecentPicks && typeof RATINGS === "undefined"), true);
+    assert.equal(await page.evaluate(async () => {
+      await Promise.all([...portraits.values()].map(img => img.decode()));
+      for(const name of Object.values(POOLS).flat()){
+        setAvatar(els.initialA, name);
+        const photo = els.initialA.nextElementSibling;
+        if (portraitFiles[name]) {
+          if (!photo || photo.hidden || !photo.naturalWidth ||
+              photo.getAttribute("src") !== portraitFiles[name]) return false;
+        } else if (photo || els.initialA.textContent !== initials(name)) return false;
+      }
+      const faces = [...document.querySelectorAll("#masthead .vowel")];
+      return faces.length === 5 && faces.every(el =>
+        getComputedStyle(el).backgroundImage.includes("/photos/"));
+    }), true);
+    await page.mouse.move(350, 120);
+    await page.waitForFunction(() => parseFloat(els.masthead.style.getPropertyValue("--face-x")) > 0);
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.waitForFunction(() => !els.masthead.style.getPropertyValue("--face-x"));
+    await page.emulateMedia({reducedMotion:"no-preference"});
     await page.click("#dealBtn");
+    assert.equal(await page.evaluate(() => ["A", "B"].every(side => {
+      const photo = document.querySelector("#card" + side + " .player-photo");
+      return photo?.getAttribute("src") === portraitFiles[current[side.toLowerCase()]];
+    })), true);
     await fits("Voting");
     await page.click("#cardA");
     assert.equal(await page.isVisible("#milestoneCard"),true);
