@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<title>Raider Rater</title>
+<style>
+  :root { color-scheme:dark; font:16px/1.5 system-ui,sans-serif; color:#eff6ff; background:#071729; }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:39rem; padding:clamp(14px,4vw,28px); }
+  header, nav, .pair { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  h1 { font-size:clamp(1.7rem,7vw,2.6rem); letter-spacing:-.05em; margin:12px 0; }
+  h1 span { color:#ff963f; }
+  h2 { margin-top:0; line-height:1.25; font-size:1.4rem; }
+  [hidden] { display:none!important; }
+  p { color:#b6cbe3; margin:10px 0; }
+  button, input, select { min-height:48px; padding:10px 12px; font:inherit; color:inherit; border:1px solid #476481; border-radius:12px; background:#112b46; }
+  input, select { display:block; width:100%; margin:6px 0 16px; min-width:0; }
+  button { font-weight:700; cursor:pointer; touch-action:manipulation; }
+  button:disabled { opacity:.6; cursor:default; }
+  :focus-visible { outline:3px solid #63e7ed; outline-offset:3px; }
+  section { padding:clamp(14px,4vw,24px); border-radius:20px; border:1px solid #27435e; background:#0c2036; margin-top:16px; overflow-wrap:anywhere; }
+  nav button, .pair button { flex:1 1 0; min-width:0; }
+  .primary, button[aria-pressed=true] { background:#ff963f; color:#171109; border-color:transparent; }
+  .primary { width:100%; }
+  #left,#right { min-height:130px; font-size:clamp(1.15rem,5vw,1.6rem); line-height:1.2; background:#193958; }
+  .pair { margin-top:12px; }
+  #status, #result { color:#7de5e5; font-weight:650; }
+  #message { color:#ffcc8f; }
+  #question { text-align:center; }
+  ol { padding-left:22px; }
+  li { border-bottom:1px solid #27435e; padding:10px 0; }
+</style>
+</head>
+<body>
+<header><h1>Raider <span>Rater</span></h1><button id="exit" hidden>Sign out</button></header>
+<section id="login">
+  <h2>League sign in</h2>
+  <p>Use your personal invite. The organizer can associate votes with your invite.</p>
+  <form id="signin" autocomplete="off">
+    <label>Invite code<input type="password" id="code" autocomplete="off" spellcheck="false" required maxlength="64"></label>
+    <button class="primary">Continue</button>
+  </form>
+</section>
+<main hidden id="app">
+  <p id="status" aria-live="polite"></p>
+  <nav aria-label="League">
+    <button data-page="vote">Vote</button><button data-page="reveal">Reveal</button>
+    <button data-page="teams">Teams</button><button data-page="standings" hidden>Standings</button>
+  </nav>
+  <section id="vote">
+    <h2 id="question"></h2>
+    <div id="ballot" hidden>
+      <div class="pair"><button id="left">A</button><button id="right">B</button></div>
+      <div class="pair"><button id="tie">Tie</button><button id="skip">Skip</button></div>
+    </div>
+    <button id="undo" class="primary" hidden>Undo</button>
+  </section>
+  <section id="reveal" hidden>
+    <h2>Rating reveal</h2>
+    <p>Every 200 accepted picks earns one reveal. Each reveal shows one skill tier within a player’s pool. Tier 5 is the highest.</p>
+    <label>Player<select id="player"></select></label>
+    <label>Skill<select id="skill"></select></label>
+    <button id="spend" class="primary">Spend one reveal</button>
+    <p id="result" role="status"></p>
+  </section>
+  <section id="teams" hidden><h2>Teams for this session</h2><ol id="lineup"></ol></section>
+  <section id="standings" hidden><h2>Organizer standings</h2><p>Average across eight skills</p><ol id="ranking"></ol></section>
+</main>
+<p id="message" role="alert"></p>
+<button id="retry" hidden>Refresh session</button>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const tabs = [...document.querySelectorAll("[data-page]")];
+const errors = {
+  denied: "Invite declined. Check your code with the organizer.",
+  locked: "You need another reveal credit.",
+  stale: "That request is out of date. Refresh to see your current progress.",
+  busy: "Please wait a moment, then refresh.",
+  invalid: "Check your selection and refresh.",
+  attendance: "The organizer needs to mark 30 players in for this session.",
+  empty: "No more matchups are available.",
+  unavailable: "Could not confirm the request. Refresh before trying again."
+};
+let credential = "", session = 0, busy = false, timer = null, deal, progress;
+function controls() {
+  document.querySelectorAll("button:not(#exit),select,input").forEach(control => {
+    control.disabled = busy || (timer !== null && control.id !== "undo");
+  });
+  $("spend").disabled = busy || !progress || progress.credits < 1 || timer !== null;
+}
+function signOut() {
+  ++session;
+  clearTimeout(timer);
+  timer = deal = progress = null;
+  credential = $("code").value = "";
+  busy = false;
+  $("app").hidden = $("exit").hidden = $("retry").hidden = true;
+  $("login").hidden = false;
+  for (const id of ["result","ranking","lineup","message","player","skill","question","status","left","right"]) {
+    $(id).replaceChildren();
+  }
+  $("undo").hidden = $("ballot").hidden = true;
+  controls();
+}
+function send(request, render) {
+  if (busy) return;
+  const current = session;
+  busy = true;
+  controls();
+  $("message").textContent = "Working…";
+  $("retry").hidden = true;
+  function finish(response) {
+    if (session !== current) return;
+    busy = false;
+    if (!response || response.error) {
+      const error = response?.error || "unavailable";
+      if (error === "denied" || request.action === "start") signOut();
+      $("message").textContent = errors[error] || errors.unavailable;
+      $("retry").hidden = !credential;
+      controls();
+      return;
+    }
+    $("message").textContent = "";
+    if (response.status) {
+      progress = response.status;
+      $("status").textContent = progress.votes + " votes · " + progress.credits + " reveals available";
+    }
+    controls();
+    render(response);
+  }
+  google.script.run.withSuccessHandler(finish).withFailureHandler(() => finish(null)).league(credential, request);
+}
+function start() {
+  send({action:"start"}, data => {
+    $("login").hidden = true;
+    $("exit").hidden = $("app").hidden = false;
+    document.querySelector('[data-page="standings"]').hidden = !data.organizer;
+    $("player").replaceChildren(...data.players.map(name => new Option(name, name)));
+    $("skill").replaceChildren(...data.skills.map(name => new Option(name, name)));
+    const last = data.lastReveal;
+    $("result").textContent = last ? last.player + " · " + last.skill + " · Tier " + last.tier : "";
+    openTab("vote");
+  });
+}
+function ballot(data) {
+  deal = data.deal;
+  $("left").textContent = deal.a;
+  $("right").textContent = deal.b;
+  $("question").textContent = deal.question;
+  $("ballot").hidden = false;
+  $("undo").hidden = true;
+}
+function next() {
+  $("question").textContent = "Dealing…";
+  $("ballot").hidden = true;
+  send({action:"deal"}, ballot);
+}
+function queue(choice) {
+  if (timer !== null || busy || !deal) return;
+  $("ballot").hidden = true;
+  $("question").textContent = choice === "About equal" ? "Tie" : choice === "Player A" ? deal.a : deal.b;
+  $("undo").hidden = false;
+  $("undo").textContent = "Undo within 8 seconds";
+  timer = setTimeout(() => {
+    timer = null;
+    $("undo").hidden = true;
+    send({action:"vote", id:deal.id, choice}, next);
+  }, 8000);
+  controls();
+}
+function openTab(tab) {
+  for (const button of tabs) {
+    const active = button.dataset.page === tab;
+    button.setAttribute("aria-pressed", String(active));
+    $(button.dataset.page).hidden = !active;
+  }
+  $("message").textContent = "";
+  if (tab === "vote") next();
+  if (tab === "teams" || tab === "standings") {
+    const list = $(tab === "teams" ? "lineup" : "ranking");
+    list.replaceChildren();
+    send({action:tab}, data => {
+      for (const row of data[tab]) {
+        const item = document.createElement("li");
+        item.textContent = tab === "teams" ? row.join(", ") : row.name + " · " + row.pool + " · " + row.mean;
+        list.append(item);
+      }
+    });
+  }
+}
+$("signin").onsubmit = event => {
+  event.preventDefault();
+  credential = $("code").value.trim();
+  $("code").value = "";
+  start();
+};
+$("exit").onclick = signOut;
+$("retry").onclick = start;
+tabs.forEach(button => button.onclick = () => openTab(button.dataset.page));
+$("left").onclick = () => queue("Player A");
+$("right").onclick = () => queue("Player B");
+$("tie").onclick = () => queue("About equal");
+$("undo").onclick = () => {
+  clearTimeout(timer);
+  timer = null;
+  ballot({deal});
+  controls();
+};
+$("skip").onclick = () => send({action:"skip",id:deal.id},ballot);
+$("spend").onclick = () => {
+  const player = $("player").value, skill = $("skill").value;
+  send({action:"reveal", player, skill, spent:progress.spent}, data => {
+    $("result").textContent = player + " · " + skill + " · Tier " + data.tier;
+  });
+};
+window.addEventListener("pagehide", signOut);
+if (!window.google?.script?.run) {
+  $("signin").hidden = true;
+  $("message").textContent = "Use the Apps Script web app link from your organizer.";
+}
+</script>
+</body>
+</html>
