@@ -1,0 +1,11 @@
+# Keep the private sync and locally exported player data outside Pages.
+private/
+*.json
+*.csv
+*.tsv
+*.xlsx
+*.ods
+*.env
+.env.*
+node_modules/
+__pycache__/

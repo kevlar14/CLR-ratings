@@ -1,7 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" hidden>
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'sha256-KcHOBp2958f/8dz1a2m8/P2PTihQA98i1vJEIsAiGLQ=' 'sha256-mbQki97AFv9P2vReQUL5lVIXJa7N9NJ/x4uL8OccCwM='; script-src-attr 'none'; img-src data:; style-src 'self' 'unsafe-inline'; form-action 'none'; connect-src https://docs.google.com/forms/ https://docs.google.com/spreadsheets/">
+<script>if (window === window.top) document.documentElement.hidden = false;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
@@ -645,7 +648,11 @@
     .control-deck,.view-tabs,.copy-btn,.share-btn,.import-btn,.share-panel,.shared-banner,.toast,.lock-btn,.pool-tools,.pool-actions,.back-link,.how-card,.dropin-panel,.dropin-note,.scores-card,.schedule-help,.schedule-selection,.schedule-actions,.schedule-chevron,.pin-toggle,.pin-controls{display:none!important}
     .team-card,.balance-card,.schedule-card{break-inside:avoid;box-shadow:none}
   }
+  .local-ratings { margin-bottom: 12px; font-size: 0.94rem; overflow-wrap: anywhere; }
+  .local-ratings summary { cursor: pointer; padding: 12px 0; font-weight: 700; }
+  .local-ratings input { max-width: 100%; font: inherit; padding-block: 10px; }
 </style>
+<link rel="stylesheet" href="matchmaker.css">
 </head>
 <body>
 <div class="wrap">
@@ -658,10 +665,17 @@
     <div class="mast-hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span></div>
     <p class="league-line"><span class="heart" aria-hidden="true">♥</span> Closed League Raiders <span class="heart" aria-hidden="true">♥</span></p>
     <h1>Raider <span class="heart" aria-hidden="true">♥</span> Rater <span class="accent">Matchmaker</span></h1>
-    <p class="subtitle">Five balanced teams of six from the league ratings — 30 players, with a setter, middle, and libero spread across every side. <span class="heart" aria-hidden="true">♥</span></p>
+    <p class="subtitle">Five teams of six, balanced by role and pool. Add private ratings for skill balancing.</p>
   </header>
 
   <section class="control-deck" aria-label="Team generator controls">
+    <details class="local-ratings">
+      <summary id="ratings-mode">Role balance · Load private ratings</summary>
+      <p>Organizers can open a private JSON file here. Ratings will be visible on this screen until you clear them or reload. Share links include manual overrides and role tags.</p>
+      <label>Private file <input type="file" id="ratings-file" accept=".json,application/json" autocomplete="off"></label>
+      <button type="button" class="small-btn" id="clear-ratings" hidden>Clear ratings</button>
+      <p id="ratings-status" role="status"></p>
+    </details>
     <div class="controls-top">
       <div class="segmented session" role="group" aria-label="Session">
         <button type="button" data-action="session" data-session="2026-12-14" aria-pressed="false">Mon Dec 14</button>
@@ -739,7 +753,7 @@
     <section class="panel" id="panel-pool" role="tabpanel" aria-labelledby="tab-pool" hidden>
       <div class="pool-head">
         <h2>Player pool</h2>
-        <p>Check players in or out for this session — 30 in makes five teams of six. SUBs auto-pull in on sync up to 30; anyone left on the bench can be checked in by hand. Tag setters, MBs, and liberos with the S / MB / L chips — a player can carry more than one tag. Every row can be <strong>pinned to a team color</strong> before generating (the “Pin: Auto” button on roster rows; EXT and drop-in rows show the same pin chips under their rating slider), so the optimizer builds around anyone who must land on a specific side. The “Level ≈ …” line under each slider names the closest-rated player in their pool who is checked in or on the bench this session, so you can judge the slider against someone you know.</p>
+        <p>Check in 30 players for five teams of six. Pin players to a team or tag their roles with S (setter), MB (middle blocker) and L (libero).</p>
       </div>
       <div class="pool-tools">
         <label class="sr-only" for="pool-search">Search players</label>
@@ -756,7 +770,7 @@
           <h3>Add drop-in sub</h3>
           <button type="button" class="small-btn" data-action="add-dropin-close">Close</button>
         </div>
-        <p class="dropin-help">A new name becomes an unrated <strong>(drop-in)</strong> slot with the rating and pin below. The “Level ≈ …” line under the rating names the closest-rated player in that pool who is checked in or on the bench this session. If the name matches a rostered player, no duplicate is made — they’re set In with <strong>their real ratings</strong>, and the slider/pin become optional overrides.</p>
+        <p class="dropin-help">A new name becomes an unrated <strong>(drop-in)</strong> slot with the rating and pin below. With a private file, the “Level ≈ …” line under the rating names the closest-rated player in that pool who is checked in or on the bench this session. If the name matches a rostered player, no duplicate is made — they’re set In with <strong>their base ratings</strong>, and the slider/pin become optional overrides.</p>
         <label class="share-label" for="dropin-name">Name</label>
         <input class="dropin-name" id="dropin-name" type="text" list="roster-names" maxlength="30" placeholder="e.g. Test Sub" autocomplete="off" spellcheck="false">
         <datalist id="roster-names"></datalist>
@@ -788,7 +802,7 @@
       <div id="pool-sections"></div>
       <div class="pool-actions">
         <button type="button" class="small-btn" data-action="reset-pool" id="reset-pool-btn-2">Reset this session’s pool</button>
-        <button type="button" class="small-btn" data-action="reset-tags" id="reset-tags-btn">Reset role tags to rating defaults</button>
+        <button type="button" class="small-btn" data-action="reset-tags" id="reset-tags-btn">Reset role tags to roster defaults</button>
       </div>
       <p class="save-note">Pool choices, role tags, EXT/drop-in rating overrides, team pins (roster, EXT, and drop-in), drop-in subs, and the current teams save on this device. First-run tags come from the top eight Setting, Blocking, and Digging ratings.</p>
     </section>
@@ -799,25 +813,23 @@
     <div class="how-body">
       <ul>
         <li><strong>The format is fixed:</strong> 5 teams, 30 participants, 6 per team. The counter up top tracks X / 30 in — sync auto-pulls SUBs in up to 30, and if you move someone out by hand it names any bench subs left to pull back in; over 30 it says how many to move out. Generate still works if real life intervenes (a late drop, a surprise +1), but the teams won’t be 6 each and the “Why these teams?” notes will flag it.</li>
-        <li><strong>Ratings</strong> are pool-adjusted Overall Elo from Raider Rater head-to-head votes. Men and Women are rated in separate pools, and the number shown is Overall − 1000, so +100 means clearly above league average and −100 clearly below — comparable across pools. EXT players (Jeff, Son, Alanna, Kearnie, Abhi, Matt, Dennis, Claudia, Paul, and Klara) are placeholders — unrated, so they default to exactly average (0), but in Player pool you can override each EXT rating from −300 to +300 (Weak −150 / Average 0 / Strong +150 presets) and pin them to a team color or leave them on Auto for the optimizer. Overrides feed team averages, the balance meter, and the notes live, and both settings are remembered on this device. Under each slider, “Level ≈ …” names the rated player in the same Men/Women pool — checked in or on the bench for the current session — whose rating is closest to the slider, with “or below” / “or above” when the slider sits outside that group’s range; it updates as you slide.</li>
-        <li><strong>Drop-in subs:</strong> “Add drop-in sub” in Player pool creates an unrated (drop-in) slot — name, Men/Women pool, rating slider (−300 to +300), and team pin, exactly like an EXT slot. It starts In for the current session and Out for the other; its row can move it between In / Bench / Out per session, and Remove deletes it. Drop-ins save on this device and travel in share links. If the name you type matches a rostered player (or an existing EXT/drop-in), no duplicate is created: that player is set In using their real ratings and tags, and their row gains the slider/pin as optional overrides (“Use real rating” clears an override, “Unlink drop-in” removes the controls).</li>
+        <li><strong>Ratings</strong> start at zero. A private file adds skill balance for this visit. Each number is the player's eight-skill mean minus 1000. Re-roll to apply new weights to the teams. Manual overrides take priority and travel with shared links.</li>
+        <li><strong>Drop-in subs:</strong> “Add drop-in sub” in Player pool creates an unrated (drop-in) slot — name, Men/Women pool, rating slider (−300 to +300), and team pin, exactly like an EXT slot. It starts In for the current session and Out for the other; its row can move it between In / Bench / Out per session, and Remove deletes it. Drop-ins save on this device and travel in share links. If the name you type matches a rostered player (or an existing EXT/drop-in), no duplicate is created: that player is set In using their base ratings and tags, and their row gains the slider/pin as optional overrides (“Use base rating” clears an override, “Unlink drop-in” removes the controls).</li>
         <li><strong>The optimizer</strong> tries hundreds of random splits of the 30 into five teams (900 for a typical pool), then refines the best 18 by swapping pairs. It minimizes the spread in team averages and totals, with penalties for a missing setter (heaviest), MB, or libero, for gender imbalance, and for stacking one role on a single team. A re-roll picks among near-best splits, so teams vary without giving up balance. Locked players stay put.</li>
         <li><strong>Team pins</strong> pre-assign any player — rated roster, EXT, or drop-in — to a team color before generating: tap “Pin: Auto” on their Player pool row and pick a color (Auto hands placement back to the optimizer). Pins are honored on every Generate / re-roll exactly like locks, save per session on this device, survive a roster sync, and travel in share links. <strong>Pin vs lock:</strong> a pin sets the team in advance, a lock freezes a player where a roll put them — setting a pin clears that player’s lock, and once someone is pinned their team-card lock button manages the pin instead (tap to unpin, or pin them to the team they’re shown on); a manual swap or move carries the pin along. If more players are fixed to one team than it has spots (say 7 pinned to Red at 30 in), the counter area warns before you generate; if you generate anyway, pins are kept ahead of locks and the lowest-rated extra player(s) are placed by the optimizer instead — the result names who moved, and unpinning someone lets you choose who stays.</li>
-        <li><strong>Role tags</strong> start from the top eight Setting, Blocking, and Digging ratings. Edit them with the S / MB / L chips in the Player pool — your tags are remembered on this device. Tagging at least five setters is what guarantees every side a setter.</li>
-        <li><strong>Attendance</strong> comes from the CLR sheet. On sync, blank = in, SUB = bench, DROP/BYE = out, and EXT rows = EXT slots — then <strong>SUBs auto-pull in, in sheet order, until the roster reaches 30</strong> (never over 30; SUBs left over stay on the bench, and if the roster is already at 30 or more, none pull). The Dec 21 finale defaults match that sync outcome: <strong>30 in</strong> — 19 rated, Amanda, Andy, and Neil auto-pulled from SUB, plus 8 EXT (Kearnie, Abhi, Son, Matt, Dennis, Claudia, Paul, Klara) — with 0 on the bench. The sync status line shows how many SUBs were pulled in and any bench remaining, and X/30 always means players actually in. Dec 14 is kept as played (26 in, 4 bench subs). <strong>Sync roster from sheet</strong> up top pulls today’s column from the live Season 7 Schedule sheet and replaces that session’s roster on this device, keeping role tags, EXT rating sliders, team pins (roster and EXT, matched by name), and locks that still apply; ratings stay on the embedded snapshot. After syncing you can still tap anyone in or out by hand — re-syncing re-applies the auto-pull — and teams never silently re-roll: a changed roster flags stale until you re-roll.</li>
+        <li><strong>Role tags</strong> use the existing public roster roles. Edit them with the S / MB / L chips in Player pool. Changes are saved on this device and included in shared teams.</li>
+        <li><strong>Attendance</strong> comes from the CLR sheet. On sync, blank = in, SUB = bench, DROP/BYE = out, and EXT rows = EXT slots — then <strong>SUBs auto-pull in, in sheet order, until the roster reaches 30</strong> (never over 30; SUBs left over stay on the bench, and if the roster is already at 30 or more, none pull). The Dec 21 finale defaults match that sync outcome: <strong>30 in</strong> — 19 rated, Amanda, Andy, and Neil auto-pulled from SUB, plus 8 EXT (Kearnie, Abhi, Son, Matt, Dennis, Claudia, Paul, Klara) — with 0 on the bench. The sync status line shows how many SUBs were pulled in and any bench remaining, and X/30 always means players actually in. Dec 14 is kept as played (26 in, 4 bench subs). <strong>Sync roster from sheet</strong> up top pulls today’s column from the live Season 7 Schedule sheet and replaces that session’s roster on this device, keeping role tags, EXT rating sliders, team pins (roster and EXT, matched by name), and locks that still apply; ratings stay local. After syncing you can still tap anyone in or out by hand — re-syncing re-applies the auto-pull — and teams never silently re-roll: a changed roster flags stale until you re-roll.</li>
         <li><strong>The copy text</strong> is names only — no numbers — plus the match schedule: 5 rounds, 2 matches and 1 bye per round, every team byes exactly once and plays every other team once (unless you override it, below). Copy teams stays clean for WhatsApp; sharing a comp is the separate Share teams button.</li>
         <li><strong>Game schedule:</strong> “Game schedule” under the teams shows the 5 rounds. Tap a team chip, then tap another slot — a match side or a bye, in any round — to swap them. Any arrangement is allowed, even a team playing twice in a round or sitting out twice; soft warnings flag duplicates, repeat/missing pairings, and bye imbalance against the round-robin ideal, but nothing blocks you. “Reset to round-robin” restores the auto schedule. A custom schedule is remembered per session on this device, survives re-rolls (the colors are the slots), travels in share links, and drives both the Copy teams schedule block and the Report scores rounds.</li>
-        <li><strong>Sharing a comp:</strong> Share teams packs the whole state — session, who’s in/out, the five teams, locks, role tags, EXT/drop-in rating overrides, team pins for roster/EXT/drop-in players, the drop-in subs themselves, and any custom game schedule — into the link itself. Importing replaces this device’s drop-ins with the shared set; a matched rostered player travels as themselves, not a duplicate. Opening that link loads the exact comp (you’ll see a “Viewing a shared comp” banner), and it saves on that device so a reload keeps it. There’s no live comp sync or account: collaboration is link ping-pong — tweak, swap, or re-roll, then Share again and send the new link back. Import pastes a link/code someone sent you (older long links still import too), and “Reset to sheet defaults” in the banner clears a shared comp back to the sheet pool, default tags, no team pins, average EXTs, no drop-ins, and the auto round-robin schedule.</li>
-        <li><strong>Reporting scores:</strong> “Report scores” under the teams lists the 5 schedule rounds — the auto round-robin, or your custom override if you set one (bye team shown each round) — with a score box per side. Every color in the schedule and score rows carries its de facto captain — the highest-rated setter-tagged player, or the highest-rated member if nobody is tagged setter — recomputed live as teams change, and tapping a team name in a score row expands its players inline. Games are first to 21, so it warns if neither side has 21 or the score is tied, but a capped/deuce score can still be sent by tapping “Confirm”. Reporting logs the session date, round, team colors, score, both rosters, and your reporter name (optional, remembered on this device) to the Raider Rater match log. It is <strong>data only — scores do not affect Elo ratings or standings</strong>. Reported scores are remembered on this device for these exact teams, so a reload keeps the ✓s; re-rolling starts a fresh score sheet for the new comp while already-reported scores stay in the log. Fixing a score appends a correction row rather than editing the old one.</li>
+        <li><strong>Sharing</strong> includes the selected pool, teams, tags, locks, pins, drop-ins, manual overrides and schedule. Anyone with the link can read them. Use Copy teams for just names and schedule. Open a link and confirm to replace your current setup. Older links used different player IDs and need to be shared again.</li>
+        <li><strong>Reporting scores:</strong> “Report scores” under the teams lists the 5 schedule rounds — the auto round-robin, or your custom override if you set one (bye team shown each round) — with a score box per side. Every color in the schedule and score rows carries its de facto captain — the highest-rated setter-tagged player, or the highest-rated member if nobody is tagged setter — recomputed live as teams change, and tapping a team name in a score row expands its players inline. Games are first to 21, so it warns if neither side has 21 or the score is tied, but a capped/deuce score can still be sent by tapping “Confirm”. Reporting logs the session date, round, team colors, score, both rosters, and your reporter name (optional, this visit only) to the Raider Rater match log. It is <strong>data only — scores do not affect Elo ratings or standings</strong>. Reported scores are remembered on this device for these exact teams, so a reload keeps the ✓s; re-rolling starts a fresh score sheet for the new comp while already-reported scores stay in the log. Fixing a score appends a correction row rather than editing the old one.</li>
         <li><strong>The insight notes</strong> recompute live when you swap players — including the random-draw baseline, which is simulated from the same pool and team sizes.</li>
       </ul>
     </div>
   </details>
 
   <footer>
-    <span>Ratings snapshot Dec 12 · attendance from CLR sheet Dec 21</span>
-    <span class="heart" aria-hidden="true">♥</span>
-    <span>Pool-adjusted Overall · Men and Women rated separately</span>
+    <span>Attendance from CLR sheet Dec 21 · Private ratings stay in this tab</span>
   </footer>
 </div>
 
@@ -826,782 +838,171 @@
 
 <script>
 "use strict";
+// Public roster only. Keep IDs stable within this link version.
 const SNAPSHOT = {
  "players": {
-  "Harrison": {
+  "Abhi": {
    "pool": "Men",
-   "skills": {
-    "Serving": 1234.0,
-    "Passing": 1212.0,
-    "Setting": 1275.0,
-    "Hitting": 1198.0,
-    "Blocking": 1221.0,
-    "Digging": 1211.0,
-    "Communication": 1200.0,
-    "Energy": 1180.0
-   },
-   "overall": 1216.0,
-   "adj": 216
-  },
-  "Isaac": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 1300.0,
-    "Passing": 1325.0,
-    "Setting": 1202.0,
-    "Hitting": 1270.0,
-    "Blocking": 1049.0,
-    "Digging": 1343.0,
-    "Communication": 957.0,
-    "Energy": 880.0
-   },
-   "overall": 1166.0,
-   "adj": 166
-  },
-  "Ryan": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 1218.0,
-    "Passing": 1093.0,
-    "Setting": 1345.0,
-    "Hitting": 900.0,
-    "Blocking": 897.0,
-    "Digging": 1161.0,
-    "Communication": 1301.0,
-    "Energy": 1138.0
-   },
-   "overall": 1132.0,
-   "adj": 132
-  },
-  "Michael S": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 1218.0,
-    "Passing": 1100.0,
-    "Setting": 1127.0,
-    "Hitting": 1245.0,
-    "Blocking": 1101.0,
-    "Digging": 1172.0,
-    "Communication": 1054.0,
-    "Energy": 965.0
-   },
-   "overall": 1123.0,
-   "adj": 123
-  },
-  "Eric": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 1113.0,
-    "Passing": 1158.0,
-    "Setting": 1188.0,
-    "Hitting": 1031.0,
-    "Blocking": 994.0,
-    "Digging": 1305.0,
-    "Communication": 991.0,
-    "Energy": 1104.0
-   },
-   "overall": 1110.0,
-   "adj": 110
-  },
-  "John": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 1037.0,
-    "Passing": 1144.0,
-    "Setting": 994.0,
-    "Hitting": 1271.0,
-    "Blocking": 1261.0,
-    "Digging": 1176.0,
-    "Communication": 1016.0,
-    "Energy": 954.0
-   },
-   "overall": 1107.0,
-   "adj": 107
-  },
-  "Charley": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 1137.0,
-    "Passing": 1075.0,
-    "Setting": 1170.0,
-    "Hitting": 1066.0,
-    "Blocking": 970.0,
-    "Digging": 1000.0,
-    "Communication": 1192.0,
-    "Energy": 1163.0
-   },
-   "overall": 1097.0,
-   "adj": 97
-  },
-  "Dylan": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 979.0,
-    "Passing": 1113.0,
-    "Setting": 1040.0,
-    "Hitting": 1084.0,
-    "Blocking": 1116.0,
-    "Digging": 1124.0,
-    "Communication": 1106.0,
-    "Energy": 1104.0
-   },
-   "overall": 1083.0,
-   "adj": 83
-  },
-  "Feibien": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 1066.0,
-    "Passing": 1156.0,
-    "Setting": 1243.0,
-    "Hitting": 995.0,
-    "Blocking": 974.0,
-    "Digging": 1080.0,
-    "Communication": 1127.0,
-    "Energy": 1013.0
-   },
-   "overall": 1082.0,
-   "adj": 82
-  },
-  "Ayo": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 1119.0,
-    "Passing": 1108.0,
-    "Setting": 1124.0,
-    "Hitting": 1037.0,
-    "Blocking": 1107.0,
-    "Digging": 1026.0,
-    "Communication": 1078.0,
-    "Energy": 1056.0
-   },
-   "overall": 1082.0,
-   "adj": 82
-  },
-  "Michael W": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 976.0,
-    "Passing": 928.0,
-    "Setting": 910.0,
-    "Hitting": 1231.0,
-    "Blocking": 1243.0,
-    "Digging": 890.0,
-    "Communication": 1008.0,
-    "Energy": 1145.0
-   },
-   "overall": 1041.0,
-   "adj": 41
-  },
-  "Oliver": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 1017.0,
-    "Passing": 1058.0,
-    "Setting": 888.0,
-    "Hitting": 1115.0,
-    "Blocking": 1219.0,
-    "Digging": 999.0,
-    "Communication": 1005.0,
-    "Energy": 1009.0
-   },
-   "overall": 1039.0,
-   "adj": 39
-  },
-  "Jeremy": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 961.0,
-    "Passing": 930.0,
-    "Setting": 1007.0,
-    "Hitting": 1118.0,
-    "Blocking": 1089.0,
-    "Digging": 1022.0,
-    "Communication": 997.0,
-    "Energy": 1098.0
-   },
-   "overall": 1028.0,
-   "adj": 28
-  },
-  "Jared": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 1058.0,
-    "Passing": 1133.0,
-    "Setting": 1062.0,
-    "Hitting": 1031.0,
-    "Blocking": 945.0,
-    "Digging": 1130.0,
-    "Communication": 901.0,
-    "Energy": 866.0
-   },
-   "overall": 1016.0,
-   "adj": 16
-  },
-  "James L": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 970.0,
-    "Passing": 1045.0,
-    "Setting": 1037.0,
-    "Hitting": 1034.0,
-    "Blocking": 907.0,
-    "Digging": 1030.0,
-    "Communication": 1114.0,
-    "Energy": 898.0
-   },
-   "overall": 1004.0,
-   "adj": 4
-  },
-  "Christian": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 1003.0,
-    "Passing": 1098.0,
-    "Setting": 1161.0,
-    "Hitting": 857.0,
-    "Blocking": 829.0,
-    "Digging": 914.0,
-    "Communication": 1067.0,
-    "Energy": 982.0
-   },
-   "overall": 989.0,
-   "adj": -11
-  },
-  "George": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 999.0,
-    "Passing": 864.0,
-    "Setting": 928.0,
-    "Hitting": 810.0,
-    "Blocking": 1008.0,
-    "Digging": 942.0,
-    "Communication": 969.0,
-    "Energy": 1062.0
-   },
-   "overall": 948.0,
-   "adj": -52
-  },
-  "Travis": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 781.0,
-    "Passing": 960.0,
-    "Setting": 903.0,
-    "Hitting": 915.0,
-    "Blocking": 1059.0,
-    "Digging": 952.0,
-    "Communication": 940.0,
-    "Energy": 1039.0
-   },
-   "overall": 944.0,
-   "adj": -56
-  },
-  "luis g": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 929.0,
-    "Passing": 842.0,
-    "Setting": 845.0,
-    "Hitting": 987.0,
-    "Blocking": 846.0,
-    "Digging": 796.0,
-    "Communication": 1048.0,
-    "Energy": 993.0
-   },
-   "overall": 911.0,
-   "adj": -89
-  },
-  "Jameson": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 870.0,
-    "Passing": 896.0,
-    "Setting": 886.0,
-    "Hitting": 846.0,
-    "Blocking": 925.0,
-    "Digging": 855.0,
-    "Communication": 961.0,
-    "Energy": 1010.0
-   },
-   "overall": 906.0,
-   "adj": -94
-  },
-  "Andy": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 963.0,
-    "Passing": 938.0,
-    "Setting": 888.0,
-    "Hitting": 834.0,
-    "Blocking": 753.0,
-    "Digging": 973.0,
-    "Communication": 915.0,
-    "Energy": 975.0
-   },
-   "overall": 905.0,
-   "adj": -95
-  },
-  "Anu": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 927.0,
-    "Passing": 826.0,
-    "Setting": 849.0,
-    "Hitting": 855.0,
-    "Blocking": 905.0,
-    "Digging": 822.0,
-    "Communication": 902.0,
-    "Energy": 922.0
-   },
-   "overall": 876.0,
-   "adj": -124
-  },
-  "Sid": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 915.0,
-    "Passing": 822.0,
-    "Setting": 752.0,
-    "Hitting": 1061.0,
-    "Blocking": 1104.0,
-    "Digging": 776.0,
-    "Communication": 829.0,
-    "Energy": 696.0
-   },
-   "overall": 869.0,
-   "adj": -131
-  },
-  "Neil": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 751.0,
-    "Passing": 797.0,
-    "Setting": 760.0,
-    "Hitting": 647.0,
-    "Blocking": 666.0,
-    "Digging": 853.0,
-    "Communication": 862.0,
-    "Energy": 1029.0
-   },
-   "overall": 796.0,
-   "adj": -204
-  },
-  "Andrii": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 756.0,
-    "Passing": 674.0,
-    "Setting": 720.0,
-    "Hitting": 846.0,
-    "Blocking": 936.0,
-    "Digging": 778.0,
-    "Communication": 709.0,
-    "Energy": 729.0
-   },
-   "overall": 769.0,
-   "adj": -231
-  },
-  "Tung": {
-   "pool": "Men",
-   "skills": {
-    "Serving": 704.0,
-    "Passing": 706.0,
-    "Setting": 697.0,
-    "Hitting": 716.0,
-    "Blocking": 877.0,
-    "Digging": 666.0,
-    "Communication": 751.0,
-    "Energy": 991.0
-   },
-   "overall": 763.0,
-   "adj": -237
-  },
-  "Dana": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 1266.0,
-    "Passing": 1199.0,
-    "Setting": 1159.0,
-    "Hitting": 1130.0,
-    "Blocking": 1070.0,
-    "Digging": 1130.0,
-    "Communication": 1114.0,
-    "Energy": 1021.0
-   },
-   "overall": 1136.0,
-   "adj": 136
-  },
-  "Scarlett": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 1157.0,
-    "Passing": 1176.0,
-    "Setting": 1233.0,
-    "Hitting": 1162.0,
-    "Blocking": 1103.0,
-    "Digging": 1230.0,
-    "Communication": 1121.0,
-    "Energy": 872.0
-   },
-   "overall": 1132.0,
-   "adj": 132
-  },
-  "Frankie": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 1098.0,
-    "Passing": 1139.0,
-    "Setting": 1144.0,
-    "Hitting": 1151.0,
-    "Blocking": 1088.0,
-    "Digging": 1096.0,
-    "Communication": 1137.0,
-    "Energy": 1182.0
-   },
-   "overall": 1129.0,
-   "adj": 129
-  },
-  "Qian": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 1073.0,
-    "Passing": 1138.0,
-    "Setting": 1017.0,
-    "Hitting": 1091.0,
-    "Blocking": 1024.0,
-    "Digging": 1145.0,
-    "Communication": 1148.0,
-    "Energy": 1122.0
-   },
-   "overall": 1095.0,
-   "adj": 95
-  },
-  "Eileen": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 1030.0,
-    "Passing": 1034.0,
-    "Setting": 1019.0,
-    "Hitting": 1185.0,
-    "Blocking": 1116.0,
-    "Digging": 1011.0,
-    "Communication": 953.0,
-    "Energy": 974.0
-   },
-   "overall": 1040.0,
-   "adj": 40
-  },
-  "Amanda": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 1048.0,
-    "Passing": 959.0,
-    "Setting": 939.0,
-    "Hitting": 924.0,
-    "Blocking": 1035.0,
-    "Digging": 1032.0,
-    "Communication": 1081.0,
-    "Energy": 1208.0
-   },
-   "overall": 1028.0,
-   "adj": 28
-  },
-  "Cassey": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 1030.0,
-    "Passing": 1053.0,
-    "Setting": 995.0,
-    "Hitting": 998.0,
-    "Blocking": 921.0,
-    "Digging": 1057.0,
-    "Communication": 1109.0,
-    "Energy": 1063.0
-   },
-   "overall": 1028.0,
-   "adj": 28
-  },
-  "Katrina": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 1123.0,
-    "Passing": 995.0,
-    "Setting": 1167.0,
-    "Hitting": 951.0,
-    "Blocking": 995.0,
-    "Digging": 963.0,
-    "Communication": 912.0,
-    "Energy": 992.0
-   },
-   "overall": 1012.0,
-   "adj": 12
-  },
-  "Tori": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 905.0,
-    "Passing": 1082.0,
-    "Setting": 1004.0,
-    "Hitting": 974.0,
-    "Blocking": 900.0,
-    "Digging": 1020.0,
-    "Communication": 1057.0,
-    "Energy": 1125.0
-   },
-   "overall": 1008.0,
-   "adj": 8
-  },
-  "Monique": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 1011.0,
-    "Passing": 980.0,
-    "Setting": 995.0,
-    "Hitting": 1104.0,
-    "Blocking": 1168.0,
-    "Digging": 926.0,
-    "Communication": 971.0,
-    "Energy": 793.0
-   },
-   "overall": 994.0,
-   "adj": -6
-  },
-  "Tyler": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 907.0,
-    "Passing": 1035.0,
-    "Setting": 988.0,
-    "Hitting": 979.0,
-    "Blocking": 906.0,
-    "Digging": 1034.0,
-    "Communication": 1025.0,
-    "Energy": 959.0
-   },
-   "overall": 979.0,
-   "adj": -21
-  },
-  "Laura": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 981.0,
-    "Passing": 828.0,
-    "Setting": 942.0,
-    "Hitting": 976.0,
-    "Blocking": 1066.0,
-    "Digging": 899.0,
-    "Communication": 929.0,
-    "Energy": 1033.0
-   },
-   "overall": 957.0,
-   "adj": -43
-  },
-  "Leah": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 775.0,
-    "Passing": 848.0,
-    "Setting": 851.0,
-    "Hitting": 863.0,
-    "Blocking": 910.0,
-    "Digging": 820.0,
-    "Communication": 870.0,
-    "Energy": 883.0
-   },
-   "overall": 852.0,
-   "adj": -148
-  },
-  "YB": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 789.0,
-    "Passing": 756.0,
-    "Setting": 763.0,
-    "Hitting": 786.0,
-    "Blocking": 865.0,
-    "Digging": 812.0,
-    "Communication": 819.0,
-    "Energy": 889.0
-   },
-   "overall": 810.0,
-   "adj": -190
-  },
-  "Connie": {
-   "pool": "Women",
-   "skills": {
-    "Serving": 806.0,
-    "Passing": 779.0,
-    "Setting": 782.0,
-    "Hitting": 725.0,
-    "Blocking": 831.0,
-    "Digging": 826.0,
-    "Communication": 753.0,
-    "Energy": 883.0
-   },
-   "overall": 798.0,
-   "adj": -202
-  },
-  "Jeff": {
-   "pool": "Men",
-   "ext": true,
-   "skills": {
-    "Serving": 1000.0,
-    "Passing": 1000.0,
-    "Setting": 1000.0,
-    "Hitting": 1000.0,
-    "Blocking": 1000.0,
-    "Digging": 1000.0,
-    "Communication": 1000.0,
-    "Energy": 1000.0
-   },
-   "overall": 1000.0,
-   "adj": 0
-  },
-  "Son": {
-   "pool": "Men",
-   "ext": true,
-   "skills": {
-    "Serving": 1000.0,
-    "Passing": 1000.0,
-    "Setting": 1000.0,
-    "Hitting": 1000.0,
-    "Blocking": 1000.0,
-    "Digging": 1000.0,
-    "Communication": 1000.0,
-    "Energy": 1000.0
-   },
-   "overall": 1000.0,
-   "adj": 0
+   "ext": true
   },
   "Alanna": {
    "pool": "Women",
-   "ext": true,
-   "skills": {
-    "Serving": 1000.0,
-    "Passing": 1000.0,
-    "Setting": 1000.0,
-    "Hitting": 1000.0,
-    "Blocking": 1000.0,
-    "Digging": 1000.0,
-    "Communication": 1000.0,
-    "Energy": 1000.0
-   },
-   "overall": 1000.0,
-   "adj": 0
+   "ext": true
   },
-  "Kearnie": {
-   "pool": "Men",
-   "ext": true,
-   "skills": {
-    "Serving": 1000.0,
-    "Passing": 1000.0,
-    "Setting": 1000.0,
-    "Hitting": 1000.0,
-    "Blocking": 1000.0,
-    "Digging": 1000.0,
-    "Communication": 1000.0,
-    "Energy": 1000.0
-   },
-   "overall": 1000.0,
-   "adj": 0
+  "Amanda": {
+   "pool": "Women"
   },
-  "Abhi": {
-   "pool": "Men",
-   "ext": true,
-   "skills": {
-    "Serving": 1000.0,
-    "Passing": 1000.0,
-    "Setting": 1000.0,
-    "Hitting": 1000.0,
-    "Blocking": 1000.0,
-    "Digging": 1000.0,
-    "Communication": 1000.0,
-    "Energy": 1000.0
-   },
-   "overall": 1000.0,
-   "adj": 0
+  "Andrii": {
+   "pool": "Men"
   },
-  "Matt": {
-   "pool": "Men",
-   "ext": true,
-   "skills": {
-    "Serving": 1000.0,
-    "Passing": 1000.0,
-    "Setting": 1000.0,
-    "Hitting": 1000.0,
-    "Blocking": 1000.0,
-    "Digging": 1000.0,
-    "Communication": 1000.0,
-    "Energy": 1000.0
-   },
-   "overall": 1000.0,
-   "adj": 0
+  "Andy": {
+   "pool": "Men"
   },
-  "Dennis": {
-   "pool": "Men",
-   "ext": true,
-   "skills": {
-    "Serving": 1000.0,
-    "Passing": 1000.0,
-    "Setting": 1000.0,
-    "Hitting": 1000.0,
-    "Blocking": 1000.0,
-    "Digging": 1000.0,
-    "Communication": 1000.0,
-    "Energy": 1000.0
-   },
-   "overall": 1000.0,
-   "adj": 0
+  "Anu": {
+   "pool": "Men"
+  },
+  "Ayo": {
+   "pool": "Men"
+  },
+  "Cassey": {
+   "pool": "Women"
+  },
+  "Charley": {
+   "pool": "Men"
+  },
+  "Christian": {
+   "pool": "Men"
   },
   "Claudia": {
    "pool": "Women",
-   "ext": true,
-   "skills": {
-    "Serving": 1000.0,
-    "Passing": 1000.0,
-    "Setting": 1000.0,
-    "Hitting": 1000.0,
-    "Blocking": 1000.0,
-    "Digging": 1000.0,
-    "Communication": 1000.0,
-    "Energy": 1000.0
-   },
-   "overall": 1000.0,
-   "adj": 0
+   "ext": true
   },
-  "Paul": {
+  "Connie": {
+   "pool": "Women"
+  },
+  "Dana": {
+   "pool": "Women"
+  },
+  "Dennis": {
    "pool": "Men",
-   "ext": true,
-   "skills": {
-    "Serving": 1000.0,
-    "Passing": 1000.0,
-    "Setting": 1000.0,
-    "Hitting": 1000.0,
-    "Blocking": 1000.0,
-    "Digging": 1000.0,
-    "Communication": 1000.0,
-    "Energy": 1000.0
-   },
-   "overall": 1000.0,
-   "adj": 0
+   "ext": true
+  },
+  "Dylan": {
+   "pool": "Men"
+  },
+  "Eileen": {
+   "pool": "Women"
+  },
+  "Eric": {
+   "pool": "Men"
+  },
+  "Feibien": {
+   "pool": "Men"
+  },
+  "Frankie": {
+   "pool": "Women"
+  },
+  "George": {
+   "pool": "Men"
+  },
+  "Harrison": {
+   "pool": "Men"
+  },
+  "Isaac": {
+   "pool": "Men"
+  },
+  "James L": {
+   "pool": "Men"
+  },
+  "Jameson": {
+   "pool": "Men"
+  },
+  "Jared": {
+   "pool": "Men"
+  },
+  "Jeff": {
+   "pool": "Men",
+   "ext": true
+  },
+  "Jeremy": {
+   "pool": "Men"
+  },
+  "John": {
+   "pool": "Men"
+  },
+  "Katrina": {
+   "pool": "Women"
+  },
+  "Kearnie": {
+   "pool": "Men",
+   "ext": true
   },
   "Klara": {
    "pool": "Women",
-   "ext": true,
-   "skills": {
-    "Serving": 1000.0,
-    "Passing": 1000.0,
-    "Setting": 1000.0,
-    "Hitting": 1000.0,
-    "Blocking": 1000.0,
-    "Digging": 1000.0,
-    "Communication": 1000.0,
-    "Energy": 1000.0
-   },
-   "overall": 1000.0,
-   "adj": 0
+   "ext": true
+  },
+  "Laura": {
+   "pool": "Women"
+  },
+  "Leah": {
+   "pool": "Women"
+  },
+  "luis g": {
+   "pool": "Men"
+  },
+  "Matt": {
+   "pool": "Men",
+   "ext": true
+  },
+  "Michael S": {
+   "pool": "Men"
+  },
+  "Michael W": {
+   "pool": "Men"
+  },
+  "Monique": {
+   "pool": "Women"
+  },
+  "Neil": {
+   "pool": "Men"
+  },
+  "Oliver": {
+   "pool": "Men"
+  },
+  "Paul": {
+   "pool": "Men",
+   "ext": true
+  },
+  "Qian": {
+   "pool": "Women"
+  },
+  "Ryan": {
+   "pool": "Men"
+  },
+  "Scarlett": {
+   "pool": "Women"
+  },
+  "Sid": {
+   "pool": "Men"
+  },
+  "Son": {
+   "pool": "Men",
+   "ext": true
+  },
+  "Tori": {
+   "pool": "Women"
+  },
+  "Travis": {
+   "pool": "Men"
+  },
+  "Tung": {
+   "pool": "Men"
+  },
+  "Tyler": {
+   "pool": "Women"
+  },
+  "YB": {
+   "pool": "Women"
   }
  },
  "sessions": {
@@ -1735,6 +1136,83 @@ const SNAPSHOT = {
  ]
 };
 
+// Existing public role badges, independent of any file loaded by an organizer.
+const ROSTER_ROLES = {"S": ["Charley", "Eric", "Feibien", "Harrison", "Isaac", "Katrina", "Ryan", "Scarlett"], "MB": ["Ayo", "Dylan", "Eileen", "Harrison", "John", "Michael W", "Monique", "Oliver"], "L": ["Eric", "Harrison", "Isaac", "John", "Michael S", "Qian", "Ryan", "Scarlett"]};
+let hasLocalRatings = false;
+function playerRatings(values) {
+  const skills = Object.fromEntries(SNAPSHOT.skills.map((skill, i) => [skill, values[i]]));
+  const overall = Math.round(values.reduce((sum, n) => sum + n, 0) / values.length);
+  return {skills, overall, adj:overall - 1000};
+}
+function neutralRatings(){
+  return playerRatings(SNAPSHOT.skills.map(() => 1000));
+}
+
+// Accept the private sync's per-player, skill-indexed data or eight plain
+// numbers per player. Validate the entire roster before changing any state.
+function parsePrivateRatings(text){
+  const data = JSON.parse(text);
+  const result = Object.create(null);
+  const roster = BASE_PLAYER_ORDER.filter(name => !isExt(name));
+  if(!data || typeof data !== "object" || Array.isArray(data) ||
+     Object.keys(data).length !== roster.length) throw new Error("Invalid roster");
+  for(const name of roster){
+    const row = data[name];
+    if(!row || typeof row !== "object" || Object.keys(row).length !== SNAPSHOT.skills.length){
+      throw new Error("Missing skills");
+    }
+    const values = SNAPSHOT.skills.map((_, i) => {
+      const value = Array.isArray(row[i]) ? row[i][0] : row[i];
+      if(!Number.isFinite(value) || value < 0 || value > 4000) throw new Error("Invalid rating");
+      return value;
+    });
+    result[name] = playerRatings(values);
+  }
+  return result;
+}
+
+function useLocalRatings(data){
+  hasLocalRatings = Boolean(data);
+  els.dropInNote.hidden = true;
+  els.dropInNoteText.textContent = "";
+  els.toast.classList.remove("show");
+  els.toast.textContent = "";
+  els.liveRegion.textContent = "";
+  for(const name of BASE_PLAYER_ORDER){
+    BASE_RATINGS[name] = data?.[name] || neutralRatings();
+    applyExtOverride(name);
+  }
+  document.getElementById("ratings-mode").textContent = data
+    ? "Private ratings active · Manage" : "Role balance · Load private ratings";
+  document.getElementById("clear-ratings").hidden = !data;
+  document.getElementById("ratings-status").textContent = data
+    ? "Ratings loaded. Re-roll to rebalance teams." : "Private ratings cleared.";
+  updateDropInMatchNote();
+  updateDropInLevel();
+  teams = teams.map(sortTeam);
+  renderAll();
+}
+
+document.getElementById("ratings-file").addEventListener("change", async function(){
+  const file = this.files[0];
+  this.value = "";
+  if(!file) return;
+  this.disabled = true;
+  const clear = document.getElementById("clear-ratings");
+  clear.disabled = true;
+  try{
+    if(file.size > 128 * 1024) throw new Error("Too large");
+    useLocalRatings(parsePrivateRatings(await file.text()));
+  }catch(error){
+    document.getElementById("ratings-status").textContent =
+      "Could not load file. Check the roster, eight skills per player and 128 KB limit.";
+  }finally{
+    this.disabled = false;
+    clear.disabled = false;
+  }
+});
+document.getElementById("clear-ratings").addEventListener("click", () => useLocalRatings(null));
+
 const SESSION_LABELS = {
   "2026-12-14": "Mon Dec 14",
   "2026-12-21": "Mon Dec 21"
@@ -1760,26 +1238,14 @@ const ROLES = [
   {key:"L", label:"Libero", skill:"Digging"}
 ];
 const ROLE_BITS = {S:1, MB:2, L:4};
-// Share/import: the whole comp travels in the link hash (#c2=...,
+// Share/import: the whole comp travels in the link hash (#c3=...,
 // bitpacked diffs — see the share section), players referenced by
 // snapshot index. Share links point at the public Matchmaker page so
 // recipients land on the same tool.
 const SESSION_DATES = Object.keys(SNAPSHOT.sessions);
-// Share-link pool diffs pack against a frozen baseline "in" list per
-// session — the embedded defaults as they stood when the v2 format
-// shipped, captured here before drop-ins register or a manual sheet
-// sync replaces a session roster. Dec 21's baseline still has Amanda,
-// Andy, and Neil on the bench (they only moved In when sync learned to
-// auto-pull SUBs), so links shared before that change still import
-// exactly, and links shared now still import on the previous version.
-// Never update this baseline when the embedded defaults change.
-const SHARE_BASELINE_IN = {};
-SESSION_DATES.forEach(function(date){
-  SHARE_BASELINE_IN[date] = SNAPSHOT.sessions[date].in.filter(function(name){
-    return !(date === "2026-12-21" &&
-      ["Amanda", "Andy", "Neil"].indexOf(name) !== -1);
-  });
-});
+// Freeze session membership before any manual sync or drop-in edits.
+const SHARE_BASELINE_IN = Object.fromEntries(SESSION_DATES.map(date =>
+  [date, SNAPSHOT.sessions[date].in.slice()]));
 // Drop-in subs are user-created EXT slots merged into SNAPSHOT.players
 // (ext + dropIn flags), appended after the rostered players so every
 // existing path — optimizer, averages, copy, share indices — treats
@@ -1795,13 +1261,10 @@ function rebuildPlayerOrder(){
   PLAYER_INDEX = {};
   PLAYER_ORDER.forEach(function(name,index){ PLAYER_INDEX[name] = index; });
 }
-// Real ratings, captured before any override is applied, so a matched
-// rostered player's override can always be cleared back to the truth
-// and default role tags never read overridden skills.
-const BASE_RATINGS = {};
+const BASE_RATINGS = Object.create(null);
 BASE_PLAYER_ORDER.forEach(function(name){
-  const player = SNAPSHOT.players[name];
-  BASE_RATINGS[name] = {adj:player.adj, overall:player.overall, skills:Object.assign({}, player.skills)};
+  BASE_RATINGS[name] = neutralRatings();
+  Object.assign(SNAPSHOT.players[name], neutralRatings());
 });
 const DROPIN_NAME_MAX = 30;
 // Share links pack player indices in 6 bits (64 slots): 51 rostered/EXT
@@ -1821,7 +1284,7 @@ function normalizeNameKey(value){
 function findPlayerMatch(value){
   const key = normalizeNameKey(value);
   if(!key) return null;
-  if(PLAYER_ALIASES[key] && SNAPSHOT.players[PLAYER_ALIASES[key]]){
+  if(Object.hasOwn(PLAYER_ALIASES, key) && SNAPSHOT.players[PLAYER_ALIASES[key]]){
     return PLAYER_ALIASES[key];
   }
   for(let i = 0; i < PLAYER_ORDER.length; i++){
@@ -1848,7 +1311,7 @@ function sanitizeDropInDef(raw, takenKeys){
   if(!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   if(typeof raw.name !== "string") return null;
   const name = raw.name.trim().replace(/\s+/g, " ");
-  if(!name || name.length > DROPIN_NAME_MAX) return null;
+  if(!name || name.length > DROPIN_NAME_MAX || name in Object.prototype) return null;
   if(!/^[\p{L}\p{N}][\p{L}\p{N} .'-]*$/u.test(name)) return null;
   const key = normalizeNameKey(name);
   if(takenKeys.has(key)) return null;
@@ -1907,7 +1370,7 @@ function unregisterDropIn(name){
   rebuildPlayerOrder();
 }
 const SHARE_BASE_URL = "https://kevlar14.github.io/CLR-ratings/teams.html";
-const STORAGE_KEY = "raider-matchmaker:v1";
+const STORAGE_KEY = "raider-matchmaker:v3";
 // Match score reporting: first to 21, logged to the Raider Rater match
 // log (Google Form -> rankings sheet "Match Scores" tab via the hourly
 // sync). Data only — scores never feed Elo ratings or standings.
@@ -1936,8 +1399,8 @@ const POOL_SNAPSHOT_VERSION = "2026-12-21-finale-sheet-30-in-3-sub-pulled-8-ext"
 // Manual roster sync: the CLR sheet is publicly readable, so the button
 // fetches the live Season 7 Schedule tab as CSV (Google echoes the
 // origin, so this works cross-origin in the browser) and applies
-// today's column over the embedded attendance. Ratings are not in this
-// sheet and stay on the embedded snapshot. SUBs auto-pull in (sheet
+// today's column over the embedded attendance. Ratings are never read from this
+// sheet. SUBs auto-pull in (sheet
 // order) until the roster reaches 30; leftovers stay on the bench.
 // Nothing syncs on its own —
 // a fresh device starts from the embedded defaults until the tap.
@@ -1989,8 +1452,12 @@ const els = {
 
 function loadStore(){
   try{
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
+    // Named preferences can migrate. The old numbered teams and locks
+    // use incompatible IDs, so restoreSavedComp checks the version.
+    const raw = window.localStorage.getItem(STORAGE_KEY) ||
+      window.localStorage.getItem("raider-matchmaker:v1");
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
   }catch(error){
     return {};
   }
@@ -2001,7 +1468,7 @@ const store = loadStore();
 let dropIns = [];
 sanitizeDropInList(store.dropIns).forEach(registerDropIn);
 // Rostered players matched by name in the drop-in form: they keep
-// their real ratings/tags and gain slider/pin override controls.
+// their base ratings/tags and gain slider/pin override controls.
 let linkedDropIns = new Set(
   (Array.isArray(store.linkedDropIns) ? store.linkedDropIns : []).filter(function(name){
     return BASE_PLAYER_ORDER.indexOf(name) !== -1 && !SNAPSHOT.players[name].ext;
@@ -2028,7 +1495,7 @@ let sheetSyncError = null; // {session, text} — shown until the next tap
 Object.keys(SNAPSHOT.sessions).forEach(function(date){
   const saved = savedPoolsCurrent && store.pools && Array.isArray(store.pools[date]) ? store.pools[date] : null;
   selectedBySession[date] = new Set((saved || SNAPSHOT.sessions[date].in).filter(function(name){
-    return Object.prototype.hasOwnProperty.call(SNAPSHOT.players, name);
+    return typeof name === "string" && Object.hasOwn(SNAPSHOT.players, name);
   }));
 });
 // EXT manual slots: rating overrides persist per EXT player. Team pins
@@ -2038,7 +1505,7 @@ Object.keys(SNAPSHOT.sessions).forEach(function(date){
 let extOverrides = {};
 let extPins = {};
 PLAYER_ORDER.forEach(function(name){
-  const saved = store.extOverrides && store.extOverrides[name];
+  const saved = store.extOverrides?.[name];
   if(SNAPSHOT.players[name].ext){
     extOverrides[name] = clampExtRating(saved == null ? 0 : saved);
     applyExtOverride(name);
@@ -2089,7 +1556,7 @@ let sharedComp = false;
 let sharePanelOpen = false;
 let toastTimer = null;
 // Add-drop-in form state. Rating/pin "dirty" flags matter for matched
-// names: an untouched slider must not wipe a real rating or an
+// names: an untouched slider must not wipe a base rating or an
 // existing EXT override, so only deliberate form values are applied.
 let dropInFormOpen = false;
 let dropInFormPool = "Men";
@@ -2108,7 +1575,8 @@ let scoreMessages = {};
 // Which score-row rosters are expanded ("r1-m0:a" -> true), per comp.
 let scoreExpanded = {};
 let scoreStore = loadScoreStore();
-let scoreReporter = scoreStore.reporter || "";
+let scoreReporter = "";
+saveScoreStore(); // Discard any saved reporter identity from the previous version.
 
 function loadScoreStore(){
   try{
@@ -2116,18 +1584,16 @@ function loadScoreStore(){
     const parsed = raw ? JSON.parse(raw) : null;
     if(parsed && typeof parsed === "object" && !Array.isArray(parsed)){
       return {
-        reporter: typeof parsed.reporter === "string" ? parsed.reporter : "",
         comps: parsed.comps && typeof parsed.comps === "object" && !Array.isArray(parsed.comps)
           ? parsed.comps : {}
       };
     }
   }catch(error){ /* storage unavailable: reporting still works this visit */ }
-  return {reporter:"", comps:{}};
+  return {comps:{}};
 }
 
 function saveScoreStore(){
   try{
-    scoreStore.reporter = scoreReporter;
     window.localStorage.setItem(SCORE_STORAGE_KEY, JSON.stringify(scoreStore));
   }catch(error){ /* see loadScoreStore */ }
 }
@@ -2144,20 +1610,13 @@ function normalizeTags(saved){
 }
 
 function defaultTags(){
-  const result = {};
-  PLAYER_ORDER.forEach(function(name){ result[name] = []; });
-  ROLES.forEach(function(role){
-    BASE_PLAYER_ORDER
-      .filter(function(name){ return !SNAPSHOT.players[name].ext; })
-      .sort(function(a,b){
-        const av = BASE_RATINGS[a].skills[role.skill];
-        const bv = BASE_RATINGS[b].skills[role.skill];
-        return (bv == null ? -Infinity : bv) - (av == null ? -Infinity : av) || a.localeCompare(b);
-      })
-      .slice(0,8)
-      .forEach(function(name){ result[name].push(role.key); });
-  });
-  return result;
+  return Object.fromEntries(PLAYER_ORDER.map(name =>
+    [name, Object.keys(ROSTER_ROLES).filter(key => ROSTER_ROLES[key].includes(name))]));
+}
+
+// Never encode the rating-based display order in storage or links.
+function publicTeams(){
+  return teams.map(team => team.slice().sort());
 }
 
 function saveStore(){
@@ -2187,7 +1646,8 @@ function saveStore(){
       session: currentSession,
       sharedComp: sharedComp,
       comp: {
-        teams: teams.map(function(team){
+        version: 3,
+        teams: publicTeams().map(function(team){
           return team.map(function(name){ return PLAYER_INDEX[name]; });
         }),
         locks: Object.keys(locks).map(function(name){
@@ -2211,6 +1671,7 @@ function isExt(name){
 }
 
 function clampExtRating(value){
+  if(typeof value !== "number" && typeof value !== "string") return 0;
   const number = Number(value);
   if(!Number.isFinite(number)) return 0;
   const stepped = Math.round(number / EXT_RATING_STEP) * EXT_RATING_STEP;
@@ -2218,9 +1679,10 @@ function clampExtRating(value){
 }
 
 // EXT/drop-in sliders step by 10; a matched rostered player's override
-// steps by 1 so it can sit exactly on (or near) their real adj.
+// steps by 1 so it can sit exactly on (or near) their base adj.
 function clampRatingOverride(name, value){
   if(isExt(name)) return clampExtRating(value);
+  if(typeof value !== "number" && typeof value !== "string") return 0;
   const number = Number(value);
   if(!Number.isFinite(number)) return 0;
   return Math.max(EXT_RATING_MIN, Math.min(EXT_RATING_MAX, Math.round(number)));
@@ -2260,6 +1722,7 @@ function hasManualControls(name){
 // the nearest player is still named, flagged "or below"/"or above".
 // Derived on render only — nothing new is stored or shared.
 function levelReference(pool, effectiveAdj, excludeName){
+  if(!hasLocalRatings) return null;
   const bench = SNAPSHOT.sessions[currentSession].subs;
   const rated = BASE_PLAYER_ORDER.filter(function(name){
     const player = SNAPSHOT.players[name];
@@ -2483,11 +1946,7 @@ function renderControls(){
   els.sharedBanner.hidden = !sharedComp;
   els.shareBtn.setAttribute("aria-expanded", String(sharePanelOpen));
   els.importBtn.setAttribute("aria-expanded", String(sharePanelOpen));
-  // Keep the share link precomputed and current, so edits made with
-  // the panel open are what the next copy/send carries, and tapping
-  // Share can use it synchronously (encoding is async — see
-  // refreshShareUrl).
-  refreshShareUrl();
+  if(sharePanelOpen) updateSharePanelLink();
   renderSheetSync();
   renderWarnings();
   // Every state change funnels through a render, so persisting here
@@ -2567,6 +2026,10 @@ function renderWarnings(){
 }
 
 function renderBalance(){
+  if(!hasLocalRatings && !Object.values(extOverrides).some(Boolean)){
+    els.balanceCard.textContent = "Balancing by roles and pool. All rating weights are neutral.";
+    return;
+  }
   if(!teams.length){
     els.balanceCard.innerHTML = '<div class="balance-top"><span class="balance-title">Balance</span><span class="balance-note">Generate teams to see the spread.</span></div>';
     return;
@@ -2706,6 +2169,7 @@ function strengthLabel(index, averages){
 }
 
 function teamNoteHtml(team, index, averages){
+  if(!hasLocalRatings) return "";
   const sorted = sortTeam(team);
   const top = sorted[0];
   const weakest = sorted[sorted.length - 1];
@@ -2769,7 +2233,7 @@ function roleCoverageClause(role, flat){
 }
 
 function renderInsight(){
-  if(!teams.length){
+  if(!hasLocalRatings || !teams.length){
     els.insightPanel.innerHTML = "";
     return;
   }
@@ -2802,8 +2266,8 @@ function renderInsight(){
       }
       return "<strong>" + displayNameHtml(name) + "</strong> matched a rostered player, counted at " +
         (hasRatingOverride(name)
-          ? "your " + formatAdj(extOverride(name)) + " override (real " + formatAdj(BASE_RATINGS[name].adj) + ")"
-          : "their real " + formatAdj(BASE_RATINGS[name].adj) + " rating") + pinText;
+          ? "your " + formatAdj(extOverride(name)) + " override (base " + formatAdj(BASE_RATINGS[name].adj) + ")"
+          : "their base " + formatAdj(BASE_RATINGS[name].adj) + " rating") + pinText;
     }).join("; ") + ". Adjust ratings or pins in Player pool, then re-roll.");
   }
 
@@ -3036,6 +2500,7 @@ function renderTeams(){
   }
 
   const allAverages = teams.map(teamAverage);
+  const showAverages = hasLocalRatings || Object.values(extOverrides).some(Boolean);
   els.teamGrid.innerHTML = teams.map(function(team,index){
     const def = TEAM_DEFS[index];
     const counts = roleCounts(team);
@@ -3064,7 +2529,7 @@ function renderTeams(){
       return '<li class="team-player' + (selectedSwap === name ? ' selected' : '') + '">' +
         '<button type="button" class="player-main" data-action="team-player" data-name="' + escapeHtml(name) + '" aria-pressed="' + String(selectedSwap === name) + '" aria-label="' + (selectedSwap && selectedSwap !== name ? 'Swap ' + escapeHtml(selectedSwap) + ' with ' + escapeHtml(name) : 'Select ' + escapeHtml(name) + ' to swap') + '">' +
           '<span class="player-name">' + displayNameHtml(name) + '</span>' + badgesHtml(name) + pinTag +
-          '<span class="player-adj ' + adjClass(player.adj) + '">' + formatAdj(player.adj) + '</span>' +
+          (hasLocalRatings || hasRatingOverride(name) ? '<span class="player-adj ' + adjClass(player.adj) + '">' + formatAdj(player.adj) + '</span>' : '') +
         '</button>' +
         '<button type="button" class="lock-btn" data-action="lock" data-name="' + escapeHtml(name) + '" data-team="' + index + '" aria-pressed="' + String(locked) + '" aria-label="' + escapeHtml(lockLabel) + '" title="' + escapeHtml(lockLabel) + '">' + lockIcon(locked) + '</button>' +
       '</li>';
@@ -3074,7 +2539,7 @@ function renderTeams(){
       '<' + headerTag + ' class="team-header' + (move ? ' can-move' : '') + '"' + headerAttrs + '>' +
         '<span class="team-title-row">' +
           '<span class="team-name"><span class="team-swatch" aria-hidden="true"></span>' + def.name + ' <span class="team-heart" aria-hidden="true">♥</span></span>' +
-          '<span class="team-avg"><strong class="' + adjClass(teamAverage(team)) + '">' + formatAdj(teamAverage(team),1) + '</strong><span>avg rating</span></span>' +
+          (showAverages ? '<span class="team-avg"><strong class="' + adjClass(teamAverage(team)) + '">' + formatAdj(teamAverage(team),1) + '</strong><span>avg rating</span></span>' : '') +
         '</span>' +
         '<span class="team-meta">' +
           '<span class="meta-chip">' + team.length + ' players</span>' +
@@ -3109,8 +2574,8 @@ function extSubText(name, category){
   // Matched rostered player: real pool/rating, override called out.
   return SNAPSHOT.players[name].pool + ' · ' + category + ' · matched drop-in · ' +
     (hasRatingOverride(name)
-      ? 'rating override ' + formatAdj(extOverride(name)) + ' (real ' + formatAdj(BASE_RATINGS[name].adj) + ')'
-      : 'real rating ' + formatAdj(BASE_RATINGS[name].adj)) +
+      ? 'rating override ' + formatAdj(extOverride(name)) + ' (base ' + formatAdj(BASE_RATINGS[name].adj) + ')'
+      : 'base rating ' + formatAdj(BASE_RATINGS[name].adj)) +
     ' · ' + pinText;
 }
 
@@ -3159,7 +2624,7 @@ function extControlsHtml(name){
   }).join("");
   const realChip = !ext && hasRatingOverride(name)
     ? '<button type="button" class="ext-chip" data-action="clear-override" data-name="' + escapeHtml(name) +
-      '" aria-label="Clear the rating override for ' + escapeHtml(name) + ' and use their real rating">Use real rating ' +
+      '" aria-label="Clear the rating override for ' + escapeHtml(name) + ' and use their base rating">Use base rating ' +
       formatAdj(BASE_RATINGS[name].adj) + '</button>'
     : "";
   const pinChips = pinChipsHtml(name);
@@ -3194,7 +2659,7 @@ function extControlsHtml(name){
   return '<div class="ext-controls">' +
     '<div>' +
       '<label class="ext-control-label" for="' + sliderId + '">' +
-        (ext ? (isDropIn(name) && !isSheetExt(name) ? 'Drop-in' : 'EXT') + ' rating override' : 'Rating override (real ' + formatAdj(BASE_RATINGS[name].adj) + ')') +
+        (ext ? (isDropIn(name) && !isSheetExt(name) ? 'Drop-in' : 'EXT') + ' rating override' : 'Rating override (base ' + formatAdj(BASE_RATINGS[name].adj) + ')') +
         ' · ' + escapeHtml(name) + '</label>' +
       '<div class="ext-rating-row">' +
         '<input type="range" id="' + sliderId + '" data-ext-rating="' + escapeHtml(name) + '" min="' + EXT_RATING_MIN +
@@ -3215,7 +2680,7 @@ function extControlsHtml(name){
     statusBlock +
     '<p class="ext-hint">' + (ext
       ? '0 = league average. A pinned team is honored on Generate / re-roll; Auto lets the optimizer decide. Tap-to-swap still works after generating.'
-      : 'Matched rostered player — real ratings and tags apply until you move this slider. A pinned team is honored on Generate / re-roll; Auto lets the optimizer decide.') + '</p>' +
+      : 'Matched rostered player — base ratings and tags apply until you move this slider. A pinned team is honored on Generate / re-roll; Auto lets the optimizer decide.') + '</p>' +
     removeBlock +
   '</div>';
 }
@@ -3537,7 +3002,8 @@ function generateTeams(){
       (droppedLocks.length === 1 ? "" : "s") + " (" + droppedLocks.join(", ") +
       ") could not fit the team sizes.";
   }
-  announce("Teams generated. Average spread " + spread.toFixed(1) + " points." + overflowNote);
+  announce("Teams generated." + (hasLocalRatings
+    ? " Average spread " + spread.toFixed(1) + " points." : "") + overflowNote);
 }
 
 function matchSchedule(teamTotal){
@@ -4072,9 +3538,6 @@ function scoreParams(payload){
   return params;
 }
 
-function scorePrefillUrl(payload){
-  return SCORE_FORM_VIEW_URL + "?usp=pp_url&" + scoreParams(payload).toString();
-}
 
 function parseScoreInput(raw){
   const text = String(raw == null ? "" : raw).trim();
@@ -4144,7 +3607,7 @@ function renderScores(){
       'Re-reporting a match appends a correction row. Re-rolling starts a fresh score sheet for the new comp; scores already reported stay in the log.</p>' +
       '<div class="scores-reporter">' +
         '<label for="score-reporter">Reporter</label>' +
-        '<input id="score-reporter" type="text" maxlength="40" placeholder="Your name (optional)" autocomplete="off" spellcheck="false" value="' + escapeHtml(scoreReporter) + '" data-score-reporter aria-label="Reporter name (optional, remembered on this device)">' +
+        '<input id="score-reporter" type="text" maxlength="40" placeholder="Your name (optional)" autocomplete="off" spellcheck="false" value="' + escapeHtml(scoreReporter) + '" data-score-reporter aria-label="Reporter name (optional, this visit only)">' +
       '</div>' +
       schedule.map(function(round, roundIndex){
         const byeText = round.byes.length
@@ -4160,7 +3623,9 @@ function renderScores(){
           const id = scoreMatchId(roundIndex, matchIndex);
           const defA = TEAM_DEFS[pair[0]];
           const defB = TEAM_DEFS[pair[1]];
-          const saved = reported[id];
+          const entry = reported[id];
+          const saved = entry && Number.isInteger(entry.a) && Number.isInteger(entry.b) &&
+            parseScoreInput(entry.a) != null && parseScoreInput(entry.b) != null ? entry : null;
           const draft = scoreDrafts[id] || {};
           const valueA = draft.a != null ? draft.a : (saved ? String(saved.a) : "");
           const valueB = draft.b != null ? draft.b : (saved ? String(saved.b) : "");
@@ -4176,11 +3641,10 @@ function renderScores(){
           if(message){
             status = '<p class="score-msg ' + message.kind + '" role="' +
               (message.kind === "error" ? "alert" : "status") + '">' + escapeHtml(message.text) +
-              (message.fallbackUrl
-                ? ' <a href="' + escapeHtml(message.fallbackUrl) + '" target="_blank" rel="noopener noreferrer">Open the prefilled form</a> to send it by hand.'
-                : "") + '</p>';
+              (message.kind === "error" ? ' <a href="' + SCORE_FORM_VIEW_URL +
+                '" target="_blank" rel="noopener noreferrer">Open the score form</a>' : "") + '</p>';
           }else if(saved){
-            status = '<p class="score-msg reported">Reported ✓ ' + saved.a + "–" + saved.b +
+            status = '<p class="score-msg reported">Sent ' + saved.a + "–" + saved.b +
               (edited ? ' · edited above, not yet re-reported' : "") + '</p>';
           }
           return '<div class="score-match' + (saved ? ' is-reported' : '') + '" data-score-match="' + id + '">' +
@@ -4266,21 +3730,28 @@ function reportScore(roundIndex, matchIndex, pair){
     return;
   }
 
+  if(scoreReporter.trim() && !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .’'-]{0,39}$/u.test(scoreReporter.trim())){
+    showToast("Check the reporter name or leave it blank.");
+    return;
+  }
   const payload = buildScorePayload(roundIndex, pair, scoreA, scoreB);
+  const compKey = scoreCompKey();
+  const fingerprint = teamsFingerprintRaw();
   scoreSending[id] = true;
   delete scoreMessages[id];
   renderScores();
 
   // Background POST, no-cors like the dealer votes: the response is
-  // opaque, so a resolved fetch means "sent"; a rejected one (offline,
-  // blocked) falls back to the prefilled form link.
+  // opaque, so a resolved fetch means "sent". A rejected one (offline,
+  // blocked) falls back to the blank form link.
   fetch(SCORE_FORM_POST_URL, {
     method:"POST",
-    mode:"no-cors",
+    mode:"no-cors", credentials:"omit",
     body:scoreParams(payload)
   }).then(function(){
-    const compKey = scoreCompKey();
-    if(!scoreStore.comps[compKey] || scoreStore.comps[compKey].raw !== teamsFingerprintRaw()){
+    if(scoreCompKey() !== compKey || teamsFingerprintRaw() !== fingerprint) return;
+    if(!scoreStore.comps[compKey] || scoreStore.comps[compKey].raw !== fingerprint ||
+       !scoreStore.comps[compKey].matches || typeof scoreStore.comps[compKey].matches !== "object"){
       scoreStore.comps[compKey] = {
         session:currentSession, fingerprint:teamsFingerprint(),
         raw:teamsFingerprintRaw(), matches:{}
@@ -4293,13 +3764,13 @@ function reportScore(roundIndex, matchIndex, pair){
     saveScoreStore();
     delete scoreConfirm[id];
     delete scoreMessages[id];
-    showToast("Reported ✓ " + defA.name + " " + scoreA + "–" + scoreB + " " + defB.name +
-      " — logged, no Elo/standings change.");
+    showToast("Sent " + defA.name + " " + scoreA + "–" + scoreB + " " + defB.name +
+      " — receipt unconfirmed.");
   }).catch(function(){
+    if(scoreCompKey() !== compKey || teamsFingerprintRaw() !== fingerprint) return;
     scoreMessages[id] = {
       kind:"error",
-      text:"Couldn’t send that score from here (offline or blocked) — it hasn’t been logged yet.",
-      fallbackUrl:scorePrefillUrl(payload)
+      text:"Couldn’t send that score from here (offline or blocked)."
     };
     announce(scoreMessages[id].text);
   }).then(function(){
@@ -4309,19 +3780,8 @@ function reportScore(roundIndex, matchIndex, pair){
 }
 
 // ---- Share / import team comps (URL hash state, no backend) ----
-// Payload v2 (#c2=...): bitpacked, deflate-raw when that shrinks it,
-// base64url. Only diffs travel — pool selections vs the sheet
-// defaults, role tags vs the rating defaults, EXT/drop-in overrides
-// and pins only when non-default, the schedule only when overridden,
-// drop-in definitions only when any exist. Teams are 30-odd 6-bit
-// player indices (51 rostered/EXT + up to 13 drop-ins = 64 slots) with a
-// lock bit per rostered player. A typical comp is ~50 characters of
-// code instead of the v1 link's 600+.
-// Payload v1 (#c=..., base64url JSON) still imports forever:
-//   s session, p pools, t teams, l locks, x overrides, xp pins,
-//   g tag masks, d drop-ins, m matched players, sch schedule.
-// v2 decode expands back into that same v1 shape, so applyComp and
-// all its sanitizing stay the single import path.
+// v3 uses stable alphabetical IDs instead of rating order. The compact
+// bitstream is bounded and uncompressed. No arbitrary JSON imports.
 function base64UrlEncode(text){
   return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
@@ -4348,21 +3808,6 @@ function base64UrlDecodeBytes(code){
   return bytes;
 }
 
-// Defensive decode: anything malformed returns null and the caller
-// loads defaults / shows the import error. Unknown fields are ignored
-// by applyComp, which sanitizes every field it does read.
-function decodeCompV1(code){
-  try{
-    const payload = JSON.parse(base64UrlDecode(code));
-    if(!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
-    if(payload.v !== 1) return null;
-    return payload;
-  }catch(error){
-    return null;
-  }
-}
-
-// --- v2 bit packing (LSB-first) ---
 function BitWriter(){
   this.bytes = [];
   this.current = 0;
@@ -4434,31 +3879,10 @@ function utf8Decode(bytes){
   return decodeURIComponent(escape(binary));
 }
 
-// Default role-tag mask per rostered player (top eight per skill),
-// independent of any drop-ins currently registered on this device.
-let defaultTagMasksCache = null;
-function defaultTagMasks(){
-  if(defaultTagMasksCache) return defaultTagMasksCache;
-  const masks = {};
-  BASE_PLAYER_ORDER.forEach(function(name){ masks[name] = 0; });
-  ROLES.forEach(function(role){
-    BASE_PLAYER_ORDER
-      .filter(function(name){ return !SNAPSHOT.players[name].ext; })
-      .sort(function(a,b){
-        const av = BASE_RATINGS[a].skills[role.skill];
-        const bv = BASE_RATINGS[b].skills[role.skill];
-        return (bv == null ? -Infinity : bv) - (av == null ? -Infinity : av) || a.localeCompare(b);
-      })
-      .slice(0,8)
-      .forEach(function(name){ masks[name] |= ROLE_BITS[role.key]; });
-  });
-  defaultTagMasksCache = masks;
-  return masks;
-}
-
 function defaultTagMaskForIndex(index){
-  if(index >= BASE_PLAYER_ORDER.length) return 0;
-  return defaultTagMasks()[BASE_PLAYER_ORDER[index]] || 0;
+  const name = BASE_PLAYER_ORDER[index];
+  return ROLES.reduce((mask, role) =>
+    ROSTER_ROLES[role.key].includes(name) ? mask | ROLE_BITS[role.key] : mask, 0);
 }
 
 // Share-baseline selection for a session, as player indices into
@@ -4481,9 +3905,9 @@ function defaultSelectedIndices(date, defs){
   return indices;
 }
 
-function packCompV2(){
+function packCompV3(){
   const writer = new BitWriter();
-  writer.write(2, 4); // format version
+  writer.write(3, 4); // format version
   writer.writeVarint(Math.max(0, SESSION_DATES.indexOf(currentSession)));
 
   writer.writeVarint(dropIns.length);
@@ -4516,17 +3940,18 @@ function packCompV2(){
     diffs.forEach(function(index){ writer.write(index, 6); });
   });
 
-  const hasTeams = teams.length === TEAM_COUNT;
+  const sharedTeams = publicTeams();
+  const hasTeams = sharedTeams.length === TEAM_COUNT;
   writer.write(hasTeams ? 1 : 0, 1);
   if(hasTeams){
-    teams.forEach(function(team){ writer.writeVarint(team.length); });
-    teams.forEach(function(team){
+    sharedTeams.forEach(function(team){ writer.writeVarint(team.length); });
+    sharedTeams.forEach(function(team){
       team.forEach(function(name){ writer.write(PLAYER_INDEX[name], 6); });
     });
     // One lock bit per rostered player, in team order. A lock only
     // counts on the team the player is actually on (applyComp
     // sanitizes the same way), so the team is implied.
-    teams.forEach(function(team, teamIndex){
+    sharedTeams.forEach(function(team, teamIndex){
       team.forEach(function(name){
         writer.write(locks[name] === teamIndex ? 1 : 0, 1);
       });
@@ -4535,7 +3960,7 @@ function packCompV2(){
 
   // Rating overrides, only when non-default: EXT/drop-in slots away
   // from average, matched rostered players with any override set
-  // (even 0 — that still differs from their real rating).
+  // (even 0 — that still differs from their base rating).
   const overrides = PLAYER_ORDER.filter(function(name){
     return (isExt(name) && extOverride(name) !== 0) ||
       (linkedDropIns.has(name) && hasRatingOverride(name));
@@ -4549,7 +3974,7 @@ function packCompV2(){
   // Team pins, per session; absent = Auto. Roster pins ride the same
   // section EXT pins always used — a 6-bit player index (roster
   // indices already fit; no new slots) + 3-bit team, ~9 bits a pin —
-  // so the format is unchanged and older links import as before.
+  // keeping the public payload small.
   SESSION_DATES.forEach(function(date){
     const pins = Object.keys(extPins[date] || {}).filter(function(name){
       return PLAYER_INDEX[name] != null &&
@@ -4591,18 +4016,15 @@ function packCompV2(){
   return writer.finish();
 }
 
-// Expands a v2 bitstream into the v1 payload shape for applyComp.
 // Throws on anything malformed; the caller turns that into null.
-function unpackCompV2(bytes){
+function unpackCompV3(bytes){
   const reader = new BitReader(bytes);
-  if(reader.read(4) !== 2) throw new Error("bad version");
+  if(reader.read(4) !== 3) throw new Error("bad version");
   const sessionIndex = reader.readVarint();
   if(sessionIndex >= SESSION_DATES.length) throw new Error("bad session");
 
   const dropInCount = reader.readVarint();
-  // +1: a legacy link (below) may carry one since-embedded EXT as a
-  // drop-in def on top of today's drop-in cap.
-  if(dropInCount > DROPIN_MAX + 1) throw new Error("too many drop-ins");
+  if(dropInCount > DROPIN_MAX) throw new Error("too many drop-ins");
   const rawDropIns = [];
   for(let i = 0; i < dropInCount; i++){
     const nameLength = reader.readVarint();
@@ -4617,58 +4039,17 @@ function unpackCompV2(bytes){
     });
     rawDropIns.push({name:utf8Decode(nameBytes), pool:pool, cats:cats});
   }
-  // Legacy links: the sender's roster predated an EXT slot that is
-  // embedded now (Klara synced as a drop-in on Dec 21 before she got
-  // her own slot), so she travels as a drop-in def. Fold her back
-  // onto her embedded index and shift the remaining drop-ins up, so
-  // those links still import with the same teams. Roster indices
-  // never move — new EXT slots are only ever appended.
-  const legacyIndexByPosition = {};
-  const legacyNames = new Set();
-  rawDropIns.forEach(function(def, position){
-    const key = normalizeNameKey(def.name);
-    const match = BASE_PLAYER_ORDER.filter(function(name){
-      return normalizeNameKey(name) === key;
-    })[0];
-    if(match && SNAPSHOT.players[match].ext){
-      if(legacyNames.has(match)) throw new Error("bad drop-in");
-      legacyNames.add(match);
-      legacyIndexByPosition[position] = BASE_PLAYER_ORDER.indexOf(match);
-    }
-  });
-  const legacyCount = legacyNames.size;
-  const defs = sanitizeDropInList(rawDropIns.filter(function(def, position){
-    return legacyIndexByPosition[position] == null;
-  }));
-  // Indices below are roster + these defs in order; if any def was
-  // invalid the mapping is ambiguous, so reject the whole link.
-  if(defs.length !== rawDropIns.length - legacyCount){
-    throw new Error("bad drop-in");
-  }
-  // The sender's roster was shorter by exactly the folded EXT slots.
-  const senderBaseCount = BASE_PLAYER_ORDER.length - legacyCount;
-  const senderTotalPlayers = senderBaseCount + rawDropIns.length;
+  const defs = sanitizeDropInList(rawDropIns);
+  if(defs.length !== dropInCount) throw new Error("bad drop-in");
   const totalPlayers = BASE_PLAYER_ORDER.length + defs.length;
-  function mapSenderIndex(index){
-    if(index < senderBaseCount) return index;
-    const position = index - senderBaseCount;
-    if(legacyIndexByPosition[position] != null){
-      return legacyIndexByPosition[position];
-    }
-    let defPosition = 0;
-    for(let i = 0; i < position; i++){
-      if(legacyIndexByPosition[i] == null) defPosition++;
-    }
-    return BASE_PLAYER_ORDER.length + defPosition;
-  }
   function readIndex(){
     const index = reader.read(6);
-    if(index >= senderTotalPlayers) throw new Error("bad player index");
-    return mapSenderIndex(index);
+    if(index >= totalPlayers) throw new Error("bad player index");
+    return index;
   }
   function readCount(){
     const count = reader.readVarint();
-    if(count > senderTotalPlayers) throw new Error("count too large");
+    if(count > totalPlayers) throw new Error("count too large");
     return count;
   }
 
@@ -4704,6 +4085,7 @@ function unpackCompV2(bytes){
       for(let i = 0; i < size; i++) team.push(readIndex());
       return team;
     });
+    if(new Set(teamRosters.flat()).size !== rosterTotal) throw new Error("duplicate player");
     teamRosters.forEach(function(team, teamIndex){
       team.forEach(function(index){
         if(reader.read(1)) lockEntries.push([index, teamIndex]);
@@ -4768,8 +4150,9 @@ function unpackCompV2(bytes){
     return rounds;
   });
 
+  if(Math.ceil(reader.pos / 8) !== bytes.length) throw new Error("trailing data");
   return {
-    v: 1,
+    v: 3,
     s: SESSION_DATES[sessionIndex],
     p: pools,
     t: teamRosters,
@@ -4787,132 +4170,12 @@ function unpackCompV2(bytes){
   };
 }
 
-function transformBytes(bytes, stream){
-  const writer = stream.writable.getWriter();
-  writer.write(bytes);
-  writer.close();
-  const reader = stream.readable.getReader();
-  const chunks = [];
-  let total = 0;
-  function pump(){
-    return reader.read().then(function(result){
-      if(result.done){
-        const out = new Uint8Array(total);
-        let offset = 0;
-        chunks.forEach(function(chunk){
-          out.set(chunk, offset);
-          offset += chunk.length;
-        });
-        return out;
-      }
-      chunks.push(result.value);
-      total += result.value.length;
-      return pump();
-    });
-  }
-  return pump();
-}
-
-// Flag byte + body, base64url: flag 1 = deflate-raw, 0 = raw (older
-// browsers without CompressionStream, or when deflate wouldn't
-// shrink an already-tiny payload).
-function encodeCompV2Code(bytes){
-  function finish(flag, body){
-    const out = new Uint8Array(body.length + 1);
-    out[0] = flag;
-    out.set(body, 1);
-    return base64UrlEncodeBytes(out);
-  }
-  if(typeof CompressionStream === "undefined"){
-    return Promise.resolve(finish(0, bytes));
-  }
-  return transformBytes(bytes, new CompressionStream("deflate-raw"))
-    .then(function(compressed){
-      return compressed.length < bytes.length
-        ? finish(1, compressed)
-        : finish(0, bytes);
-    })
-    .catch(function(){ return finish(0, bytes); });
-}
-
-function decodeCompV2(code){
-  let all;
-  try{
-    all = base64UrlDecodeBytes(code);
-  }catch(error){
-    return Promise.resolve(null);
-  }
-  if(!all.length) return Promise.resolve(null);
-  const flag = all[0];
-  const body = all.slice(1);
-  function unpack(bytes){
-    try{ return unpackCompV2(bytes); }catch(error){ return null; }
-  }
-  if(flag === 0) return Promise.resolve(unpack(body));
-  if(flag !== 1 || typeof DecompressionStream === "undefined"){
-    return Promise.resolve(null);
-  }
-  return transformBytes(body, new DecompressionStream("deflate-raw"))
-    .then(unpack)
-    .catch(function(){ return null; });
-}
-
-// The current share URL is precomputed on every render (see
-// renderControls) so tapping Share can hand it to navigator.share
-// synchronously, inside the tap's user activation — encoding is
-// async (CompressionStream), and awaiting it first can lose the
-// share sheet on some browsers.
-let cachedShareUrl = "";
-let cachedShareBytes = null;
-let shareEncodeSeq = 0;
-
-function shareBytesEqual(a, b){
-  if(!a || !b || a.length !== b.length) return false;
-  for(let i = 0; i < a.length; i++) if(a[i] !== b[i]) return false;
-  return true;
-}
-
-function refreshShareUrl(bytes){
-  bytes = bytes || packCompV2();
-  if(cachedShareUrl && shareBytesEqual(bytes, cachedShareBytes)){
-    if(sharePanelOpen) els.shareLink.value = cachedShareUrl;
-    return Promise.resolve(cachedShareUrl);
-  }
-  const seq = ++shareEncodeSeq;
-  return encodeCompV2Code(bytes).then(function(code){
-    const url = SHARE_BASE_URL + "#c2=" + code;
-    if(seq === shareEncodeSeq){
-      cachedShareUrl = url;
-      cachedShareBytes = bytes;
-      if(sharePanelOpen) els.shareLink.value = url;
-    }
-    return url;
-  }).catch(function(){ return cachedShareUrl || null; });
-}
-
-// Accepts a full share link, a bare #c2=/#c= fragment, or just the
-// code (v1 codes are base64 JSON and start "eyJ"; anything else bare
-// is treated as v2).
-function extractCompCode(text){
-  if(!text) return null;
-  const value = String(text);
-  let match = value.match(/[#?&]c2=([A-Za-z0-9_-]+)/);
-  if(match) return {version:2, code:match[1]};
-  match = value.match(/[#?&]c=([A-Za-z0-9_-]+)/);
-  if(match) return {version:1, code:match[1]};
-  const trimmed = value.trim();
-  if(/^[A-Za-z0-9_-]{8,}$/.test(trimmed)){
-    return {version: trimmed.indexOf("eyJ") === 0 ? 1 : 2, code:trimmed};
-  }
-  return null;
-}
-
-function decodeAnyComp(text){
-  const extracted = extractCompCode(text);
-  if(!extracted) return Promise.resolve(null);
-  return extracted.version === 2
-    ? decodeCompV2(extracted.code)
-    : Promise.resolve(decodeCompV1(extracted.code));
+function decodeComp(text){
+  if(!text || text.length > 8192) return null;
+  const match = text.trim().match(/^(?:(?:https?:\/\/[^#\s]+)?#c3=)?([A-Za-z0-9_-]{8,4096})$/);
+  if(!match) return null;
+  try{ return unpackCompV3(base64UrlDecodeBytes(match[1])); }
+  catch(error){ return null; }
 }
 
 function validPlayerIndex(value){
@@ -5060,7 +4323,7 @@ function applyComp(payload){
   teams = cleanedTeams || [];
   locks = sanitizeLocks(payload.l, teams);
   // Pin wins over lock: a shared comp carrying both for one player
-  // (only possible from a hand-edited or older link) keeps the pin.
+  // keeps the pin.
   Object.keys(locks).forEach(function(name){
     if(extPin(name) != null) delete locks[name];
   });
@@ -5079,23 +4342,28 @@ function applyComp(payload){
     ". Edits are yours — Share again to send your version.");
 }
 
-async function importFromHash(){
-  if(!extractCompCode(window.location.hash)) return false;
-  const payload = await decodeAnyComp(window.location.hash);
-  if(!payload) return false; // Malformed hash: ignore, load defaults.
+function importFromHash(){
+  if(window !== window.top) return;
+  const hash = window.location.hash;
+  if(!/^#c[0-9]*=/.test(hash)) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  const payload = decodeComp(hash);
+  if(!payload){
+    showToast("Invalid or old team link. Ask the organizer for a new link.");
+    return;
+  }
+  confirmImport(payload);
+}
+
+function confirmImport(payload){
+  if(!window.confirm("Replace your current teams, drop-ins and settings with this shared setup?")) return false;
   applyComp(payload);
-  // Clear the hash so a reload keeps the imported comp from local
-  // storage instead of re-importing (and wiping edits made since).
-  try{
-    window.history.replaceState(null, "",
-      window.location.pathname + window.location.search);
-  }catch(error){ /* Hash stays; import still applied for this visit. */ }
   return true;
 }
 
 // Restore the comp this device last had (imported or generated).
 function restoreSavedComp(){
-  if(!store.comp || typeof store.comp !== "object") return false;
+  if(store.comp?.version !== 3) return false;
   if(!savedPoolsCurrent){
     // Attendance snapshot changed since this comp was saved: the old
     // teams may roster someone who has since dropped (or miss a new
@@ -5151,8 +4419,7 @@ function copyToClipboard(text){
 }
 
 function updateSharePanelLink(){
-  if(cachedShareUrl) els.shareLink.value = cachedShareUrl;
-  refreshShareUrl();
+  els.shareLink.value = SHARE_BASE_URL + "#c3=" + base64UrlEncodeBytes(packCompV3());
 }
 
 function openSharePanel(focusImport){
@@ -5173,17 +4440,7 @@ function closeSharePanel(){
 
 function shareTeams(){
   openSharePanel(false);
-  const bytes = packCompV2();
-  // Precomputed on render, so this is normally ready synchronously
-  // and navigator.share stays inside the tap's user activation.
-  if(cachedShareUrl && shareBytesEqual(bytes, cachedShareBytes)){
-    doShare(cachedShareUrl);
-    return;
-  }
-  refreshShareUrl(bytes).then(function(url){
-    if(url) doShare(url);
-    else copyLink();
-  });
+  doShare(els.shareLink.value);
 }
 
 function doShare(url){
@@ -5208,30 +4465,18 @@ function doShare(url){
 }
 
 function copyLink(url){
-  const ready = url ? Promise.resolve(url) : refreshShareUrl();
-  ready.then(function(finalUrl){
-    if(finalUrl) els.shareLink.value = finalUrl;
-    copyToClipboard(els.shareLink.value).then(function(ok){
-      showToast(ok
-        ? "Link copied — send it to collaborate."
-        : "Copy blocked — copy the link in the panel by hand.");
-    });
+  copyToClipboard(url).then(function(ok){
+    showToast(ok ? "Link copied." : "Copy the link in the panel by hand.");
   });
 }
 
 function importCompFromText(){
-  decodeAnyComp(els.importText.value).then(function(payload){
-    if(!payload){
-      els.importError.hidden = false;
-      announce("That link or code did not parse. Check you pasted the whole thing.");
-      return;
-    }
-    els.importError.hidden = true;
-    els.importText.value = "";
-    applyComp(payload);
-    openSharePanel(false);
-    showToast("Comp imported — edits are yours; Share again to send your version.");
-  });
+  const payload = decodeComp(els.importText.value);
+  els.importError.hidden = Boolean(payload);
+  if(!payload || !confirmImport(payload)) return;
+  els.importText.value = "";
+  openSharePanel(false);
+  showToast("Teams imported.");
 }
 
 function resetToSheetDefaults(){
@@ -5258,7 +4503,7 @@ function resetToSheetDefaults(){
   poolStale = false;
   resetTagsArmed = false;
   document.getElementById("reset-tags-btn").textContent =
-    "Reset role tags to rating defaults";
+    "Reset role tags to roster defaults";
   renderAll();
   generateTeams();
   showToast("Reset to sheet defaults.");
@@ -5451,7 +4696,7 @@ function unlinkDropIn(name){
   poolStale = computePoolStale();
   saveStore();
   renderAll();
-  showDropInNote("Unlinked " + name + " — back to their real rating (" +
+  showDropInNote("Unlinked " + name + " — back to their base rating (" +
     formatAdj(BASE_RATINGS[name].adj) + ")" +
     (pin != null ? "; pin to " + TEAM_DEFS[pin].name + " kept." : "."));
 }
@@ -5464,7 +4709,7 @@ function submitDropIn(){
     announce(message);
     els.dropInName.focus();
   };
-  if(!rawName) return fail("Give the drop-in a name first.");
+  if(!rawName || rawName in Object.prototype) return fail("Choose a different drop-in name.");
   if(rawName.length > DROPIN_NAME_MAX){
     return fail("Names cap at " + DROPIN_NAME_MAX + " characters.");
   }
@@ -5494,7 +4739,7 @@ function submitDropIn(){
     if(dropInFormPinDirty) setExtPin(match, dropInFormPin);
     note = "Matched rostered player " + match + " — using their ratings" +
       (hasRatingOverride(match)
-        ? " with your " + formatAdj(extOverride(match)) + " override (real " +
+        ? " with your " + formatAdj(extOverride(match)) + " override (base " +
           formatAdj(BASE_RATINGS[match].adj) + ")"
         : " (" + formatAdj(BASE_RATINGS[match].adj) + ")") +
       ". Set In for " + SESSION_LABELS[currentSession] + ".";
@@ -5583,6 +4828,7 @@ function cleanSheetExtName(raw){
     .replace(/\s+/g, " ").trim()
     .replace(/^[^\p{L}\p{N}]+/u, "");
   if(name.length > DROPIN_NAME_MAX) name = name.slice(0, DROPIN_NAME_MAX).trim();
+  if(name in Object.prototype) return "";
   return /^[\p{L}\p{N}][\p{L}\p{N} .'-]*$/u.test(name) ? name : "";
 }
 
@@ -5903,6 +5149,7 @@ async function syncRosterFromSheet(){
       });
       if(!response.ok) throw sheetSyncFailure("fetch");
       text = await response.text();
+      if(text.length > 1000000) throw sheetSyncFailure("parse");
     }catch(error){
       throw error && error.sheetSyncKind ? error : sheetSyncFailure("fetch");
     }finally{
@@ -6080,7 +5327,7 @@ document.addEventListener("click", function(event){
     clearRatingOverride(name);
     saveStore();
     renderAll();
-    announce(name + " back to their real rating " + formatAdj(BASE_RATINGS[name].adj) + ".");
+    announce(name + " back to their base rating " + formatAdj(BASE_RATINGS[name].adj) + ".");
   }
 
   if(action === "toggle-player"){
@@ -6109,7 +5356,7 @@ document.addEventListener("click", function(event){
       : ROLES.map(function(item){ return item.key; }).filter(function(key){ return current.indexOf(key) !== -1 || key === role; });
     tagsTouched = true;
     resetTagsArmed = false;
-    document.getElementById("reset-tags-btn").textContent = "Reset role tags to rating defaults";
+    document.getElementById("reset-tags-btn").textContent = "Reset role tags to roster defaults";
     saveStore();
     renderControls();
     renderTeams();
@@ -6177,12 +5424,12 @@ document.addEventListener("click", function(event){
     tags = defaultTags();
     tagsTouched = true;
     resetTagsArmed = false;
-    button.textContent = "Reset role tags to rating defaults";
+    button.textContent = "Reset role tags to roster defaults";
     saveStore();
     renderControls();
     renderTeams();
     renderPool();
-    announce("Role tags reset to rating defaults.");
+    announce("Role tags reset to roster defaults.");
   }
 
   if(action === "team-player"){
@@ -6296,7 +5543,6 @@ document.addEventListener("input", function(event){
   const reporterInput = event.target.closest ? event.target.closest("[data-score-reporter]") : null;
   if(reporterInput){
     scoreReporter = reporterInput.value;
-    saveScoreStore();
     return;
   }
   const slider = event.target.closest ? event.target.closest("[data-ext-rating]") : null;
@@ -6379,25 +5625,11 @@ els.shareLink.addEventListener("click", function(){
   els.shareLink.select();
 });
 
-// A pasted share link in an already-open tab imports on hash change.
-window.addEventListener("hashchange", function(){ importFromHash(); });
-
-// Load order: a share link (#c2=..., or a legacy #c=...) wins over
-// this device's saved state; otherwise restore the last comp saved
-// here; otherwise generate fresh. Decoding is async (deflate), so
-// the first render waits for the hash check to settle.
-// (Saving on render also migrates a pre-5-team saved teamCount to 5.)
-(async function init(){
-  let imported = false;
-  try{ imported = await importFromHash(); }catch(error){ imported = false; }
-  if(imported) return;
-  if(restoreSavedComp()){
-    renderAll();
-  }else{
-    renderAll();
-    generateTeams();
-  }
-})();
+window.addEventListener("hashchange", importFromHash);
+const restored = restoreSavedComp();
+renderAll();
+if(!restored) generateTeams();
+importFromHash();
 </script>
 </body>
 </html>
