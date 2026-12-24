@@ -12,9 +12,9 @@ The pilot handles skill and optional superlative ballots, personal reveal credit
    Player | Pool | In | Roles | Rookie | Serving | Passing | Setting | Hitting | Blocking | Digging | Communication | Energy
    ```
 
-   Use separate columns. Enter unique names, `Men` or `Women`, real checkboxes for `In` and `Rookie`, and comma-separated tags from `S,MB,L` or a blank Roles cell. Use numbers from 0 to 4000 for every skill. Use 1000 for an unrated skill. Start with fictional data. Mark 30 players in for five teams of six. All roster members are eligible for skill comparisons regardless of attendance.
+   Use separate columns. Enter unique names, `Men` or `Women`, real checkboxes for `In` and `Rookie`, and comma-separated tags from `S,MB,L` or a blank Roles cell. Leave unrated skills blank. Use numbers from 0 to 4000 for rated skills. Overall averages only rated skills. The dealer and tier calculation use 1000 for missing skills, and team balancing uses 1000 for an unrated player. Start with fictional data. Mark 30 players in for five teams of six. All roster members are eligible for skill comparisons regardless of attendance.
 
-2. Optionally add a `Prompts` tab containing `Category`, `Question` and `Rookies`. Use one unique category per row and a checkbox to limit the prompt to rookies. Superlative matchups can cross pools. The dealer targets one prompt in four and otherwise prefers similarly rated players within each pool. It excludes a member's own player and previously rated pairs.
+2. Optionally add a `Prompts` tab containing `Category`, `Question` and `Rookies`. Use exact category names from the Python engine’s `SUPERLATIVES` list. Check the box for `Rookie of the Year` and match the roster flags to the engine’s `ROOKIES`. Superlative matchups can cross pools. The dealer targets one prompt in four and otherwise prefers similarly rated players within each pool. It excludes a member's own player and previously rated pairs.
 
 3. In a private, standalone Apps Script project with the V8 runtime, add `League.gs` and an HTML file named `LeagueUI` containing `LeagueUI.html`. Under Project Settings, add the [script property](https://developers.google.com/apps-script/guides/properties) `LEAGUE_BOOK_ID` with the test spreadsheet ID. Use a dedicated owner account with access to only the required files. Script editors are trusted administrators.
 
@@ -37,7 +37,7 @@ The app creates a private `Log_<id>` tab per invite ID. Each row has seven field
 
 | Field | Meaning |
 | --- | --- |
-| Time | Server timestamp |
+| Time (ms) | Server time in Unix milliseconds |
 | Type | `vote` or `reveal` |
 | Request | Unique event ID |
 | Skill | Skill name or optional category |
@@ -45,10 +45,9 @@ The app creates a private `Log_<id>` tab per invite ID. Each row has seven field
 | Player B | Second candidate or blank for reveals |
 | Result | `Player A`, `Player B`, `About equal`, or a purchased tier |
 
-- Have the private sync consume only `vote` rows. Deduplicate by request ID and process in time order. The name of the selected player follows from the result and the two player columns. Write updated skill ratings to the private roster. Do not publish spreadsheet exports to Pages.
-- Keep journals append-only. Credits use accepted votes in that journal. They do not carry over from unverified device counters. The latest purchased result remains available after a refresh.
-- Verify the sync with a copy first. Compare accepted vote totals and resulting Elo against known examples. Choose a cutover time and stop counting old Google Form responses then. Keep the pilot isolated until this is verified. Changing the frontend alone cannot disable the old intake.
-- The pilot caps the roster at 100 players, optional prompts at 60 and each journal at 20,000 entries. It serializes operations with a [script lock](https://developers.google.com/apps-script/reference/lock/lock-service) and reads the current member's history per request. Test concurrent use and [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas) before rollout. For a larger league, move transactions and rate limiting to a dedicated service.
+Follow the [organizer’s sync guide](../sync/README.md) before enabling voting. The Python importer mirrors votes and reveal purchases, then refreshes the eight private rating columns. Credits start at zero in a fresh book. They never transfer from device counters. Keep journals append-only, including after revocation. Use a fresh test book if you previously tried the draft with a `Time` column containing spreadsheet dates.
+
+The pilot caps the roster at 100 players, optional prompts at 60 and each journal at 20,000 entries. It serializes operations with a [script lock](https://developers.google.com/apps-script/reference/lock/lock-service) and reads the current member's history per request. Test concurrent use and [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas) before rollout. For a larger league, move transactions and rate limiting to a dedicated service.
 
 ## Offline checks
 

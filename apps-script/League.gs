@@ -1,7 +1,7 @@
 // The only public entry points are doGet and league. Keep every helper private.
 const SKILLS_ = ["Serving", "Passing", "Setting", "Hitting", "Blocking", "Digging", "Communication", "Energy"];
 const ROSTER_HEADER_ = ["Player", "Pool", "In", "Roles", "Rookie", ...SKILLS_];
-const LOG_HEADER_ = ["Time", "Type", "Request", "Skill", "Player A", "Player B", "Result"];
+const LOG_HEADER_ = ["Time (ms)", "Type", "Request", "Skill", "Player A", "Player B", "Result"];
 const REVEAL_COST_ = 200;
 const DEAL_TTL_ = 15 * 60 * 1000;
 
@@ -57,14 +57,17 @@ function roster_(book) {
       if (typeof name !== "string" || !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .’'-]{0,39}$/u.test(name) ||
           names.has(name.toLowerCase()) || !["Men", "Women"].includes(pool) ||
           typeof attending !== "boolean" || typeof rookie !== "boolean" || typeof roles !== "string" ||
-          !ratings.every(n => Number.isFinite(n) && n >= 0 && n <= 4000)) {
+          !ratings.every(n => n === "" || (Number.isFinite(n) && n >= 0 && n <= 4000))) {
         throw new Error("Invalid roster");
       }
       names.add(name.toLowerCase());
       const tags = roles.split(/[, ]+/).filter(Boolean);
       if (!tags.every(tag => ["S", "MB", "L"].includes(tag))) throw new Error("Invalid role");
-      return {name, pool, attending, tags, rookie, ratings,
-        overall: ratings.reduce((sum, value) => sum + value, 0) / ratings.length};
+      // Match the Python engine. Only played skills count towards Overall.
+      const played = ratings.filter(n => n !== "");
+      const overall = played.length ? played.reduce((sum, n) => sum + n, 0) / played.length : null;
+      return {name, pool, attending, tags, rookie, overall,
+        ratings: ratings.map(n => n === "" ? 1000 : n)};
     });
   if (!players.length) throw new Error("Empty roster");
   return players.sort((a, b) => a.name.localeCompare(b.name));
@@ -89,8 +92,8 @@ function handle_(book, properties, roster, member, request, now) {
   const action = request.action;
   if (action === "standings") {
     if (member.role !== "organizer") return {error: "denied"};
-    return {standings: roster.slice().sort((a, b) => b.overall - a.overall)
-      .map(p => ({name: p.name, pool: p.pool, mean: Math.round(p.overall)}))};
+    return {standings: roster.slice().sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1))
+      .map(p => ({name: p.name, pool: p.pool, mean: p.overall === null ? null : Math.round(p.overall)}))};
   }
   if (action === "teams") return teams_(roster);
   if (!["start", "deal", "skip", "vote", "reveal"].includes(action)) return {error: "invalid"};
@@ -118,7 +121,7 @@ function handle_(book, properties, roster, member, request, now) {
     const pool = roster.filter(p => p.pool === player.pool);
     const ahead = pool.filter(p => p.ratings[index] > player.ratings[index]).length;
     const tier = 6 - Math.ceil((ahead + 1) * 5 / pool.length);
-    log.sheet.appendRow([new Date(now), "reveal", Utilities.getUuid(), request.skill, player.name, "", tier]);
+    log.sheet.appendRow([now, "reveal", Utilities.getUuid(), request.skill, player.name, "", tier]);
     return {tier, status: {...status, spent: status.spent + 1, credits: status.credits - 1}};
   }
 
@@ -133,10 +136,10 @@ function handle_(book, properties, roster, member, request, now) {
     if (!valid || pending.id !== request.id) return {error: "stale"};
     if (!["Player A", "Player B", "About equal"].includes(request.choice)) return {error: "invalid"};
     const last = log.votes[log.votes.length - 1];
-    if (last && now - last[0].getTime() < 1000) return {error: "busy"};
+    if (last && now - last[0] < 1000) return {error: "busy"};
     // Read the matchup exclusively from server state. The next deal
     // detects this consumed ID even if the response never arrives.
-    log.sheet.appendRow([new Date(now), "vote", pending.id, pending.skill,
+    log.sheet.appendRow([now, "vote", pending.id, pending.skill,
       pending.a, pending.b, request.choice]);
     return {status: {...status, votes: status.votes + 1,
       credits: Math.floor((status.votes + 1) / REVEAL_COST_) - status.spent}};
@@ -209,8 +212,8 @@ function teams_(roster) {
   const attending = roster.filter(p => p.attending);
   if (attending.length !== 30) return {error: "attendance"};
   const teams = Array.from({length: 5}, () => []);
-  const sum = team => team.reduce((n, p) => n + p.overall, 0);
-  attending.sort((a, b) => b.overall - a.overall).forEach(player => {
+  const sum = team => team.reduce((n, p) => n + (p.overall ?? 1000), 0);
+  attending.sort((a, b) => (b.overall ?? 1000) - (a.overall ?? 1000)).forEach(player => {
     const next = teams.filter(t => t.length < 6).sort((a, b) => sum(a) - sum(b))[0];
     next.push(player);
   });

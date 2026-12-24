@@ -65,7 +65,7 @@
     <p id="result" role="status"></p>
   </section>
   <section id="teams" hidden><h2>Teams for this session</h2><ol id="lineup"></ol></section>
-  <section id="standings" hidden><h2>Organizer standings</h2><p>Average across eight skills</p><ol id="ranking"></ol></section>
+  <section id="standings" hidden><h2>Organizer standings</h2><p>Average across rated skills</p><ol id="ranking"></ol></section>
 </main>
 <p id="message" role="alert"></p>
 <button id="retry" hidden>Refresh session</button>
@@ -184,7 +184,7 @@ function openTab(tab) {
     send({action:tab}, data => {
       for (const row of data[tab]) {
         const item = document.createElement("li");
-        item.textContent = tab === "teams" ? row.join(", ") : row.name + " · " + row.pool + " · " + row.mean;
+        item.textContent = tab === "teams" ? row.join(", ") : row.name + " · " + row.pool + " · " + (row.mean ?? "Unrated");
         list.append(item);
       }
     });

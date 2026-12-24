@@ -71,7 +71,7 @@ function fixture() {
 function seed(f, count) {
   f.call("start");
   const log = f.book.getSheetByName(logName);
-  for(let i=0; i<count; i++) log.appendRow([new Date(1),"vote",String(i),"Serving","Person 1","Person 2","Player A"]);
+  for(let i=0; i<count; i++) log.appendRow([1,"vote",crypto.randomUUID(),"Serving","Person 1","Person 2","Player A"]);
 }
 
 module.exports = {fixture,member,organizer,seed,logName};

@@ -84,3 +84,18 @@ test("optional rookie prompts stay within the eligible group", () => {
   assert.equal(deal.question,"Who gets the award?");
   assert.deepEqual([deal.a,deal.b].sort(),["Person 1","Person 2"]);
 });
+
+test("journal timestamps are UTC milliseconds and unplayed skills do not affect Overall", () => {
+  const f = fixture();
+  f.roster.rows[1].fill("",5);
+  f.roster.rows[2].fill("",5);
+  f.roster.rows[2][5] = 1234;
+  const {standings} = f.call("standings",{},organizer);
+  assert.equal(standings.find(p => p.name === "Person 1").mean,1234);
+  assert.deepEqual(standings.at(-1),{name:"Person 0",pool:"Men",mean:null});
+  const {deal} = f.call("deal");
+  f.call("vote",{id:deal.id,choice:"Player A"});
+  const rows = f.book.getSheetByName(logName).rows;
+  assert.equal(rows[0][0],"Time (ms)");
+  assert.equal(rows[1][0],10000000);
+});
