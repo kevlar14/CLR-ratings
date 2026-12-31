@@ -4,9 +4,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const member = "1".repeat(64);
+const device = "1".repeat(64);
 const organizer = "2".repeat(64);
-const logName = "Log_aaaaaaaaaaaa";
+const logName = "Log_devices";
+const deviceId = code => "d" + crypto.createHash("sha256").update(code).digest("hex").slice(0,11);
 
 function fixture() {
   const sheets = new Map(), properties = new Map();
@@ -26,12 +27,8 @@ function fixture() {
     }
   };
   let held = false, now = 10000000;
-  function grant(code, id, role, player) {
-    const hash = crypto.createHash("sha256").update(code).digest("hex");
-    properties.set("invite_" + hash, JSON.stringify({id, role, player}));
-  }
-  grant(member,"aaaaaaaaaaaa","member","Person 0");
-  grant(organizer,"bbbbbbbbbbbb","organizer");
+  properties.set("invite_" + crypto.createHash("sha256").update(organizer).digest("hex"),
+    JSON.stringify({role:"organizer"}));
   properties.set("LEAGUE_BOOK_ID","private");
   const sandbox = vm.createContext({
     Date: class extends Date { static now() {return now;} },
@@ -49,6 +46,7 @@ function fixture() {
       getProperty: key => properties.get(key) ?? null,
       setProperty: (key, value) => properties.set(key, value)
     })},
+    ContentService:{MimeType:{JSON:"json"}, createTextOutput: text => ({setMimeType: () => text})},
     SpreadsheetApp:{openById: id => {
       assert.equal(id, "private");
       return book;
@@ -60,18 +58,22 @@ function fixture() {
   for(let i=0; i<30; i++) {
     roster.appendRow(["Person "+i,i<15?"Men":"Women",true,["S","MB","L"][i%3],i<=2, ...Array(8).fill(900+i*12)]);
   }
-  const call = (action, args={}, code=member) => {
-    const result = sandbox.league(code,{action,...args});
+  // Go through doPost, as the voting page does.
+  const post = body => {
+    const result = JSON.parse(sandbox.doPost({postData:{contents:body}}));
     assert.equal(held,false);
-    return JSON.parse(JSON.stringify(result));
+    return result;
   };
-  return {call,book,roster,properties,sandbox,advance(ms){now+=ms;}};
+  const call = (action, args={}, token=device) => post(JSON.stringify({token,...args,action}));
+  return {call,post,book,roster,properties,sandbox,advance(ms){now+=ms;}};
 }
 
-function seed(f, count) {
+const pick = (args={}) => ({id:crypto.randomUUID(),skill:"Serving",a:"Person 1",b:"Person 2",choice:"Player A",...args});
+
+function seed(f, count, token=device) {
   f.call("start");
   const log = f.book.getSheetByName(logName);
-  for(let i=0; i<count; i++) log.appendRow([1,"vote",crypto.randomUUID(),"Serving","Person 1","Person 2","Player A"]);
+  for(let i=0; i<count; i++) log.appendRow([1,"vote",crypto.randomUUID(),"Setting","Person 1","Person 2","Player A",deviceId(token)]);
 }
 
-module.exports = {fixture,member,organizer,seed,logName};
+module.exports = {fixture,device,organizer,seed,pick,logName};

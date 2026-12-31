@@ -19,7 +19,7 @@ def policy(page, scripts):
     if page == "index.html":
         rules += ["img-src 'self' data:", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
                   "font-src https://fonts.gstatic.com", "form-action 'none'",
-                  "connect-src https://docs.google.com/forms/"]
+                  "connect-src https://docs.google.com/forms/ https://script.google.com/macros/s/ https://script.googleusercontent.com/"]
     else:
         rules += ["img-src data:", "style-src 'self' 'unsafe-inline'", "form-action 'none'",
                   "connect-src https://docs.google.com/forms/ https://docs.google.com/spreadsheets/"]

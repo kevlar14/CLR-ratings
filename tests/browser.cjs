@@ -52,7 +52,7 @@ async function run(browser) {
       localStorage.setItem("raiderH2HRaterCount","49");
     });
     await page.reload();
-    assert.equal(await page.evaluate(() => anonymous && !localStorage.raiderH2HRaterName &&
+    assert.equal(await page.evaluate(() => !localStorage.raiderH2HRaterName &&
       !localStorage.raiderH2HRecentPicks && typeof RATINGS === "undefined"), true);
     assert.equal(await page.evaluate(async () => {
       await Promise.all([...portraits.values()].map(img => img.decode()));
@@ -84,24 +84,22 @@ async function run(browser) {
     await page.click("#undoBtn");
     assert.equal(await page.textContent("#countNum"), "49");
     assert.equal(posts.length, 0);
-    await page.click('[data-mode="named"]');
-    await page.fill("#raterName", "Test Voter");
-    assert.equal(await page.evaluate(() => JSON.stringify(localStorage).includes("Test Voter") ||
-      document.querySelector("#fallbackLink").href.includes("Test")), false);
-    await page.click('[data-mode="anonymous"]');
+    assert.equal(await page.isVisible("#rewards"), false);
+    await page.selectOption("#meSelect", "Tori");
+    assert.equal(await page.evaluate(() => { poolFilter = "Women";
+      for(let i=0; i<500; i++) { deal(); if([current.a,current.b].includes("Tori")) return false; }
+      poolFilter = "All"; return true; }), true);
     await page.evaluate(() => { HOLD_MS = 0; });
     await page.click("#tieBtn");
     await page.waitForFunction(() => !submitInFlight);
     assert.equal(posts.length, 1);
-    assert.equal(posts[0].get("entry.263472055"), "");
+    assert.equal(posts[0].has("entry.263472055"), false);
     assert.equal(posts[0].get("entry.2030346607"), "About equal");
-    await page.click('[data-mode="named"]');
-    await page.fill("#raterName", "Test Voter");
     await page.click('[data-pool="Women"]');
     await page.click("#cardB");
     await page.waitForFunction(() => !submitInFlight);
     assert.equal(posts.length, 2);
-    assert.equal(posts[1].get("entry.263472055"), "Test Voter");
+    assert(!posts.some(p => p.toString().includes("Tori")));
     assert.equal(posts[1].get("entry.2030346607"), "Player B");
     await page.evaluate(() => localStorage.setItem("raider-matchmaker:scores:v1",
       JSON.stringify({reporter:"Old reporter",comps:{}})));

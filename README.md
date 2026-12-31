@@ -4,9 +4,9 @@ This repository publishes two static pages. The source, roster, pools, attendanc
 
 ## Voting
 
-Open `index.html` to vote. The dealer favors unseen pairs and skills with less coverage on this device. The browser remembers the count, seen matchups and players to omit. Names are optional for each visit. Named picks include the name entered when voting. Switching modes does not change a queued pick. Undo is available for about eight seconds.
+Open `index.html` to vote. The dealer favors unseen pairs and skills with less coverage on this device. The browser remembers the count, seen matchups and players to omit. Picking your name is optional. It stays on the device, skips your own matchups and is never sent. Undo is available for about eight seconds.
 
-The page sends votes to Google Forms. It cannot verify receipt. The private sync still calculates ratings. Progress counters are cosmetic. Rating Reveals and personalized facts would require an authenticated service to check eligibility and return only the earned result.
+By default the page sends votes to Google Forms. It cannot verify receipt, and progress counters are cosmetic. The private sync calculates ratings. Setting `LEAGUE_URL` in `index.html` switches votes to the league server below and turns on rating reveals.
 
 ## Balancing teams
 
@@ -57,6 +57,6 @@ CHROME=/path/to/chromium node tests/browser.cjs
 
 The browser test uses synthetic private ratings and intercepts all browser requests. It does not send real votes, submit scores or read live sheets.
 
-## Optional private league pilot
+## League server and rating reveals
 
-The [Apps Script pilot](apps-script/README.md) adds an invite-only voting interface, server-checked reveal credits, team balancing and organizer standings. A [Python importer](sync/README.md) connects its private workbook to the organizer’s existing Elo script. Deploying the static site leaves both inactive.
+The [Apps Script server](apps-script/README.md) stores votes, counts them per device and returns an earned rating reveal after every 200. Voters need no code or account. A [Python importer](sync/README.md) connects its private workbook to the organizer’s existing Elo script. The server stays unused until `LEAGUE_URL` is set. `play.html` keeps old links working by opening the voting page.
