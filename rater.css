@@ -2,22 +2,11 @@
 :root {
   --gutter: clamp(10px, 3.3vw, 16px);
   --mast-clearance: calc(5rem + env(safe-area-inset-top, 0px));
-  --action: #ba3916;
   --focus: #1764ba;
-  --shadow: 0 3px 5px #10182808, 0 10px 24px #10182810;
 }
 
-html.festive { --action: var(--accent); }
-
 @media (prefers-color-scheme: dark) {
-  :root {
-    --action: #ff946e;
-    --accent-ink: #101828;
-    --focus: #8cdcff;
-    --shadow: 0 5px 20px #0004;
-  }
-
-  html.festive { --action: #ff918b; }
+  :root { --focus: #8cdcff; }
 }
 
 html { scroll-padding-top: var(--mast-clearance); }
@@ -36,7 +25,14 @@ html { scroll-padding-top: var(--mast-clearance); }
 
 .wrap :is(.scorebar, .milestone-card) :focus-visible { outline-color: var(--navy-ink); }
 .wrap :is(button, summary, a) { touch-action: manipulation; }
-.masthead { --mast-size: min(9.6vw, 67px); }
+/* Fit the wider system fallback while Barlow Condensed loads. */
+.wrap { container-type: inline-size; }
+.masthead {
+  --mast-size: min(10.8cqi, 4.4rem);
+  max-width: 100%;
+  padding-inline: 0;
+  transition-property: padding, margin-bottom, border-color, box-shadow;
+}
 .masthead .word-gap { flex: none; }
 
 .scorebar .count-block { align-items: center; }
@@ -62,36 +58,12 @@ html { scroll-padding-top: var(--mast-clearance); }
   color: var(--ink-soft);
 }
 .cov-skills:not(:has(.cov-chip:not(.thin))) b { color: var(--ink); }
+.cov-skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 41rem) {
-  .cov-skills { display: grid; grid-template-columns: 1fr 1fr 1.5fr 1fr; }
+  .cov-skills { grid-template-columns: 1fr 1fr 1.5fr 1fr; }
 }
-.cov-chip.thin, .cov-chip.thin b,
-.omit-chip[aria-pressed="true"], .btn-clear-omit, .fallback-note a, .player-cta {
-  color: var(--action);
-}
-
-.btn-deal, .btn-undo, .omit-count, .drag-tag {
-  background-color: var(--action);
-}
-
-/* A shared track makes each group read as one choice. */
-.pool-group {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--surface-2);
-}
-
+.pool-group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pool-group.seg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.pool-btn {
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  min-height: 44px;
-  line-height: 1.2;
-}
-.pool-btn[aria-pressed="true"] { box-shadow: 0 2px 5px #10182826; }
 .pool-note, .cov-note { font-size: .875rem; line-height: 1.45; }
 .omit-chip { min-width: 44px; }
 .omit-details { border-width: 1px; }
@@ -99,24 +71,16 @@ html { scroll-padding-top: var(--mast-clearance); }
 .omit-floor-note { top: var(--mast-clearance); }
 .omit-status-row, .undo-bar { flex-wrap: wrap; }
 .omit-status, .undo-text { flex: 1 1 8rem; }
-.deal-card { padding: 20px var(--gutter) var(--gutter); }
-.deal-card p { margin-bottom: 14px; text-wrap: pretty; }
-.btn-deal { box-shadow: 0 3px 0 #10182826; }
-
 /* Leave room for the full skill title even with the system fallback font. */
-.skill-name { max-width: 100%; font-size: min(8vw, 52px); }
+.skill-name { max-width: 100%; }
 .versus { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .player-card { min-width: 0; }
 .player-avatar {
-  width: clamp(64px, 20vw, 96px);
+  max-width: 100%;
   height: auto;
   aspect-ratio: 1;
-  border-color: var(--surface);
-  box-shadow: 0 0 0 1px var(--line), 0 4px 9px #1018281a;
 }
-.player-initial { font-size: clamp(1.55rem, 6.8vw, 2.25rem); }
 .player-name { max-width: 100%; text-wrap: balance; }
-.swipe-hint .hint-arrow { color: var(--action); }
 .fallback-note a {
   display: inline-block;
   min-height: 44px;
@@ -125,7 +89,8 @@ html { scroll-padding-top: var(--mast-clearance); }
 }
 .match-actions { grid-template-columns: 1fr 1.55fr 1fr; }
 .match-actions button { min-width: 0; line-height: 1.15; }
-.how-note { padding-top: 14px; border-top: 1px solid var(--line); }
+.how-note summary { cursor: pointer; font-weight: 600; }
+.how-note { text-align: left; padding-top: 14px; border-top: 1px solid var(--line); }
 
 @media (hover: hover) and (pointer: fine) {
   .pool-btn[aria-pressed="false"]:hover { background: var(--surface); }
