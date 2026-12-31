@@ -1,37 +1,50 @@
-// The only public entry points are doGet and league. Keep every helper private.
+// The voting page calls doPost. Keep every helper private with a trailing underscore.
+const SITE_ = "https://kevlar14.github.io/CLR-ratings/";
 const SKILLS_ = ["Serving", "Passing", "Setting", "Hitting", "Blocking", "Digging", "Communication", "Energy"];
 const ROSTER_HEADER_ = ["Player", "Pool", "In", "Roles", "Rookie", ...SKILLS_];
 const LOG_HEADER_ = ["Time (ms)", "Type", "Request", "Skill", "Player A", "Player B", "Result"];
+const DEVICE_LOG_ = "Log_devices";
+const DEVICE_HEADER_ = [...LOG_HEADER_, "Device"];
 const REVEAL_COST_ = 200;
-const DEAL_TTL_ = 15 * 60 * 1000;
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile("LeagueUI")
+  return HtmlService.createHtmlOutput('<p>Raider Rater has moved. <a target="_top" href="' + SITE_ + '">Open the voting page</a>.</p>')
     .setTitle("Raider Rater").addMetaTag("viewport", "width=device-width, initial-scale=1");
 }
 
-function league(code, request) {
+function doPost(event) {
+  let request = null;
+  try { request = JSON.parse(event.postData.contents); } catch (err) {}
+  return ContentService.createTextOutput(JSON.stringify(league_(request)))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function digest_(text) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text)
+    .map(byte => ("0" + (byte & 255).toString(16)).slice(-2)).join("");
+}
+
+// The token is a random secret made by the browser. It identifies a device,
+// never a person. Organizer tokens also have a grant in Script Properties.
+function league_(request) {
   let lock;
   try {
-    if (typeof code !== "string" || !/^[a-f0-9]{64}$/.test(code) ||
-        !request || typeof request.action !== "string") return {error: "denied"};
+    if (!request || typeof request.token !== "string" || !/^[a-f0-9]{64}$/.test(request.token)) {
+      return {error: "denied"};
+    }
+    if (!["start", "vote", "reveal", "teams", "standings"].includes(request.action)) return {error: "invalid"};
     const properties = PropertiesService.getScriptProperties();
-    const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, code)
-      .map(byte => ("0" + (byte & 255).toString(16)).slice(-2)).join("");
-    const grant = properties.getProperty("invite_" + digest);
-    if (!grant) return {error: "denied"};
-    const member = JSON.parse(grant);
-    if (typeof member.id !== "string" || !/^[a-z0-9]{12}$/.test(member.id) ||
-        (member.role === "member" && !member.player) ||
-        !["member", "organizer"].includes(member.role)) return {error: "denied"};
-    if (request.action === "standings" && member.role !== "organizer") return {error: "denied"};
+    const digest = digest_(request.token);
+    if (request.action === "standings") {
+      const grant = JSON.parse(properties.getProperty("invite_" + digest) || "null");
+      if (!grant || grant.role !== "organizer") return {error: "denied"};
+    }
 
     lock = LockService.getScriptLock();
     if (!lock.tryLock(5000)) return {error: "busy"};
     const book = SpreadsheetApp.openById(properties.getProperty("LEAGUE_BOOK_ID"));
-    const roster = roster_(book);
-    if (member.player && !roster.some(p => p.name === member.player)) return {error: "denied"};
-    const result = handle_(book, properties, roster, member, request, Date.now());
+    // The leading letter stops Sheets from reading an ID such as 12e4 as a number.
+    const result = handle_(book, roster_(book), "d" + digest.slice(0, 11), request, Date.now());
     SpreadsheetApp.flush();
     return result;
   } catch (err) {
@@ -73,140 +86,98 @@ function roster_(book) {
   return players.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-// One private, append-only journal per invite ID. A single row is the
+// One private, append-only journal shared by every device. A single row is the
 // source of truth for a vote or a debit, including after a lost response.
-function journal_(book, id) {
-  const name = "Log_" + id;
-  let sheet = book.getSheetByName(name);
+function journal_(book, device) {
+  let sheet = book.getSheetByName(DEVICE_LOG_);
   if (!sheet) {
-    sheet = book.insertSheet(name);
-    sheet.appendRow(LOG_HEADER_);
+    sheet = book.insertSheet(DEVICE_LOG_);
+    sheet.appendRow(DEVICE_HEADER_);
   }
-  const rows = rows_(sheet, LOG_HEADER_, 20000);
+  const all = rows_(sheet, DEVICE_HEADER_, 50000);
+  const rows = all.filter(row => row[7] === device);
   const votes = rows.filter(row => row[1] === "vote");
   const reveals = rows.filter(row => row[1] === "reveal");
-  return {sheet, votes, spent: reveals.length, last: reveals[reveals.length - 1]};
+  return {sheet, all, votes, reveals};
 }
 
-function handle_(book, properties, roster, member, request, now) {
-  const action = request.action;
-  if (action === "standings") {
-    if (member.role !== "organizer") return {error: "denied"};
+function status_(votes, spent) {
+  return {votes, spent, credits: Math.floor(votes / REVEAL_COST_) - spent, cost: REVEAL_COST_};
+}
+
+function handle_(book, roster, device, request, now) {
+  if (request.action === "standings") {
     return {standings: roster.slice().sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1))
       .map(p => ({name: p.name, pool: p.pool, mean: p.overall === null ? null : Math.round(p.overall)}))};
   }
-  if (action === "teams") return teams_(roster);
-  if (!["start", "deal", "skip", "vote", "reveal"].includes(action)) return {error: "invalid"};
+  if (request.action === "teams") return teams_(roster);
 
-  const log = journal_(book, member.id);
-  const status = {
-    votes: log.votes.length,
-    spent: log.spent,
-    credits: Math.floor(log.votes.length / REVEAL_COST_) - log.spent
-  };
-  if (action === "start") {
+  const log = journal_(book, device);
+  const status = status_(log.votes.length, log.reveals.length);
+  if (request.action === "start") {
     // Recover an already-paid result after an interrupted connection.
-    const last = log.last;
-    const lastReveal = last ? {player: last[4], skill: last[3], tier: last[6]} : null;
-    return {status, lastReveal, organizer: member.role === "organizer", skills: SKILLS_,
-      players: roster.map(p => p.name)};
+    const last = log.reveals[log.reveals.length - 1];
+    return {status, lastReveal: last ? {player: last[4], skill: last[3], tier: last[6]} : null,
+      skills: SKILLS_, players: roster.map(p => p.name), prompts: prompts_(book).map(p => p.skill)};
   }
-  if (action === "reveal") {
+  if (request.action === "reveal") {
     const player = roster.find(p => p.name === request.player);
     const index = SKILLS_.indexOf(request.skill);
     if (!player || index < 0) return {error: "invalid"};
     // The sequence is a precondition, never a client-supplied balance.
-    if (request.spent !== log.spent) return {error: "stale"};
+    if (request.spent !== status.spent) return {error: "stale"};
     if (status.credits < 1) return {error: "locked"};
     const pool = roster.filter(p => p.pool === player.pool);
     const ahead = pool.filter(p => p.ratings[index] > player.ratings[index]).length;
     const tier = 6 - Math.ceil((ahead + 1) * 5 / pool.length);
-    log.sheet.appendRow([now, "reveal", Utilities.getUuid(), request.skill, player.name, "", tier]);
-    return {tier, status: {...status, spent: status.spent + 1, credits: status.credits - 1}};
+    log.sheet.appendRow([now, "reveal", Utilities.getUuid(), request.skill, player.name, "", tier, device]);
+    return {tier, status: status_(status.votes, status.spent + 1)};
   }
 
-  const key = "pending_" + member.id;
-  const pending = JSON.parse(properties.getProperty(key) || "null");
-  const used = pending && log.votes.some(row => row[2] === pending.id);
-  const valid = pending && !used && pending.expires > now &&
-    [pending.a, pending.b].every(name => roster.some(p => p.name === name &&
-      name !== member.player && (!pending.pool || p.pool === pending.pool) &&
-      (!pending.rookies || p.rookie)));
-  if (action === "vote") {
-    if (!valid || pending.id !== request.id) return {error: "stale"};
-    if (!["Player A", "Player B", "About equal"].includes(request.choice)) return {error: "invalid"};
-    const last = log.votes[log.votes.length - 1];
-    if (last && now - last[0] < 1000) return {error: "busy"};
-    // Read the matchup exclusively from server state. The next deal
-    // detects this consumed ID even if the response never arrives.
-    log.sheet.appendRow([now, "vote", pending.id, pending.skill,
-      pending.a, pending.b, request.choice]);
-    return {status: {...status, votes: status.votes + 1,
-      credits: Math.floor((status.votes + 1) / REVEAL_COST_) - status.spent}};
+  // The page picks the matchup, so check everything about it here.
+  const {id, skill, choice} = request;
+  if (typeof id !== "string" || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id) ||
+      !["Player A", "Player B", "About equal"].includes(choice)) return {error: "invalid"};
+  const a = roster.find(p => p.name === request.a), b = roster.find(p => p.name === request.b);
+  if (!a || !b || a === b) return {error: "invalid"};
+  if (SKILLS_.includes(skill)) {
+    if (a.pool !== b.pool) return {error: "invalid"};
+  } else {
+    const prompt = prompts_(book).find(p => p.skill === skill);
+    if (!prompt || (prompt.rookies && !(a.rookie && b.rookie))) return {error: "invalid"};
   }
-  if (action === "skip") {
-    if (!valid || pending.id !== request.id) return {error: "stale"};
-    if (now - pending.created < 1000) return {error: "busy"};
-  }
-  let deal = pending;
-  if (!valid || action === "skip") {
-    const pair = choose_(book, roster.filter(p => p.name !== member.player), log.votes, valid ? pending : null);
-    if (!pair) return {error: "empty"};
-    deal = {...pair, id: Utilities.getUuid(), created: now, expires: now + DEAL_TTL_};
-    properties.setProperty(key, JSON.stringify(deal));
-  }
-  return {status, deal: {id: deal.id, question: deal.question, a: deal.a, b: deal.b}};
+  // A retry after a lost response succeeds without adding a row. A repeated
+  // pair succeeds too, but each device rates and earns credit for it once.
+  const existing = log.all.find(row => row[2] === id);
+  if (existing) return existing[7] === device ? {status} : {error: "invalid"};
+  const key = pairKey_(skill, a.name, b.name);
+  if (log.votes.some(row => pairKey_(row[3], row[4], row[5]) === key)) return {status};
+  const last = log.votes[log.votes.length - 1];
+  if (last && now - last[0] < 1000) return {error: "busy"};
+  log.sheet.appendRow([now, "vote", id, skill, a.name, b.name, choice, device]);
+  return {status: status_(status.votes + 1, status.spent)};
 }
 
 function pairKey_(skill, a, b) {
   return JSON.stringify([skill, ...[a, b].sort()]);
 }
 
-function choose_(book, players, votes, previous) {
-  const seen = new Set(votes.map(row => pairKey_(row[3], row[4], row[5])));
-  const avoid = previous && pairKey_(previous.skill, previous.a, previous.b);
-  const questions = SKILLS_.map((skill, i) => ({skill, i, question: "Who’s better at " + skill + "?"}));
-  const extras = book.getSheetByName("Prompts");
-  if (extras) {
-    for (const [skill, question, rookies] of rows_(extras, ["Category", "Question", "Rookies"], 60)) {
-      if (typeof skill !== "string" || !/^[\p{L}\p{N}][^\r\n]{0,79}$/u.test(skill) ||
-          typeof question !== "string" || !question || question.length > 200 ||
-          typeof rookies !== "boolean" || questions.some(q => q.skill === skill)) {
-        throw new Error("Invalid prompt");
-      }
-      questions.push({skill, question, rookies});
+function prompts_(book) {
+  const sheet = book.getSheetByName("Prompts");
+  if (!sheet) return [];
+  const names = new Set(SKILLS_);
+  return rows_(sheet, ["Category", "Question", "Rookies"], 60).map(([skill, question, rookies]) => {
+    if (typeof skill !== "string" || !/^[\p{L}\p{N}][^\r\n]{0,79}$/u.test(skill) ||
+        typeof question !== "string" || !question || question.length > 200 ||
+        typeof rookies !== "boolean" || names.has(skill)) {
+      throw new Error("Invalid prompt");
     }
-  }
-  // Weighted reservoir sampling favors close matchups, with a floor
-  // so every unseen pair remains eligible. Never sort the ballot by Elo.
-  const samples = [{pick: null, total: 0}, {pick: null, total: 0}];
-  for (const q of questions) {
-    const skill = q.i !== undefined;
-    for (let i = 0; i < players.length; i++) {
-      for (let j = i + 1; j < players.length; j++) {
-        const a = players[i], b = players[j];
-        if (skill && a.pool !== b.pool) continue;
-        if (q.rookies && (!a.rookie || !b.rookie)) continue;
-        const key = pairKey_(q.skill, a.name, b.name);
-        if (key === avoid || seen.has(key)) continue;
-        const p = skill ? 1 / (1 + 10 ** ((a.ratings[q.i] - b.ratings[q.i]) / 400)) : 0.5;
-        const weight = 0.1 + 0.9 * 4 * p * (1 - p);
-        const sample = samples[skill ? 0 : 1];
-        sample.total += weight;
-        if (Math.random() * sample.total < weight) {
-          const [left, right] = Math.random() < 0.5 ? [a, b] : [b, a];
-          sample.pick = {skill: q.skill, question: q.question, a: left.name, b: right.name,
-            pool: skill ? a.pool : "", rookies: Boolean(q.rookies)};
-        }
-      }
-    }
-  }
-  const [skills, prompts] = samples;
-  if (prompts.pick && (!skills.pick || Math.random() < 0.25)) return prompts.pick;
-  return skills.pick;
+    names.add(skill);
+    return {skill, rookies};
+  });
 }
 
-// Fixed attendance comes from the organizer. Members cannot request
+// Fixed attendance comes from the organizer. Voters cannot request
 // arbitrary subsets. Return alphabetized names without scores or ranks.
 function teams_(roster) {
   const attending = roster.filter(p => p.attending);

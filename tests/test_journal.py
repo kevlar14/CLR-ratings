@@ -178,26 +178,39 @@ class JournalTest(unittest.TestCase):
             sync.run("pilot", START, apply=True)
         self.assertFalse(self.writes)
 
+    def test_device_journal(self):
+        header = [*sync.LOG, "Device"]
+        self.data["Log_devices"] = [header, [*vote(9), "d0123456789a"]]
+        sync.run("pilot", START)
+        self.assertIn("2 journals, 4 new votes", self.out.getvalue())
+        for bad in ([header, vote(9)], [header, [*vote(9), "123456789012"]], [sync.LOG, vote(9)]):
+            self.data["Log_devices"] = bad
+            with self.assertRaisesRegex(ValueError, "device journal"):
+                sync.run("pilot", START, apply=True)
+        self.assertFalse(self.writes)
+
     def test_apps_script_to_elo(self):
         # Take actual Apps Script output through the same API boundary.
         raw = subprocess.check_output(["node", "-e", """
-            const {fixture,logName} = require('./tests/league-fixture.cjs');
+            const {fixture,pick,logName} = require('./tests/league-fixture.cjs');
             const f = fixture();
-            for(let i=0; i<200; i++){
-              const {deal} = f.call("deal");
-              if (!f.call("vote",{id:deal.id,choice:"Player A"}).status) throw Error("vote");
+            const {skills} = f.call("start");
+            let n = 0;
+            for (const skill of skills) for (let i=0; i<15; i++) for (let j=i+1; j<15 && n<200; j++, n++) {
+              if (f.call("vote",pick({skill,a:"Person "+i,b:"Person "+j})).status?.votes !== n+1) throw Error("vote");
               f.advance(1001);
             }
             if (!f.call("reveal",{player:"Person 2",skill:"Passing",spent:0}).tier) throw Error("reveal");
             console.log(JSON.stringify([f.roster.rows, f.book.getSheetByName(logName).rows]));
         """], cwd=ROOT)
         roster, log = json.loads(raw)
-        self.data.update({"Roster": roster, LOG: log})
+        del self.data[LOG]
+        self.data.update({"Roster": roster, "Log_devices": log})
         for pool in engine.POOLS:
             self.data[pool] = [["#", "Player"]] + [[1, r[0]] for r in roster[1:] if r[1] == pool]
         sync.run("pilot", START, apply=True)
         self.assertEqual(len(self.data["Matchups"]), 202)
-        self.assertEqual(self.data["Rating Reveals"][-1][-1], str(log[-1][-1]))
+        self.assertEqual(self.data["Rating Reveals"][-1][-1], str(log[-1][6]))
         self.assertEqual(sum(r[-1] for p in engine.POOLS for r in self.data[p][1:-1]), 402)
 
 

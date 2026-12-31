@@ -63,7 +63,19 @@ html { scroll-padding-top: var(--mast-clearance); }
   .cov-skills { grid-template-columns: 1fr 1fr 1.5fr 1fr; }
 }
 .pool-group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.pool-group.seg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Shares the controls card. Only shown once the league server is connected. */
+.rewards { margin-top: 14px; }
+.rewards h2 { margin-top: 0; }
+.reward-line { margin: 0 0 10px; font-weight: 600; }
+.rewards progress { display: block; width: 100%; height: 12px; accent-color: var(--accent); }
+.rewards form { margin-top: 16px; }
+.rewards .name-input { margin-bottom: 14px; }
+.reward-result { margin: 16px 0 0; font-size: 1.25rem; font-weight: 700; }
+.rewards .omit-details { margin-top: 16px; }
+.rewards ol { margin: 8px 0; padding-left: 1.5rem; }
+.rewards li { padding-block: 6px; }
+
 .pool-note, .cov-note { font-size: .875rem; line-height: 1.45; }
 .omit-chip { min-width: 44px; }
 .omit-details { border-width: 1px; }

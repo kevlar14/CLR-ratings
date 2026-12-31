@@ -1,8 +1,8 @@
-# Private league pilot
+# League server
 
-This is a separate Apps Script web app. The existing GitHub Pages and Google Forms flow stays live until the organizer chooses to switch. No deploy hook, production spreadsheet ID, player ratings or credentials are included.
+This Apps Script web app stores votes, tracks reveal credits, balances teams and returns organizer standings. The public voting page is its only client. No deploy hook, production spreadsheet ID, player ratings or credentials are included.
 
-The pilot handles skill and optional superlative ballots, personal reveal credits, team balancing and organizer standings. The existing private ranking sync remains responsible for updating Elo. Score reporting and manual lineup editing remain on the original pages.
+Nobody signs in to vote. Each browser makes a random token on first use and the server stores a short hash of it beside each vote. Clearing site data or changing phones starts again from zero. Votes are not tied to a name, so one person can vote from several devices, as with the Google Form. A script could also create tokens and submit votes. Each device rates a pair once and at most one pair per second.
 
 ## Set up a private test
 
@@ -14,26 +14,27 @@ The pilot handles skill and optional superlative ballots, personal reveal credit
 
    Use separate columns. Enter unique names, `Men` or `Women`, real checkboxes for `In` and `Rookie`, and comma-separated tags from `S,MB,L` or a blank Roles cell. Leave unrated skills blank. Use numbers from 0 to 4000 for rated skills. Overall averages only rated skills. The dealer and tier calculation use 1000 for missing skills, and team balancing uses 1000 for an unrated player. Start with fictional data. Mark 30 players in for five teams of six. All roster members are eligible for skill comparisons regardless of attendance.
 
-2. Optionally add a `Prompts` tab containing `Category`, `Question` and `Rookies`. Use exact category names from the Python engine’s `SUPERLATIVES` list. Check the box for `Rookie of the Year` and match the roster flags to the engine’s `ROOKIES`. Superlative matchups can cross pools. The dealer targets one prompt in four and otherwise prefers similarly rated players within each pool. It excludes a member's own player and previously rated pairs.
+   Names and pools must match `POOLS` in `index.html`. Votes for anyone else are rejected.
 
-3. In a private, standalone Apps Script project with the V8 runtime, add `League.gs` and an HTML file named `LeagueUI` containing `LeagueUI.html`. Under Project Settings, add the [script property](https://developers.google.com/apps-script/guides/properties) `LEAGUE_BOOK_ID` with the test spreadsheet ID. Use a dedicated owner account with access to only the required files. Script editors are trusted administrators.
+2. Add a `Prompts` tab containing `Category`, `Question` and `Rookies` to accept superlatives. Use exact category names from the Python engine’s `SUPERLATIVES` list, which match `index.html`. Check the box for `Rookie of the Year` and match the roster flags to the engine’s `ROOKIES`. The page only deals superlatives listed here.
 
-4. Generate one invite per person in a private terminal. These examples print credentials. Keep terminal logs, codes and property values out of the repo and issue tracker.
+3. In a private, standalone Apps Script project with the V8 runtime, add `League.gs`. Under Project Settings, add the [script property](https://developers.google.com/apps-script/guides/properties) `LEAGUE_BOOK_ID` with the test spreadsheet ID. Use a dedicated owner account with access to only the required files. Script editors are trusted administrators.
+
+4. Generate a link for each organizer in a private terminal. It prints a credential, so keep the output out of the repo and issue tracker.
 
    ```sh
-   node tools/create-invite.cjs member "Example Player"
-   node tools/create-invite.cjs organizer
+   node tools/create-organizer-link.cjs
    ```
 
-   Copy each printed property name and JSON value into Script Properties. Share only the matching private code with its intended holder. The player name must match the roster exactly. An organizer who plays should also supply their roster name. Anyone with a code can use its privileges. These ballots are pseudonymous and organizers can link activity to invite IDs. Removing the property revokes the code. For rotation, reuse the existing property value with a newly generated property name so the journal and credits remain intact. Avoid giving a person multiple IDs.
+   Copy the property name and value into Script Properties and send the link privately. Opening it once saves organizer access on that device and shows everyone’s ratings under **Organizer standings**. Anyone with the link has the same access. Delete the property to revoke it. Organizer properties from the earlier invite version still work with `#organizer=<code>` added to the voting page address.
 
-5. Follow Google's [web app deployment guide](https://developers.google.com/apps-script/guides/web). Start with access limited to the owner, execute as the owner and use a test deployment. Give the narrowest available Google audience access only after testing. Share the deployment URL separately from invite codes. Only the Apps Script page has the [Google RPC bridge](https://developers.google.com/apps-script/guides/html/communication).
+5. Follow Google's [web app deployment guide](https://developers.google.com/apps-script/guides/web). Execute as the owner. Access must be **Anyone** for the voting page to reach it. To update an existing deployment, edit it and choose a new version so its URL stays the same.
 
-6. Test two independent accounts. Check that organizer standings are inaccessible to members, a vote creates one journal row, undo creates none, and refreshing does not duplicate a ballot. Check the balancing output and test revocation. For the 200-vote threshold, use the automated fixture below.
+6. In a local copy, set `LEAGUE_URL` in `index.html` to the `/exec` URL and run `python3 tests/check.py --write`. Vote from two browsers. Check that each vote creates one row in `Log_devices`, undo creates none, and only the organizer link shows standings.
 
 ## Connect the ranking sync before cutover
 
-The app creates a private `Log_<id>` tab per invite ID. Each row has seven fields.
+The app creates one private `Log_devices` tab with eight fields.
 
 | Field | Meaning |
 | --- | --- |
@@ -44,10 +45,11 @@ The app creates a private `Log_<id>` tab per invite ID. Each row has seven field
 | Player A | First candidate or reveal subject |
 | Player B | Second candidate or blank for reveals |
 | Result | `Player A`, `Player B`, `About equal`, or a purchased tier |
+| Device | Short hash of the browser’s random token |
 
-Follow the [organizer’s sync guide](../sync/README.md) before enabling voting. The Python importer mirrors votes and reveal purchases, then refreshes the eight private rating columns. Credits start at zero in a fresh book. They never transfer from device counters. Keep journals append-only, including after revocation. Use a fresh test book if you previously tried the draft with a `Time` column containing spreadsheet dates.
+Follow the [organizer’s sync guide](../sync/README.md) before enabling voting. The Python importer mirrors votes and reveal purchases, then refreshes the eight private rating columns. Credits start at zero. They never transfer from device counters or old invites. Keep journals append-only. `Log_<id>` tabs from the invite version are still imported. Use a fresh test book if you previously tried the draft with a `Time` column containing spreadsheet dates.
 
-The pilot caps the roster at 100 players, optional prompts at 60 and each journal at 20,000 entries. It serializes operations with a [script lock](https://developers.google.com/apps-script/reference/lock/lock-service) and reads the current member's history per request. Test concurrent use and [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas) before rollout. For a larger league, move transactions and rate limiting to a dedicated service.
+The server caps the roster at 100 players, optional prompts at 60 and the journal at 50,000 entries. It serializes operations with a [script lock](https://developers.google.com/apps-script/reference/lock/lock-service) and reads the whole journal per vote. Test concurrent use and [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas) before rollout. For a larger league, move transactions and rate limiting to a dedicated service.
 
 ## Offline checks
 
@@ -55,7 +57,7 @@ Run from the repo root with Node and the same browser setup as the main README.
 
 ```sh
 node --test tests/league.cjs
-CHROME=/path/to/chromium node tests/league-browser.cjs
+CHROME=/path/to/chromium node tests/rewards-browser.cjs
 ```
 
-These use an in-memory workbook, test grants and a local RPC bridge. They cannot verify Google's deployment permissions, quotas or the organizer's external sync.
+These run the real server code and voting page with an in-memory workbook. They cannot verify Google's deployment permissions, quotas or the organizer's external sync.

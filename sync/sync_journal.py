@@ -9,6 +9,7 @@ import sync_head_to_head as engine
 
 
 LOG = ["Time (ms)", "Type", "Request", "Skill", "Player A", "Player B", "Result"]
+DEVICES = "Log_devices"
 ROSTER = ["Player", "Pool", "In", "Roles", "Rookie", *engine.SKILLS]
 PREFIX = "journal:"
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
@@ -34,13 +35,23 @@ def sheets(book, method, body=None, **params):
     return engine.gws(args)
 
 
+def strip_devices(log):
+    """Validate the shared journal, then drop its Device column."""
+    if not log or log[0] != [*LOG, "Device"] or len(log) > 50001:
+        raise ValueError("Check device journal header and size")
+    for line, cells in enumerate(log[1:], 2):
+        if len(cells) != 8 or not re.fullmatch(r"d[0-9a-f]{11}", str(cells[7])):
+            raise ValueError(f"Invalid device journal row {line}")
+    return [cells[:7] for cells in log]
+
+
 def read_book(book):
     meta = sheets(book, "get", fields="sheets(properties(title))")
     logs = sorted(s["properties"]["title"] for s in meta["sheets"]
                   if s["properties"]["title"].startswith("Log_"))
-    if any(not re.fullmatch(r"Log_[a-z0-9]{12}", name) for name in logs):
+    if any(name != DEVICES and not re.fullmatch(r"Log_[a-z0-9]{12}", name) for name in logs):
         raise ValueError("Unexpected journal tab name")
-    ranges = ["Roster!A:M", *(f"{name}!A:G" for name in logs)]
+    ranges = ["Roster!A:M", *(f"{name}!A:{'H' if name == DEVICES else 'G'}" for name in logs)]
     tables = []
     for i in range(0, len(ranges), 20):
         batch = ranges[i:i + 20]
@@ -49,6 +60,8 @@ def read_book(book):
         for _, table in zip(batch, data["valueRanges"], strict=True):
             tables.append(table.get("values", []))
     roster, *journals = tables
+    journals = [strip_devices(log) if name == DEVICES else log
+                for name, log in zip(logs, journals, strict=True)]
     if not roster or roster[0] != ROSTER or not 1 <= len(roster) - 1 <= 100:
         raise ValueError("Check Roster header and player count")
     return roster[1:], journals
@@ -72,7 +85,7 @@ def events(journals, roster, players, cutoff):
     rookies = {r[0] for r in roster if r[4]} & engine.ROOKIES
     votes, reveals = {}, {}
     for log in journals:
-        if not log or log[0] != LOG or len(log) > 20001:
+        if not log or log[0] != LOG or len(log) > 50001:
             raise ValueError("Check journal header and size")
         for line, cells in enumerate(log[1:], 2):
             if len(cells) != 7:

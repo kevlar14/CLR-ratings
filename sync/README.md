@@ -6,8 +6,8 @@ The default command previews changes. It reads the two private workbooks and the
 
 ## Test with fictional players
 
-1. Follow the [pilot setup](../apps-script/README.md) with an owner-only deployment. Use an isolated copy of the Python module with its spreadsheet IDs pointing to private **test** files. Keep the organizer’s existing authenticated `gws` wrapper. Use Python 3.11 or newer.
-2. In the test rankings file, set up `Men` and `Women` with names in column B from row 2. Use the same names and pools as the pilot’s `Roster`. Add `Matchups` and `Rating Reveals` with the headers below. Use a test league sheet with numbered rows and matching names in columns A and B of `Season 7 Schedule`.
+1. Follow the [server setup](../apps-script/README.md). Use an isolated copy of the Python module with its spreadsheet IDs pointing to private **test** files. Keep the organizer’s existing authenticated `gws` wrapper. Use Python 3.11 or newer.
+2. In the test rankings file, set up `Men` and `Women` with names in column B from row 2. Use the same names and pools as the server’s `Roster`. Add `Matchups` and `Rating Reveals` with the headers below. Use a test league sheet with numbered rows and matching names in columns A and B of `Season 7 Schedule`.
 
    | Tab | Row 1, one header per cell |
    | --- | --- |
@@ -22,28 +22,28 @@ The default command previews changes. It reads the two private workbooks and the
    python3 sync_journal.py
    ```
 
-4. With empty histories, use an organizer invite to cast one decisive skill vote between two fictional players. Preview again. Expect one new vote. Verify every target is a test file, then run the commands below.
+4. With empty histories, cast one decisive skill vote from the test page between two fictional players. Preview again. Expect one new vote. Verify every target is a test file, then run the commands below.
 
    ```sh
    python3 sync_journal.py --apply
    python3 sync_journal.py
    ```
 
-   Expect one matchup, skill Elo of 1016 and 984, and zero new events on the second preview. Check the same ratings in `Roster!F:M` next to the correct names. The job owns these eight columns. It leaves attendance, roles and rookie flags alone. Test the app with multiple members and confirm the organizer view updates after sync.
+   Expect one matchup, skill Elo of 1016 and 984, and zero new events on the second preview. Check the same ratings in `Roster!F:M` next to the correct names. The job owns these eight columns. It leaves attendance, roles and rookie flags alone. Test with several devices and confirm the organizer view updates after sync.
 
 ## Switch the daily job
 
 1. Back up both workbooks. Agree on a UTC cutover time. Disable the old matchup and reveal Forms, including edits, **before** that time. Pause the old daily job and run a final legacy sync. Verify all accepted submissions made it into the two history tabs. Preserve response IDs and timezone-qualified timestamps. Freeze these rows. Late Forms data is never fetched by the new job.
-2. Prepare a fresh production pilot workbook and fresh grants. Keep access closed until cutover. Check the roster, pools, rookie flags and prompt names against the private engine. Set the production book ID and agreed timestamp in the scheduler’s private environment. Run the preview. A legacy timestamp at or after the boundary, a journal event before it, or an ID conflict stops the import. Resolve discrepancies against backups before continuing.
-3. At or after cutover, run one `--apply` with no pilot votes yet. Verify the rankings still match the last legacy run. Check the initial private ratings before distributing invites. Redirect members to the new app. The public Pages buttons still target the old Forms until the site is switched separately.
+2. Prepare a fresh production workbook and organizer links. Leave `LEAGUE_URL` blank on the published page until cutover. Check the roster, pools, rookie flags and prompt names against the private engine. Set the production book ID and agreed timestamp in the scheduler’s private environment. Run the preview. A legacy timestamp at or after the boundary, a journal event before it, or an ID conflict stops the import. Resolve discrepancies against backups before continuing.
+3. At or after cutover, run one `--apply` with no new votes yet. Verify the rankings still match the last legacy run. Check the initial private ratings, then set `LEAGUE_URL` in `index.html`, run `python3 tests/check.py --write` and publish. Until then the page still sends votes to the old Form.
 4. Replace the head-to-head schedule with **one** non-overlapping writer. Run `python3 sync_journal.py --apply --sync-scores` to retain the existing match score Form sync. Omit `--sync-scores` to leave scores alone. Keep the independent 1–5 job unchanged. Keep the old matchup and reveal sync disabled. Do not edit or reorder the roster during a run.
 5. Review counts, private anomaly warnings and quotas after each run. The job scans all journals. Ratings and tiers use the most recent successful sync. Confirm that the organizer’s wrapper supports Sheets `values batchGet` with multiple ranges and `UNFORMATTED_VALUE` during rehearsal.
 
 ## Reconciliation and recovery
 
-- Each request UUID becomes `journal:<uuid>`. The winner is derived from the two names and choice. Ties and superlatives follow the existing engine. The rater column stays blank. Private journal tabs are still linkable to invites by administrators.
+- Each request UUID becomes `journal:<uuid>`. The winner is derived from the two names and choice. Ties and superlatives follow the existing engine. The rater column stays blank. Rows from one device share a short hash, which carries no name.
 - A reveal mirrors the tier actually returned by Apps Script (1–5, 5 highest). Historical Form tiers stay unchanged. Only Apps Script debits credits. The importer never writes to the journals or recalculates past purchases.
-- Reruns compare both history tabs with the journals before appending missing rows. Missing or changed sources halt the run. Keep revoked members’ logs. Investigate flagged rows privately before correcting any history.
+- Reruns compare both history tabs with the journals before appending missing rows. Missing or changed sources halt the run. Keep `Log_<id>` tabs from the earlier invite version. Investigate flagged rows privately before correcting any history.
 - Writes across workbooks are separate. If a run fails, pause scheduling, check both books and preview again. The existing ranking writer clears and rewrites pool tabs. Restore missing pool membership from backup if interrupted there. Retry with the same cutover. For rollback, pause voting and preserve journals first. Reconcile accepted votes before reopening any legacy intake.
 
 ## Offline verification

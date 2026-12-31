@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'sha256-KcHOBp2958f/8dz1a2m8/P2PTihQA98i1vJEIsAiGLQ=' 'sha256-U8Oh6X9qX0EeQCYryvHi0j8nWK0XVY1H+JqBdxhEaPU=' 'sha256-JzDXTMStEzxeal2m9ta2x0gPD+gUEXBnYj6rcFk5x2Q=' 'sha256-R2kXQlS6zZ3wskIjuOpHinQw7Hu880cCl8vaRiS/ZfY='; script-src-attr 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'none'; connect-src https://docs.google.com/forms/">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'sha256-KcHOBp2958f/8dz1a2m8/P2PTihQA98i1vJEIsAiGLQ=' 'sha256-U8Oh6X9qX0EeQCYryvHi0j8nWK0XVY1H+JqBdxhEaPU=' 'sha256-xCuxNVLq/4v7/7NEWNi6OVLO2a92fKwf0uLyBYwqRWg=' 'sha256-R2kXQlS6zZ3wskIjuOpHinQw7Hu880cCl8vaRiS/ZfY='; script-src-attr 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'none'; connect-src https://docs.google.com/forms/ https://script.google.com/macros/s/ https://script.googleusercontent.com/">
     <script>if (window === window.top) document.documentElement.hidden = false;</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
@@ -309,8 +309,6 @@
       }
       .pool-btn:active { transform: scale(0.97); }
       .pool-note { margin: 8px 2px 0; font-size: 0.85rem; color: var(--ink-soft); }
-      .seg-2 { grid-template-columns: repeat(2, 1fr); }
-      .name-field { margin-top: 16px; }
 
       /* ---------- Omit players ---------- */
       .omit-row { margin-top: 16px; }
@@ -1129,17 +1127,9 @@
       </div>
       <!-- Controls -->
       <section class="controls" aria-label="Rating setup">
-        <span class="field-label" id="voteLabel">Vote as</span>
-        <div class="pool-group seg-2" role="group" aria-labelledby="voteLabel">
-          <button type="button" class="pool-btn mode-btn" data-mode="anonymous" aria-pressed="true">Anonymous</button>
-          <button type="button" class="pool-btn mode-btn" data-mode="named" aria-pressed="false">With my name</button>
-        </div>
-        <p class="pool-note" id="modeNote">Your name stays off the ballot.</p>
-        <div class="name-field" id="nameField" hidden>
-          <label class="field-label" for="raterName">Your name</label>
-          <input class="name-input" id="raterName" type="text" autocomplete="off" maxlength="40" placeholder="e.g. Jeremy" />
-          <p class="pool-note">Use your roster name to skip your own matchups.</p>
-        </div>
+        <label class="field-label" for="meSelect">Who are you?</label>
+        <select class="name-input" id="meSelect"><option value="">Pick your name (optional)</option></select>
+        <p class="pool-note">You won’t be dealt your own matchups. Your name stays on this device and is never sent.</p>
         <div class="pool-row">
           <span class="field-label" id="poolLabel">Pool</span>
           <div class="pool-group" role="group" aria-labelledby="poolLabel">
@@ -1222,7 +1212,7 @@
               <span class="hint-side hint-r"><span class="hint-name" id="hintB"></span> <span class="hint-arrow" aria-hidden="true">▶</span></span>
             </div>
             <p class="sent-note" id="sentNote">✓ Recorded</p>
-            <p class="fallback-note">Pick not recording? <a id="fallbackLink" href="#" target="_blank" rel="noopener noreferrer">Open the form for this matchup instead</a></p>
+            <p class="fallback-note" id="fallbackNote">Pick not recording? <a id="fallbackLink" href="#" target="_blank" rel="noopener noreferrer">Open the form for this matchup instead</a></p>
           </div>
           <!-- Directly under the card so it's on screen the moment a
                pick lands, without covering the player cards. -->
@@ -1239,6 +1229,33 @@
 
         <p class="status-line" id="statusLine" aria-live="polite"></p>
       </div>
+
+      <!-- Reveals, once LEAGUE_URL is set -->
+      <section class="controls rewards" id="rewards" aria-labelledby="rewardsTitle" hidden>
+        <h2 class="field-label" id="rewardsTitle">Rating reveals</h2>
+        <p class="reward-line" id="rewardLine" role="status">Checking your progress…</p>
+        <progress id="rewardBar" max="200" value="0" aria-labelledby="rewardLine"></progress>
+        <form id="revealForm" hidden>
+          <label class="field-label" for="revealPlayer">Player</label>
+          <select class="name-input" id="revealPlayer"></select>
+          <label class="field-label" for="revealSkill">Skill</label>
+          <select class="name-input" id="revealSkill"></select>
+          <button class="btn-deal" id="revealBtn">Reveal rating</button>
+        </form>
+        <p class="reward-result" id="revealResult" role="status" hidden></p>
+        <p class="pool-note">Tier 5 is the top fifth of a player’s pool. Progress stays with this browser.</p>
+        <details class="omit-details" id="teamsDetails">
+          <summary>This session’s teams</summary>
+          <div class="omit-panel"><p class="pool-note" id="teamsNote" role="status"></p><ol id="teamsList"></ol></div>
+        </details>
+        <details class="omit-details" id="standingsDetails" hidden>
+          <summary>Organizer standings</summary>
+          <div class="omit-panel">
+            <p class="pool-note" id="standingsNote" role="status"></p><ol id="standingsList"></ol>
+            <button type="button" class="btn-clear-omit" id="forgetOrganizer">Remove from this device</button>
+          </div>
+        </details>
+      </section>
 
       <!-- Coverage -->
       <div class="coverage" aria-label="Ratings coverage">
@@ -1259,6 +1276,10 @@
 
     <script>
       var FORM_BASE = "https://docs.google.com/forms/d/e/1FAIpQLSc_FKIIYuoL5WbLpCRDAz8SbyjjCIf2jTdRvhXraSYYKxwswA/";
+
+      // The Apps Script web app URL, ending in /exec. While this is blank, picks go
+      // to the Google Form and reveals stay hidden. See apps-script/README.md.
+      var LEAGUE_URL = "";
 
       var POOLS = {
         "Men": ["George","Jameson","Ryan","Ayo","Travis","Christian","Isaac","John","Charley","Feibien","Eric","Michael W","Dylan","Jeremy","Andy","Sid","Andrii","James L","Tung","Michael S","Neil","Jared","luis g","Harrison","Oliver","Anu"],
@@ -1320,6 +1341,9 @@
       var SEEN_KEY = "raiderH2HSeenPairs";
       var COUNT_KEY = "raiderH2HRaterCount";
       var OMIT_KEY = "raiderH2HOmittedPlayers";
+      var ME_KEY = "raiderH2HMe";
+      var TOKEN_KEY = "raiderH2HDeviceToken";
+      var ORGANIZER_KEY = "raiderH2HOrganizerToken";
       var OMIT_FLOOR = 8; // minimum players left dealable in each pool
       // Only keep progress and preferences. Clear sensitive state from older versions.
       ["RaterName", "Anonymous", "RecentPicks", "InfoReveal", "StatIdentity",
@@ -1358,7 +1382,7 @@
 
       // Players this rater has chosen to leave out of their matchups.
       // Kept on this device only — never sent with a pick — so an
-      // anonymous rater can still omit themselves (or anyone else)
+      // rater can omit themselves (or anyone else)
       // without entering a name.
       function loadOmitted() {
         try {
@@ -1493,31 +1517,10 @@
         return out;
       }
 
-      // Self-recusal: if the rater is voting with their name and it
-      // matches a roster player (case-insensitive, ignoring extra
-      // whitespace), that player is never dealt to them. Anonymous
-      // raters recuse nobody this way — they omit themselves with the
-      // leave-out list instead, which needs no name. Blank or
-      // unmatched names recuse nobody. Read fresh on every deal, so
-      // editing the name mid-session takes effect from the next deal.
-      // Match free-typed text to a roster player (case-insensitive,
-      // ignoring extra whitespace), or null when it matches nobody.
-      function rosterNameFor(text) {
-        var raw = (text || "").replace(/\s+/g, " ").trim().toLowerCase();
-        if (!raw) return null;
-        var names = [];
-        Object.keys(POOLS).forEach(function (p) { names = names.concat(POOLS[p]); });
-        for (var i = 0; i < names.length; i++) {
-          if (names[i].replace(/\s+/g, " ").trim().toLowerCase() === raw) return names[i];
-        }
-        return null;
-      }
-
+      // The rater picks their own name so they are never dealt themselves.
       function recusedPlayer() {
-        if (anonymous) return null;
-        return rosterNameFor(els.raterName.value);
+        return me;
       }
-
 
       // ---- Superlative dealing ----
       // Balance categories using this session alone.
@@ -1534,6 +1537,7 @@
         // Categories that can actually produce a pair for this voter.
         var options = [];
         SUPERLATIVES.forEach(function (cat) {
+          if (leaguePrompts && leaguePrompts.indexOf(cat.name) === -1) return;
           var roster = superRosterFor(cat.name).filter(function (name) {
             return name !== recused && !omittedPlayers[name];
           });
@@ -1603,7 +1607,8 @@
       }
 
       var poolFilter = "All";
-      var anonymous = true;    // picks go out with no name unless the rater opts in
+      var me = null;           // this rater's roster name, kept on this device only
+      var leaguePrompts = null; // superlatives the league server accepts, once known
       var current = null;      // {pool, skill, a, b, counted}
       var ratedCount = 0;      // device-local progress only
       var submitQueue = [];    // picks waiting to be sent to the form
@@ -1618,9 +1623,7 @@
         masthead: document.getElementById("masthead"),
         countNum: document.getElementById("countNum"),
         resetBtn: document.getElementById("resetBtn"),
-        modeNote: document.getElementById("modeNote"),
-        nameField: document.getElementById("nameField"),
-        raterName: document.getElementById("raterName"),
+        meSelect: document.getElementById("meSelect"),
         omitCount: document.getElementById("omitCount"),
         omitGroups: document.getElementById("omitGroups"),
         omitStatus: document.getElementById("omitStatus"),
@@ -1659,6 +1662,15 @@
         sentNote: document.getElementById("sentNote"),
         statusLine: document.getElementById("statusLine"),
         fallbackLink: document.getElementById("fallbackLink"),
+        fallbackNote: document.getElementById("fallbackNote"),
+        rewards: document.getElementById("rewards"),
+        rewardLine: document.getElementById("rewardLine"),
+        rewardBar: document.getElementById("rewardBar"),
+        revealForm: document.getElementById("revealForm"),
+        revealPlayer: document.getElementById("revealPlayer"),
+        revealSkill: document.getElementById("revealSkill"),
+        revealBtn: document.getElementById("revealBtn"),
+        revealResult: document.getElementById("revealResult"),
         matchCard: document.getElementById("matchCard"),
         hintA: document.getElementById("hintA"),
         hintB: document.getElementById("hintB"),
@@ -1720,12 +1732,6 @@
         if (poolFilter !== "All") return [poolFilter];
         // "All": choose among pools that can actually produce a pair.
         return Object.keys(POOLS).filter(function (p) { return POOLS[p].length >= 2; });
-      }
-
-      // The name attached to a pick is always blank for anonymous
-      // raters, even if a name was typed earlier in the session.
-      function raterForSubmit() {
-        return anonymous ? "" : els.raterName.value.trim();
       }
 
       function matchupFields(match) {
@@ -1846,11 +1852,11 @@
           var recusedNow = recusedPlayer();
           var leftOut = omittedCount();
           if (leftOut && recusedNow) {
-            els.noticeText.textContent = "Between the " + leftOut + (leftOut === 1 ? " player" : " players") + " you've left out and your own recusal as " + recusedNow + ", fewer than two players are left to pair up here. Bring someone back from the leave-out list, vote anonymously, or switch pools to keep dealing.";
+            els.noticeText.textContent = "Between the " + leftOut + (leftOut === 1 ? " player" : " players") + " you've left out and your own recusal as " + recusedNow + ", fewer than two players are left to pair up here. Bring someone back from the leave-out list, change your name above, or switch pools to keep dealing.";
           } else if (leftOut) {
             els.noticeText.textContent = "You've left out " + leftOut + (leftOut === 1 ? " player" : " players") + ", and fewer than two are left to pair up here. Bring someone back from the leave-out list or switch pools to keep dealing.";
           } else if (recusedNow) {
-            els.noticeText.textContent = "Every pair here includes " + recusedNow + ", and you're recused from your own matchups. Vote anonymously (and leave yourself out below) or switch pools to keep dealing.";
+            els.noticeText.textContent = "Every pair here includes " + recusedNow + ", and you're recused from your own matchups. Switch pools to keep dealing.";
           } else {
             els.noticeText.textContent = "There's no pair to deal in this pool right now. Switch pools to keep dealing.";
           }
@@ -1901,7 +1907,7 @@
         resetCardPosition();
         els.sentNote.classList.remove("show");
         els.statusLine.textContent = "";
-        // Do not include the vote or the voter's name in a URL.
+        // Do not include the vote in a URL.
         els.fallbackLink.href = FORM_BASE + "viewform?usp=pp_url&" + matchupFields(current);
       }
 
@@ -1923,36 +1929,163 @@
         }
         submitQueue.shift();
         submitInFlight = job;
-        var fields = matchupFields(job);
-        fields.set("entry.263472055", job.rater);
-        fields.set("entry.2030346607", job.winner);
-        var controller = new AbortController();
-        var timer = setTimeout(function () { controller.abort(); }, 10000);
-        // Google Forms returns an opaque response. Never retry automatically,
-        // since a timeout can happen after the form has accepted a pick.
-        fetch(FORM_BASE + "formResponse", {
-          method: "POST", credentials: "omit", mode: "no-cors", keepalive: true,
-          body: fields, signal: controller.signal
-        }).catch(function () {
-          els.statusLine.textContent = "Could not confirm your pick for " + job.skill + ".";
-        }).finally(function () {
-          clearTimeout(timer);
+        (LEAGUE_URL ? sendToLeague(job) : sendToForm(job)).finally(function () {
           submitInFlight = null;
           pumpSubmitQueue();
         });
         updateUndoBar();
       }
 
+      function sendToForm(job) {
+        var fields = matchupFields(job);
+        fields.set("entry.2030346607", job.winner);
+        // Google Forms returns an opaque response. Never retry automatically,
+        // since a timeout can happen after the form has accepted a pick.
+        return fetch(FORM_BASE + "formResponse", {
+          method: "POST", credentials: "omit", mode: "no-cors", keepalive: true,
+          body: fields, signal: AbortSignal.timeout(10000)
+        }).catch(function () {
+          els.statusLine.textContent = "Could not confirm your pick for " + job.skill + ".";
+        });
+      }
+
+      // ---- League server ----
+      // A random token identifies this browser. It earns reveals and says
+      // nothing about who is voting. Clearing site data starts over.
+      var RETRY_MS = 1500;
+      var league = null; // latest {votes, spent, credits, cost} from the server
+      function storedToken(key) {
+        try {
+          var value = localStorage.getItem(key);
+          return /^[a-f0-9]{64}$/.test(value) ? value : null;
+        } catch (err) { return null; }
+      }
+      var deviceToken = null;
+      function getDeviceToken() {
+        deviceToken = deviceToken || storedToken(TOKEN_KEY);
+        if (!deviceToken) {
+          deviceToken = Array.from(crypto.getRandomValues(new Uint8Array(32)), function (n) {
+            return n.toString(16).padStart(2, "0");
+          }).join("");
+          try { localStorage.setItem(TOKEN_KEY, deviceToken); } catch (err) {}
+        }
+        return deviceToken;
+      }
+
+      // A plain-text body avoids a CORS preflight, which Apps Script cannot answer.
+      function callLeague(action, details, token) {
+        return fetch(LEAGUE_URL, {
+          method: "POST", credentials: "omit", signal: AbortSignal.timeout(30000),
+          body: JSON.stringify(Object.assign({}, details, { action: action, token: token || getDeviceToken() }))
+        }).then(function (res) { return res.json(); })
+          .catch(function () { return { error: "unavailable" }; })
+          .then(function (data) {
+            if (data.status) showProgress(data.status);
+            return data;
+          });
+      }
+
+      // The pick keeps its ID, so the server counts it once however often it is sent.
+      async function sendToLeague(job) {
+        var pick = { id: job.id, skill: job.skill, a: job.a, b: job.b, choice: job.winner };
+        for (var attempt = 1; attempt <= 4; attempt++) {
+          var data = await callLeague("vote", pick);
+          if (!data.error) return;
+          if (data.error !== "busy" && data.error !== "unavailable") break;
+          if (attempt < 4) await new Promise(function (done) { setTimeout(done, RETRY_MS * attempt); });
+        }
+        // Let the pair come back, since this pick may not have counted.
+        unmarkSeen(job.skill, job.a, job.b);
+        els.statusLine.textContent = "Could not save your pick for " + job.skill + ".";
+      }
+
+      function showProgress(status) {
+        league = status;
+        var toward = status.votes % status.cost;
+        els.rewardBar.max = status.cost;
+        els.rewardBar.value = status.credits > 0 ? status.cost : toward;
+        els.rewardLine.textContent = status.credits > 0
+          ? "You’ve earned " + (status.credits === 1 ? "a reveal" : status.credits + " reveals") + ". Pick a player and skill."
+          : (status.cost - toward) + (status.cost - toward === 1 ? " more pick" : " more picks") + " to unlock " + (status.spent ? "your next" : "your first") + " reveal.";
+        els.revealForm.hidden = status.credits < 1;
+      }
+
+      function showReveal(player, skill, tier) {
+        els.revealResult.textContent = player + " · " + skill + " · Tier " + tier + " of 5";
+        els.revealResult.hidden = false;
+      }
+
+      function startLeague() {
+        els.rewards.hidden = false;
+        els.fallbackNote.hidden = true;
+        document.getElementById("standingsDetails").hidden = !storedToken(ORGANIZER_KEY);
+        callLeague("start").then(function (data) {
+          if (data.error) {
+            els.rewardLine.textContent = "Could not load your progress. Your next pick will try again.";
+            return;
+          }
+          leaguePrompts = data.prompts;
+          els.revealPlayer.replaceChildren(...data.players.map(function (name) { return new Option(name, name); }));
+          els.revealSkill.replaceChildren(...data.skills.map(function (name) { return new Option(name, name); }));
+          var last = data.lastReveal;
+          if (last) showReveal(last.player, last.skill, last.tier);
+        });
+      }
+
+      els.revealForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var player = els.revealPlayer.value, skill = els.revealSkill.value;
+        if (!player) { startLeague(); return; }
+        els.revealBtn.disabled = true;
+        callLeague("reveal", { player: player, skill: skill, spent: league.spent }).then(function (data) {
+          if (!data.error) { showReveal(player, skill, data.tier); return; }
+          // The reveal may have gone through before the connection dropped. This recovers it.
+          if (data.error === "busy") els.rewardLine.textContent = "The server is busy. Try again in a moment.";
+          else startLeague();
+        }).finally(function () { els.revealBtn.disabled = false; });
+      });
+
+      function loadList(name, empty, token, describe) {
+        var note = document.getElementById(name + "Note"), list = document.getElementById(name + "List");
+        note.textContent = "Loading…";
+        callLeague(name, {}, token()).then(function (data) {
+          note.textContent = data.error ? empty[data.error] || "Could not load this. Close and open it to try again." : "";
+          list.replaceChildren(...(data[name] || []).map(function (row) {
+            var item = document.createElement("li");
+            item.textContent = describe(row);
+            return item;
+          }));
+        });
+      }
+      document.getElementById("teamsDetails").addEventListener("toggle", function () {
+        if (this.open) loadList("teams", { attendance: "Teams appear once 30 players are marked in." },
+          getDeviceToken, function (team) { return team.join(", "); });
+      });
+      document.getElementById("standingsDetails").addEventListener("toggle", function () {
+        if (this.open) loadList("standings", { denied: "This organizer link no longer works." },
+          function () { return storedToken(ORGANIZER_KEY); },
+          function (row) { return row.name + " · " + row.pool + " · " + (row.mean ?? "Unrated"); });
+        else document.getElementById("standingsList").replaceChildren();
+      });
+      document.getElementById("forgetOrganizer").addEventListener("click", function () {
+        try { localStorage.removeItem(ORGANIZER_KEY); } catch (err) {}
+        var details = document.getElementById("standingsDetails");
+        details.open = false;
+        details.hidden = true;
+      });
+
+      // An organizer link is opened once per device. Take the secret out of the address bar.
+      function takeOrganizerLink() {
+        var match = /^#organizer=([a-f0-9]{64})$/.exec(location.hash);
+        if (!match) return;
+        try { localStorage.setItem(ORGANIZER_KEY, match[1]); } catch (err) {}
+        history.replaceState(null, "", location.pathname);
+        document.getElementById("standingsDetails").hidden = !storedToken(ORGANIZER_KEY);
+      }
+      window.addEventListener("hashchange", takeOrganizerLink);
+
       function submitMatchup(winner) {
         if (!current || current.counted) return;
-        if (!anonymous && !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .’'-]{0,39}$/u.test(raterForSubmit())) {
-          els.statusLine.textContent = "Enter a name starting with a letter or number, or choose Anonymous.";
-          resetCardPosition();
-          els.raterName.setCustomValidity("Enter a name starting with a letter or number.");
-          els.raterName.reportValidity();
-          els.raterName.focus();
-          return;
-        }
         var recused = recusedPlayer();
         if (recused === current.a || recused === current.b) { deal(); return; }
         current.counted = true;
@@ -1961,7 +2094,7 @@
           sessionSuperCounts[current.skill] = (sessionSuperCounts[current.skill] || 0) + 1;
         }
         var job = {
-          rater: raterForSubmit(),
+          id: crypto.randomUUID(),
           skill: current.skill,
           superlative: current.superlative,
           a: current.a,
@@ -1998,45 +2131,24 @@
         });
       });
 
-      // ---- Vote as: anonymous, or with a name ----
-      // Names are opt-in for this visit only.
-      var modeBtns = document.querySelectorAll(".mode-btn");
-      function setAnonymous(on) {
-        anonymous = !!on;
-        modeBtns.forEach(function (b) {
-          b.setAttribute("aria-pressed", (b.getAttribute("data-mode") === "anonymous") === anonymous ? "true" : "false");
-        });
-        els.nameField.hidden = anonymous;
-        els.modeNote.textContent = anonymous
-          ? "Your name stays off the ballot."
-          : "Your name goes with each pick for this visit.";
-        // Self-recusal kicking in can push a pool below the omit
-        // floor; trim the list back and refresh which chips are blocked.
+      // ---- Who are you? ----
+      // Saved on this device to skip the rater's own matchups. Never sent.
+      function setMe(name) {
+        me = poolOfPlayer(name) ? name : null;
+        els.meSelect.value = me || "";
+        try {
+          if (me) localStorage.setItem(ME_KEY, me);
+          else localStorage.removeItem(ME_KEY);
+        } catch (err) {}
+        // Self-recusal can push a pool below the omit floor.
         enforceOmitFloor();
         updateOmitUI();
-        if (anonymous) {
-          els.raterName.value = "";
-          els.raterName.setCustomValidity("");
-        }
-        // A mode switch can invalidate the matchup on screen (named
-        // recusal kicking in) or unblock a pool that had no pair.
-        if (!els.noticeCard.hidden) {
-          deal();
-        } else if (current && !els.matchWrap.hidden) {
-          var recused = recusedPlayer();
-          if (recused && (current.a === recused || current.b === recused)) {
-            deal();
-            if (els.noticeCard.hidden) {
-              els.statusLine.textContent = "You're recused from your own matchups — fresh matchup dealt.";
-            }
-          }
-        }
+        if (!els.noticeCard.hidden || (current && (current.a === me || current.b === me))) deal();
       }
-      modeBtns.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          setAnonymous(btn.getAttribute("data-mode") === "anonymous");
-        });
-      });
+      els.meSelect.append(...Object.values(POOLS).flat().sort(function (x, y) {
+        return x.localeCompare(y, "en", { sensitivity: "base" });
+      }).map(function (name) { return new Option(name, name); }));
+      els.meSelect.addEventListener("change", function () { setMe(els.meSelect.value); });
 
       // ---- Players to leave out ----
       // One toggle chip per roster player, grouped by pool and sorted
@@ -2197,15 +2309,6 @@
         }
       }
 
-      els.raterName.addEventListener("input", function () {
-        els.raterName.setCustomValidity("");
-        // Typing a roster name turns self-recusal on, which can push
-        // a pool below the omit floor.
-        enforceOmitFloor();
-        updateOmitUI();
-        var recused = recusedPlayer();
-        if (current && recused && (recused === current.a || recused === current.b)) deal();
-      });
       els.dealBtn.addEventListener("click", function () {
         deal();
         if (!els.matchWrap.hidden) els.matchWrap.scrollIntoView({ block: "start" });
@@ -2226,7 +2329,7 @@
       document.addEventListener("keydown", function (e) {
         var key = e.key;
         if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "ArrowDown" && key !== "ArrowUp" && key !== "d" && key !== "D") return;
-        // Leave arrow keys alone while typing in the name field.
+        // Leave arrow keys alone while a form control has focus.
         var target = e.target;
         if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) return;
         if (!current || els.matchWrap.hidden) return;
@@ -2475,9 +2578,12 @@
         if (Number.isSafeInteger(savedCount) && savedCount > 0) ratedCount = savedCount;
       } catch (err) {}
       els.countNum.textContent = ratedCount;
-      setAnonymous(true);
       buildOmitChips();
-      updateOmitUI();
+      var savedMe = null;
+      try { savedMe = localStorage.getItem(ME_KEY); } catch (err) {}
+      setMe(savedMe);
+      takeOrganizerLink();
+      if (LEAGUE_URL) startLeague();
       updateCoverage();
 
       els.resetBtn.addEventListener("click", function () {
